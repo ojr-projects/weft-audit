@@ -9,6 +9,14 @@
 
 ---
 
+### Post-Chimera `CP0` / `CP1` Restructure (2026-12-01)
+- **Single-Axis Chromosome Splits:** Use clean single-axis splits (`chr1` cal / `chr3,5` `DEV` / `chr7` `VAL_DEV` / `chr9,18,20,22` `VAULT_FINAL`) — never double-split chromosomes × genes/assays unless `DEV` keeps $N \ge 10{,}000$.
+- **`CP0` Power & Throughput Check:** Compute `W` and `MDE_80%` on `DEV` for every model/domain in `CP0`, and verify live download/inference access (`SpliceAI`/Wong already cached locally; confirm whether precomputed `Borzoi`/`Enformer` scores exist or plan a bounded AWS GPU burst).
+- **Trivial Complexity Check in 4-Way Triage:** Add a 1-line distinct-3-mer / local-complexity baseline inside the automated 4-way confounder triage so low-complexity repeat residuals are flagged explicitly.
+- **Optional Domain #5 (`WEFT-TSS` Salvage):** Optionally include `Puffin` vs. `ProCapNet` on K562 PRO-cap (`>50k` 1-bp TSSs, pretrained weights public, zero random-background trap) in the `CP1` smoke panel.
+
+---
+
 ## Stage 1 — Zero-Rust Fast-Kill Funnel (`CP0` → `CP1`)
 
 ### Checkpoint `CP0` — Design, 3-Way Locked Splits & Real-Genome Null-Oracle Lock
@@ -59,3 +67,4 @@
 
 ## Changelog
 - **2026-12-01:** Initialized repository from `WEFT/adventures/META_PLAN.md` & `docs/BLUEPRINT.md` (`CP0` ready).
+- **2026-12-01 (Post-Chimera Update):** Added 6 universal `META_PLAN.md` §3.7 safeguards (`CP0` `N`/`MDE_80%`, mappability/repeat/3-mer baselines, anti-saturation geometric gate, live download check, first-line vault guard) + track-specific `CP0`/`CP1` restructures.

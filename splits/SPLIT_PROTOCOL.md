@@ -2,6 +2,8 @@
 
 > **Mandatory Rule (`docs/META_PLAN.md` §3.3):** All three splits MUST be defined, generated deterministically, and SHA256-hashed during **`CP0`** *before* inspecting any positive discovery data. **`VAULT_FINAL` MUST remain untouched until `CP3` is explicitly signed off.**
 
+> **Post-Chimera Single-Axis Split Rule (2026-12-01):** Split strictly on chromosomes (`chr1` cal, `chr3,5` `DEV`, `chr7` `VAL_DEV`, `chr9,18,20,22` `VAULT_FINAL`) or assay fold—never double-disjoint split. Verify live dataset availability + `W` / `MDE_80%` before closing `CP0`.
+
 ## Planned Split Architecture (Populate Exact Counts & Hashes at `CP0`)
 - **`DEV`:** Calibration split (`chr1`) + dev audit chroms (`chr3, chr5` / dev gene/assay folds).
 - **`VAL_DEV`:** Secondary audit folds (`chr7`, dev MPRA/MFASS splits) for CP1–CP3 audit follow-ups.
