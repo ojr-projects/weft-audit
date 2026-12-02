@@ -275,3 +275,125 @@ Delivered and accepted: class labels, a named oracle per suite, replicate counts
 | 13 | `[BLOCKING]` | `OPEN` (new) | `CP0b`, and any HARPE outcome-vs-prediction comparison |
 | 14 | `[WORDING]` | `OPEN` (new) | due in `HANDOFF_CP0A.md` |
 | 15 | `[WORDING]` | `OPEN` (new) | due in `HANDOFF_CP0A.md` |
+
+---
+
+## Pass 3 — `CP0a` Audit (2026-12-02)
+
+- **Audited commit:** `e2e102c`, read at HEAD `6b809b9`, which adds only `docs/audit/HANDOFF_CP0A.md`. Tracked tree clean; the only untracked content is the gitignored `data/` and `splits/manifests/`.
+- **Verdict:** **`CP0a` does not yet clear to enter `CP0b`.** The execution constraints O.J.R. set for `CP0a` were all met, and Pass 2 Steers 3, 6, 13, 14 and 15 are closed. Four new `[BLOCKING]` steers (16–19) stand in the way. All four are fixable without new data: spec edits, two manifest regenerations with re-hashing, and two recomputed power figures. A short Pass 4 on that remediation is enough.
+- **Decision for O.J.R.:** Steer 18. Habitat #1 missed its pre-registered power bar and the gate was rewritten to fit. My default is stated in the steer; it stands unless you override it.
+- **Steer 2:** waived by O.J.R.; not re-examined. No v1 result was used in this pass.
+
+### `CP0a` execution checks
+
+| Check | Result | Basis |
+|---|---|---|
+| Zero estimator / null code | **Pass** | All nine `pilot/cp0a_*.py` read in full. No test statistic, permutation, bootstrap, floor fit or booster. One `np.linalg.lstsq` call (`cp0a_habitat2_germline.py:316`) fits a quadratic in 1-Mb GC to `CAL` residuals as a diagnostic. |
+| Zero `GSE296340` files | **Pass** | `data/` holds 13 files, 902 MB, none from `GSE296340`. The string occurs only in guard assertions. No URL for it in `cp0a_download_stage.py`. |
+| `VAULT_FINAL` guard first in parser loops | **Pass, one ordering defect** | The guard precedes any outcome parse in the MFASS, germline, Basu and PRO-cap readers. In `cp0a_habitat3_harpe.py` `read_cal_scores_only`, the score field is parsed to a float one line before the `CAL`-only guard. The value is discarded for non-`CAL` rows and enters no statistic. Carried in Steer 19. |
+| Zero `DEV` / `VAULT_FINAL` outcome reads | **Pass** | `DEV`, `VAL_DEV` and vault manifests carry identifiers, coordinates, block labels and region labels only. Outcome columns are read for `CAL` rows only. Only the chr16 VCF was downloaded or opened by any script. |
+| 20/20 manifest SHA256 | **Pass** | `sha256sum -c splits/SHA256SUMS.txt`: 20 of 20 `OK`; 20 files on disk. |
+| `CAL`-only ACF / ICC / power | **Pass on provenance, not on content** | Every variance, ACF, ICC and `ΔLL` in `results/cp0a_*.json` comes from `CAL`. `DEV` contributes counts, block structure and prediction-only Fisher weights. Two of the resulting power figures do not support the conclusions drawn from them (Steers 17, 18). |
+| `VAULT_FINAL` sealed | **Sealed** | No vault outcome exists in any manifest or result file. One unattributed observation is listed under Steer 20. |
+
+The `dev_outcomes_inspected: false`, `vault_outcomes_inspected: false` and `steer3_gse296340_touched: false` fields in every result file are literals written by the scripts, not measurements. The table above rests on reading the code, not on those fields.
+
+### Files read in full this pass
+`docs/audit/HANDOFF_CP0A.md`, `splits/SPLIT_PROTOCOL.md`, `splits/SHA256SUMS.txt`, `docs/NULL_SUITES_SPEC.md`, `docs/FOUR_FLOOR_SPEC.md`, `ROADMAP.md`, `docs/PROVENANCE_SOURCE_LEDGER.md`, `docs/PROVENANCE_AND_ESTIMANDS.md`, `AUDIT_STATE.md`, all nine `pilot/cp0a_*.py`, and `results/cp0a_habitat1_mfass.json`, `cp0a_habitat2_germline.json`, `cp0a_habitat3_harpe.json`, `cp0a_habitat5b_basu.json`, `cp0a_secondary_procap_and_decoys.json`, `cp0a_summary.json`.
+
+### Read in part or as diff
+`README.md` and `docs/META_PLAN.md` (diff against `d8c32a3`, plus §3.7 Rules 1 and 8). `results/cp0a_procapnet_folds.json` (fold 0 and fold 3 entries). `results/cp0a_live_access_probe.json` (first 60 lines). `.gitignore` (diff). `~/code/weft-phase/splits/SPLIT_PROTOCOL.md` (split table, now at its commit `8a678ec`).
+
+### Not read
+`AGENTS.md`, `CLAUDE.md`, `docs/BLUEPRINT.md`, `docs/DEV_INSIGHTS.md`, `docs/audit/HANDOFF_PRE_CP0.md` (unchanged since Pass 2 by diff stat). The contents of every manifest and every raw data file (hashed and listed, not opened). The `ProCapNet` tarball. No paper, DOI, GEO or ENCODE page was opened, so no ledger row was checked against its source. No script was re-run; every number below is from the committed JSON or from arithmetic on it.
+
+### Inference (from memory or reasoning, unverified)
+- That `SpliceAI`'s published test set removed genes with paralogs, and that this would remove a large share of MFASS exons (Steer 19).
+- The estimate that the HARPE seed scheme misses about 12% of pairs at Hamming distance 3 is my own calculation, not a measurement on the library.
+- The arguments in Steers 16 and 17 are statistical reasoning. The binomial figures in Steer 20 were computed exactly.
+
+---
+
+### Verification of Pass 2 open steers
+
+| # | Tag | Pass 3 status | Basis |
+|---:|---|---|---|
+| 3 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | `SPLIT_PROTOCOL.md:24,33` now gives `DEV` `chr1,3,5,7,9,11,13,15,17,19,22`, `VAL_DEV` `chr4,6,12,14,18,21`, `VAULT_FINAL` `chr2,8,10,16,20`, identical to the owner's table (re-read today; unchanged between `781a0b7` and `8a678ec`). Arm 5A is deferred to Stage 2 and nothing was staged. Carried condition: the proposed `CAL = chr1` is not yet in the owner's file and must be before any Stage-2 Arm 5A work. |
+| 6 | `[BLOCKING]` | **`VERIFIED_CLOSED`** (a–h as written) | (b) no planted block shift; (c) signal-free data defined by circular shift and block re-pairing; (d) variance spike on the CpG cell at positions 10–11; (e) positional driver, oracle disables Floor 0 and centering; (f) one oracle rule with a conservative branch; (g) one procedure, fresh-seed confirmation, unequal blocks handled by one sign per block; (h) kill threshold `k ≥ 21/200`, which a correct method hits in 1.6% of 14-cell runs. Item (a) was fixed as I asked, and the fix exposes a different defect, opened as Steer 16. |
+| 13 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | Transfer bar `R²_CAL ≥ 0.15` / `ΔLL_CAL ≥ 0.002` bits per site is Gate B condition 1 and in the Habitat #3 sheet. Registry row #3 and Gate B condition 3 now agree that Floor 2 alone does not pass Habitat #3. `Floor1_share` has a fitted denominator. No HARPE outcome was compared with any model output. Other edits made to Gate B in the same commit are Steer 18. |
+| 14 | `[WORDING]` | **`VERIFIED_CLOSED`** | The ledger exists with a DOI, accession or path per row. `Puffin` is corrected to cell-type-aggregated tracks, `nuCpos` to Kato, Shimizu and Urano 2021, Arm 5A to mouse versus mouse, and the Jaganathan–MFASS sentence is gone. Only the `Baymer` and `ProCapNet` rows quote a field; the rest paraphrase. I have not checked any row against its source. Leftover in Steer 20. |
+| 15 | `[WORDING]` | **`VERIFIED_CLOSED`** | `FOUR_FLOOR_SPEC.md` §5 states the `DEV`-outcome guard and the scripts follow it. Suite 1 covers three families. `NULL_SUITES_SPEC.md` no longer restates split chromosomes. `ROADMAP.md:4` and `META_PLAN.md:13` are reworded. The MFASS `CAL` distribution is reported: 52% of variants have `|ΔPSI| < 0.05`, 6.2% have `|ΔPSI| ≥ 0.20`, and the first percentile is −0.89. Leftovers in Steer 20. |
+
+`ProCapNet` fold: `Pre-CP0` registered "Fold 0" for HARPE without the fold table. The table from the ENCODE tarball shows fold 0 tests `chr1, chr4` and fold 3 tests `chr7, chr8, chr9`. Switching to fold 3 lets one model serve HARPE and the `chr8` / `chr9` PRO-cap arm. The change was made before any model was run and I accept it.
+
+---
+
+### Steer 16 `[BLOCKING]` (new; blocks `CP0b`) — Two "real" null suites cannot fail the procedure they are meant to test
+The pre-registered test (`FOUR_FLOOR_SPEC.md` §4) draws one random sign per block and compares the observed statistic with the sign-flipped ones.
+
+- **Suite 2** generates each null replicate by drawing one random replicate swap per 1-Mb block, which flips the sign of that block's residuals. That is the same operation the test uses for its reference distribution, on the same blocks. The rejection rate is therefore exactly nominal by construction, whatever the weights, the dispersion estimate or the real dependence between blocks. The spec calls this the "primary NB calibration suite"; it can detect a coding error and nothing else.
+- **Suite 7a, `dd-loss` half:** swapping model labels per block flips the sign of that block's loss difference. Same identity, same consequence. The `dd-resid` half is not affected.
+
+This is the "check that cannot fail" failure mode. The oracles do not rescue it: they show a different procedure fails, not that the registered one could.
+
+**Required before either suite is coded:** impose the null symmetry on a unit strictly coarser than the test's block (for example chromosome arm or 10-Mb super-block swaps against 1-Mb test blocks), so the suite tests whether treating blocks as independent holds on real data. State the number of coarse units per split. If too few exist for a usable null, relabel the suite as an implementation check and remove it from the `REAL` calibration evidence.
+
+Two smaller gaps in the same file, to fix in the same edit:
+- Suite 3's circular shift is defined for a site-level track. The Habitat #2 outcome is per site and alternate allele, and shifted positions fall on different reference bases and partly outside the accessibility mask. The spec must say what is shifted and what happens at masked positions.
+- `FOUR_FLOOR_SPEC.md` §3 says the new within-block centering is "validated directly inside Suites 3 & 4". Neither suite mentions it.
+
+### Steer 17 `[BLOCKING]` (new; blocks `CP0b` Check 8 and any Habitat #2 gate use) — Habitat #2's power certificate is not the power of any defined test
+Under the registered design (1-Mb blocks), `results/cp0a_habitat2_germline.json` gives effective Fisher weight `W_eff = 617` on `DEV`, against a bar of 2,000 and the new floor of 1,000. The handoff reports `W_eff = 23,866` instead. That figure is built as follows (`cp0a_habitat2_germline.py:284–332`): subtract each 1-Mb block's mean residual, then measure the design effect across **100-kb** sub-blocks (26.5), then divide the raw weight by it.
+
+- The test's independence unit is still stated as the 1-Mb block (`ROADMAP.md:38`, `FOUR_FLOOR_SPEC.md` §3). `DEV` has 39 of them. The 23,866 figure assumes about ten times as many independent units as the stated test has. With 39 clusters, a 9-df cluster-sandwich statistic across 190 pairs is close to rank-deficient, and the formula does not see that.
+- If 100-kb sub-blocks are meant to be the unit, their independence within a megabase is unmeasured. Centering forces negative correlation between sub-blocks of the same block; real 100-kb-to-1-Mb structure adds positive correlation.
+- Block means on `DEV` are a nuisance fit on `DEV` outcomes. `FOUR_FLOOR_SPEC.md` §2 says every nuisance term is fitted on `CAL` only. The step may be acceptable, like stratum centering, but the spec has to say so.
+- The projection treats each site as one observation with the three alternate-allele probabilities summed. The estimand sheet defines the unit as site × alternate allele.
+- ACF across 40–5,000 bp is flat at about 0.002 before centering and 0.0004–0.001 after. The dependence is at megabase scale, which is what the 1-Mb design effect of 1,023 says.
+
+**Required:** name the one clustering unit the Habitat #2 test will use; report the number of such units on `DEV`; recompute the design effect on `CAL` at that unit, after the exact centering the test will apply, on the registered site × allele unit; amend §2 for the `DEV`-side centering; include the step in Suites 3 and 4. If the recomputed `W_eff` is below 1,000, Habitat #2 fails Gate B condition 2 as now written, and that goes to O.J.R. rather than to another redesign.
+
+### Steer 18 `[BLOCKING]` (new; decision for O.J.R.) — Habitat #1 missed its registered power bar, the gate was rewritten around the measured value, and the measured value is too high
+- At `d8c32a3`, Gate B required `N_eff ≥ 2,000` for continuous arms, and the Habitat #1 row listed "`N_dev < 2,000` or `W_eff` fails power bar" as a falsifier. `CP0a` measured `N_eff = 1,059`.
+- At `e2e102c`, Gate B condition 2 has a new band, `N_eff ∈ [1,000, 2,000)`, that passes with restricted tests, citing the 1,059 figure in the gate text. The falsifier is gone from the row. `ROADMAP.md`'s changelog has no entry for the change.
+- The 1,059 counts every `DEV` row, including variants with no measured outcome. On `CAL`, 192 of 2,544 rows (7.5%) have none. At that rate `DEV` has about 2,780 usable variants and `N_eff ≈ 980`, below the new floor.
+- The exon ICC of 0.121 is from raw `CAL` outcomes, before any model. It could move either way after Floor 0.
+- At `N_eff = 1,059` the smallest single-position effect detectable at 80% power explains about 2.0% of variance, four times the 0.005 Booster bar. With 52% of variants near zero effect, a null on this arm would say little.
+
+In mitigation: no `DEV` outcome had been seen, dropping the 820-pair scan is what `META_PLAN.md` §3.7 Rule 1 prescribes, and the change narrows the tested family.
+
+**My default, binding unless O.J.R. overrides:** the restriction to order-1, targeted contrasts and `dd-loss` is accepted as a dated post-measurement amendment, recorded as such in the changelog and the registry row. The 1,000 floor is not accepted as written, because it was set after the number it screens. The builder must (1) recount `N_eff` on rows with a recorded outcome, by a committed script that outputs the count only, after the Steer 19 manifest fix; (2) restore a power falsifier to the Habitat #1 row; (3) state on the card that a Habitat #1 null is uninformative below its `MDE_80%`. If the recount is below 1,000, Habitat #1 fails condition 2 by the builder's own rule, and whether it stays gating is O.J.R.'s call, not the builder's.
+
+### Steer 19 `[BLOCKING]` (new; blocks `CP0b`) — Two locked manifests do not implement the protocol they are locked under
+- **MFASS, no paralog exclusion.** `SPLIT_PROTOCOL.md:19` and `PROVENANCE_AND_ESTIMANDS.md:11–12,28,42` say genes paralogous to training-chromosome genes are excluded. `cp0a_habitat1_mfass.py` filters on chromosome, category and coordinate only. The gating habitat's held-out claim rests on that exclusion. Applying it will cut `N` further *(inference: possibly by a large share)*, which feeds Steer 18.
+- **HARPE, clusters are not "edit distance ≤ 3".** The script links sequences that share any of five exact seed windows of the 19-nt region. That guarantees linkage at Hamming distance ≤ 2 only, takes no account of insertions or deletions, and its docstring claims more than 98% of distance-3 pairs are caught without measuring it *(my estimate: about 88%)*. Near-duplicates can therefore sit on both sides of the `CAL` / `DEV` / vault boundary.
+- **HARPE reader ordering.** Move the `CAL`-only guard above the score parse, so the guard is the first statement as the charter requires.
+
+**Required:** either implement both rules as written, or rewrite the protocol to describe what was built and stamp the consequence. Then regenerate the affected manifests and `SHA256SUMS.txt`. The manifests are described as permanently locked; this is the last cheap moment to change them, since no `DEV` outcome has been read. The Habitat #2, Basu, PRO-cap and decoy manifests are unaffected.
+
+### Steer 20 `[WORDING]` (new) — Small items
+- `results/cp0a_downloads.json` is written by `cp0a_download_stage.py` but is not committed and not on disk. The handoff's transfer speed and footprint figures come from it. Disk shows 902 MB against the handoff's 913 MB.
+- The three `*_inspected` / `*_touched` flags are hard-coded. Either derive them or label them as declarations.
+- Gate B condition 1 is headed "Pre-Registered Before Viewing Outcomes". For Habitat #2 the same commit reports `ΔLL_CAL = 0.0096`, so that bar was set with its answer known.
+- `NULL_SUITES_SPEC.md` §1.4: `P(k ≥ 34 of 500) = 0.045`, not 0.044. The false-kill rate is 1.6% for 14 cells and 1.7% for 15, not "< 1.5%". A run whose pooled rate falls in (0.058, 0.065] has no defined outcome; with four cells a correct method lands there about 15% of the time. `λ̂` is never defined.
+- Leftovers: `PROVENANCE_AND_ESTIMANDS.md:33` still says "`nuCpos` yeast chem"; `ROADMAP.md:92` still says "5 GLM families"; `ROADMAP.md:97` still schedules Arm 5A in `CP1-T1`; `ROADMAP.md:5` says "`CP0a` Active" and `README.md` says "GREEN FOR CP0a ONLY" while `AUDIT_STATE.md` is `RED`.
+- The clustering docstring in `cp0a_habitat3_harpe.py` is working notes, including abandoned alternatives. Replace it with a description of what the code does.
+- **Unattributed file access, for the builder to explain.** The v1 copies of the chr22, chr18 and chr20 VCFs under `~/code/WEFT/data/germline/` (the `DEV`, `VAL_DEV` and vault chromosomes of Habitat #2) carry access times of 22:49:59 and 22:54:39–40 tonight, inside the `CP0a` run window. Every file under `~/code/WEFT/data/` was touched in the same two seconds at 22:54, which looks like a directory sweep and is too fast to have parsed them. No committed script opens these files and none of their content appears in any result. Please state what ran at those two times.
+
+### Pass 3 summary
+
+| # | Tag | Status after Pass 3 | Blocks |
+|---:|---|---|---|
+| 1, 4, 5, 7–12 | — | `VERIFIED_CLOSED` (Pass 2) | — |
+| 2 | `[WAIVED — O.J.R.]` | `WAIVED (O.J.R.)` | — |
+| 3 | `[BLOCKING]` | `VERIFIED_CLOSED` | — (owner-side `CAL` record due before Stage 2) |
+| 6 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 13 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 14 | `[WORDING]` | `VERIFIED_CLOSED` | — |
+| 15 | `[WORDING]` | `VERIFIED_CLOSED` | — |
+| 16 | `[BLOCKING]` | `OPEN` (new) | `CP0b` |
+| 17 | `[BLOCKING]` | `OPEN` (new) | `CP0b` Check 8; any Habitat #2 gate use |
+| 18 | `[BLOCKING]` | `OPEN` (new) | `CP0b`; O.J.R. decision if recount `N_eff < 1,000` |
+| 19 | `[BLOCKING]` | `OPEN` (new) | `CP0b` |
+| 20 | `[WORDING]` | `OPEN` (new) | due with the Steer 16–19 remediation |
