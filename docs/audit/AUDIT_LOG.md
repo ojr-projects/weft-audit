@@ -156,3 +156,122 @@ Tier-1 alone is 4 habitats, about 11 models and 9 datasets under a `12T × 1h` c
 | 10 | `[WORDING]` | Name primary vs secondary habitats; breadth vs 48-hour smoke |
 | 11 | `[WORDING]` | Claim language ahead of evidence |
 | 12 | `[WORDING]` | Document inconsistencies |
+
+---
+
+## Pass 2 — `Pre-CP0` Verification (2026-12-02)
+
+- **Audited commit:** `d8c32a3` (remediation), read at HEAD `c88438f`, which adds only `docs/audit/HANDOFF_PRE_CP0.md`. Working tree clean.
+- **Verdict:** **`Pre-CP0` clears to enter `CP0a`, with two restrictions.** (1) No `GSE296340` / Arm 5A manifest or staging until Steer 3 is closed. (2) Steers 6 and 13 must be fixed in the specs and shown in `HANDOFF_CP0A.md`; they block `CP0b`, not `CP0a`. `CP0a` contains no estimator or null code, and its outputs (block counts, replicate availability, `N`) are needed to fix Steer 6 properly.
+- **Note for O.J.R.:** `AGENTS.md` §3 trigger 4 keeps `AUDIT_DEBT = RED` while any steer is open. Letting `CP0a` proceed with Steers 3, 6 and 13 open, scoped as above, is my recommendation; it needs your decision recorded in `AUDIT_STATE.md` to take effect.
+- **Steer 2:** waived by O.J.R.; not re-examined.
+
+### Zero code / data / vault check
+- `git diff --stat 7d10848 HEAD`: 13 files, all Markdown. `git ls-files` lists no code and no data. `git status --short --ignored` is empty, so there are no untracked or ignored files.
+- `pilot/` and `results/` hold only `.gitkeep`. No `data/`, `scratch/` or `tmp/` directory exists.
+- `VAULT_FINAL`: no manifest and no data exist in this repo, so nothing has been opened. **Sealed.**
+
+### Files read in full this pass
+`docs/audit/HANDOFF_PRE_CP0.md`, `splits/SPLIT_PROTOCOL.md`, `docs/PROVENANCE_AND_ESTIMANDS.md`, `docs/FOUR_FLOOR_SPEC.md`, `docs/NULL_SUITES_SPEC.md`, `ROADMAP.md`, `README.md`, `AUDIT_STATE.md`.
+
+### Read as diff against `7d10848` only
+`AGENTS.md`, `CLAUDE.md`, `docs/BLUEPRINT.md`, `docs/META_PLAN.md` (plus a keyword search of all four for leftover claim language and chromosome lists).
+
+### Read outside this repo
+`~/code/weft-phase/splits/SPLIT_PROTOCOL.md` (first 40 lines: the split table and unit rules), its `git log -4`, and keyword hits for `GSE296340` in its `README.md`, `ROADMAP.md`, `AUDIT_STATE.md`. Directory listing of `~/code/WEFT/data/germline/AdamsEA_Bayer_model_data/`.
+
+### Not read
+`docs/DEV_INSIGHTS.md` and `.gitignore` (unchanged since Pass 1, confirmed by diff stat). The rest of `weft-phase`. The Baymer `README.txt` and every other data or model file. No paper, GEO page or URL was opened; no literature fact in the provenance table was checked against its source.
+
+### Inference (from memory, unverified)
+Used below and marked: `Puffin`'s output tracks; the `nuCpos` citation; whether Jaganathan 2019 evaluated on MFASS; the share of MFASS variants with large `ΔPSI`. The statistical arguments in Steers 6 and 13 are reasoning, not measurements; the binomial figures in Steer 6 were computed exactly.
+
+---
+
+### Verification of Pass 1 steers
+
+| # | Pass 1 tag | Pass 2 status | Basis |
+|---:|---|---|---|
+| 1 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | `SPLIT_PROTOCOL.md` §1 gives Habitat #2 `CAL=chr16 / DEV=chr22 / VAL_DEV=chr18 / VAULT_FINAL=chr20`, all even, disjoint. `ROADMAP.md` and `README.md` no longer state split chromosomes. |
+| 2 | waived | **`WAIVED (O.J.R.)`** | Not re-examined. |
+| 3 | `[BLOCKING]` | **`OPEN`** | The adopted partition is not `weft-phase`'s. See below. |
+| 4 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | Provenance table exists; in-sample pairs are stamped and non-gating; per-habitat intersections are stated. Evidence trail carried as Steer 14. |
+| 5 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | One primary contrast per habitat, fixed comparators, mechanism page, numeric bars, 2/1/0-of-3 verdicts, Floor-1-only is a non-pass, calibration rule has counts. Remaining gate defects carried as Steer 13. |
+| 6 | `[BLOCKING]` | **`OPEN`** | Labels, oracles, refit null, heteroscedasticity null, `ρ` sweep and `MDE` check were added, but several constructions do not do what they claim. See below. |
+| 7 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | Fit split, fixed order, 1A/1B, "strictly nested" withdrawn, post-residualisation `MDE`, jitter rule all present. One undefined operation carried into Steer 6(g). |
+| 8 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | Estimand sheets exist; `DNAcycP2` vs `NuPoP` dropped; drug MPSA relabelled a non-gating control; input-window and assay-bias rules stated. |
+| 9 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | `CP0a`/`CP0b` split, audited halt `HANDOFF_CP1_T1.md` before any Tier-2 spend, Tier-2 lock in `CP0a-T2`, trigger list updated in `AGENTS.md` §3. |
+| 10 | `[WORDING]` | **`VERIFIED_CLOSED`** | Three primary, one secondary, two locked habitats named consistently in `ROADMAP.md`, `README.md`, `AUDIT_STATE.md`. |
+| 11 | `[WORDING]` | **`VERIFIED_CLOSED`** | Floor 3 renamed; "exact" withdrawn (`FOUR_FLOOR_SPEC.md` §4); blueprint marked historical; `weft-phase` linkage conditional; "Leaderboard" and "Protein" removed. |
+| 12 | `[WORDING]` | **`VERIFIED_CLOSED`** | Log path, binary path, split accounting, elastic `DEV` and blueprint numbering all fixed. Small leftovers in Steer 15. |
+
+### Steer 3 `[BLOCKING]` — still `OPEN`: the "verbatim" `weft-phase` partition does not match `weft-phase`
+`SPLIT_PROTOCOL.md:24,33` gives `GSE296340` as `CAL=chr1`, `DEV=odd 3..21`, `VAL_DEV=chr2,4,6,8,10,12`, `VAULT_FINAL=chr14,16,18,20,22`, and calls it "100% identical to `weft-phase`'s odd-dev / even-vault partition".
+
+`~/code/weft-phase/splits/SPLIT_PROTOCOL.md` at its commit `781a0b7` (committed two minutes before `d8c32a3`) says:
+- `DEV`: `chr1,3,5,7,9,11,13,15,17,19,22`
+- `VAL_DEV`: `chr4,6,12,14,18,21`
+- `VAULT_FINAL`: `chr2,8,10,16,20`
+
+Differences that matter:
+- `chr2, chr8, chr10` are this repo's `VAL_DEV` and `weft-phase`'s `VAULT_FINAL`. Follow-up work here would open the owner's vault.
+- `chr22` is this repo's `VAULT_FINAL` and `weft-phase`'s `DEV`. `chr14, chr18` are vault here and `VAL_DEV` there.
+- `chr21` is `DEV` here and `VAL_DEV` there.
+- `weft-phase` has no `CAL` split, and its mouse and yeast splits are not odd/even either.
+- `weft-phase` now lists "Habitat #5 chromatin-model audits" as deferred to its Stage 2, while this repo schedules Arm 5A in `CP1-T1`.
+
+The handoff states `~/code/weft-phase/` was untouched, which is true, but the split was copied from a description of it rather than from the file. **Required:** copy the owner's table exactly, define `CAL` as a named subset of the owner's `DEV` and get that recorded in the owner's file, and reconcile when Arm 5A runs. Until then, no `GSE296340` manifest.
+
+### Steer 6 `[BLOCKING]` — still `OPEN`: several null constructions are not null, not real, or have oracles that will not fail
+Delivered and accepted: class labels, a named oracle per suite, replicate counts and a decision rule, a refit-variance suite, a heteroscedasticity suite, the `ρ` sweep with a real model-swap null, and Check 8. What remains:
+
+- **(a) Suite 2 is not a null.** It uses replicate A as the predictor and replicate B's counts as `y`. Replicate A is a noisy measurement of the true signal, so sequence still predicts replicate B after conditioning on A. A correctly calibrated auditor should reject here, most strongly at low counts. Label-swap symmetry makes the *difference* between replicates symmetric; it does not make `y_B − φ(y_A)` free of sequence. The null statistic has to be built on the orientation-flipped replicate difference (or an equivalent symmetric contrast).
+- **(b) Suite 3 is labelled `REAL` but its outcome is a planted block shift `b_c`.** That is semi-synthetic. It also draws `b_c` from "real exon/block-mean residuals" without saying residuals of what.
+- **(c) Suite 4's core step is undefined.** "Draw an exchangeable null partition from real data with zero true signal beyond a shared baseline" does not say how real MFASS or HARPE outcomes become signal-free. Re-partitioning real data does not remove signal.
+- **Consequence of (a)–(c):** by the spec's own rule 1, only `REAL` suites may support a calibration claim, and no suite currently provides a valid real null for a single-model audit. The model-swap null in Suite 7 is valid, but only for `dd`.
+- **(d) Suite 6's oracle is unlikely to fail.** Variance depends on window GC. One base at one position moves GC by `1/21`, a variance ratio of about `1.11` between the groups being compared, and the four base groups are near-balanced. A permutation test of group means is robust in that setting, so the unstudentised oracle will sit near nominal and the suite will be "invalid" by rule 3. The variance needs to attach to a specific, unbalanced tested cell (for example one rare dinucleotide at one position pair).
+- **(e) Suite 1's oracle may not fail either.** The true predictor is driven by "local GC", which Floor 1A's GC cubic absorbs with Floor 0 switched off, as does within-stratum centering. Use a driver that composition cannot express, and have the oracle disable stratum centering too.
+- **(f)** Rule 3 demands `p̂_oracle ≥ 0.50` for every oracle; Suite 7 allows `|λ̂ − 1| > 0.30` instead. One of the two has to change. (Suite 7's alternative is the sensible one: unsynchronised permutations are expected to be conservative, not inflated.)
+- **(g) The test procedure is chosen by the nulls.** `FOUR_FLOOR_SPEC.md` §4 freezes "whichever variant passes all 7 null suites" and allows two repair cycles. Selection on the nulls needs one confirmation run of all suites on the frozen configuration with fresh seeds (tuple seeds, `DEV_INSIGHTS.md` §8.2). Also, "permute whole blocks" is not defined when blocks have unequal sizes, which exons and 1-Mb blocks do.
+- **(h) The decision rule will often condemn a correct method.** With true FWER exactly `0.05`, `P(k ≥ 14 of 200) = 0.130` and `P(k ≥ 17) = 0.024`. Across roughly 25 suite-by-configuration cells, the chance of at least one cell in the kill zone is about `0.45`, and of at least one in the repair zone about `0.97`. The expansion rule (`≤ 24/400`) fails a correct method `0.151` of the time. State the rule at the family level, or widen the per-cell bound to match the number of cells.
+
+### Steer 13 `[BLOCKING]` (new; blocks `CP0b`) — Habitat #3's gate can be passed by the models failing to transfer, and Gate B contradicts its own registry row
+- The primary data are synthetic promoters on a plasmid; both models were trained on endogenous K562 signal. If their predictions barely vary across DPR variants, then after Floor 0 the residual is essentially the assay signal. Floor 1B is `N/A` on plasmids. A Floor-2 hit plus a Booster gain above Floors 0–1B then follows from the DPR having any additive effect on HARPE, which is what the assay was built to show. That is an audit of the assay, not of the models.
+- `ROADMAP.md:39` says Habitat #3 fails if residuals "collapse `>= 90%` into Floor 1A composition or Floor 2 additive main effects". Gate B condition 2 (`ROADMAP.md:58`) passes a habitat on a Floor-2 finding. The two disagree on the most likely outcome.
+- Gate B's 90% rule divides by "variance/deviance captured across Floors 1–3", but Floor 3 is a set of tests, not a fitted stage. The denominator is undefined.
+
+**Required before any HARPE outcome is compared with a model prediction:** a pre-registered minimum transfer bar on `CAL` (the recalibrated model must explain a stated share of variance, number fixed now), below which the habitat is "out of domain, not auditable" and does not pass; one rule for whether Floor 2 alone passes, applied identically in the registry and Gate B; and a definition of the 90% denominator.
+
+### Steer 14 `[WORDING]` (new) — The provenance table claims verification it does not show
+`PROVENANCE_AND_ESTIMANDS.md:3` says every entry is "verified against primary publications … not guessed from memory". No DOI, quoted sentence, page or file path supports any row, and the handoff confirms no file was opened. Entries I doubt *(inference)*:
+- `Puffin` "K562 PRO-cap head": I recall `Puffin` predicting technique-level tracks aggregated over samples, not cell-type-specific heads. The Habitat #3 estimand depends on this.
+- `nuCpos` cited as "Awazu (2017)": I believe `nuCpos` is by Kato and colleagues.
+- "standard MFASS evaluation in Jaganathan 2019": I do not recall that paper using MFASS.
+- Arm 5A compares `NuPoP v2` (mouse model) with `nuCpos` (yeast model), which confounds tool with training species.
+
+**Required in `CP0a`:** a source ledger with one line per row (DOI or path plus the quoted sentence or field), committed with the handoff, and the header reworded until then.
+
+### Steer 15 `[WORDING]` (new) — Small items
+- `CP0a` needs a stated guard: on `DEV`, compute only counts, block structure and model predictions. Outcome variance, ACF and ICC come from `CAL`. `FOUR_FLOOR_SPEC.md` §5.1 currently computes the design effect from `DEV` residuals.
+- Tier-1 uses Gaussian and Bernoulli (NB only in a non-gating arm). Suite 1 "across all 5 GLM families" tests two families nothing in Tier-1 uses; `CP0b` will hit the estimator cap sooner for it.
+- `NULL_SUITES_SPEC.md` and `PROVENANCE_AND_ESTIMANDS.md` restate split chromosomes, contrary to `SPLIT_PROTOCOL.md:4` and the handoff. Values agree today; point to the table instead.
+- `ROADMAP.md:4` still opens with "Universal". `META_PLAN.md:13` still describes the pre-remediation scope.
+- *(inference)* Most MFASS variants have `ΔPSI` near zero, so a Gaussian `ΔR²` bar on that arm may be dominated by a small minority of variants. Worth reporting the outcome distribution on `CAL` in `CP0a`.
+
+### Pass 2 summary
+
+| # | Tag | Status after Pass 2 | Blocks |
+|---:|---|---|---|
+| 1 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 2 | `[WAIVED — O.J.R.]` | `WAIVED (O.J.R.)` | — |
+| 3 | `[BLOCKING]` | `OPEN` | any `GSE296340` / Arm 5A manifest or staging |
+| 4 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 5 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 6 | `[BLOCKING]` | `OPEN` | `CP0b` |
+| 7 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 8 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 9 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 10–12 | `[WORDING]` | `VERIFIED_CLOSED` | — |
+| 13 | `[BLOCKING]` | `OPEN` (new) | `CP0b`, and any HARPE outcome-vs-prediction comparison |
+| 14 | `[WORDING]` | `OPEN` (new) | due in `HANDOFF_CP0A.md` |
+| 15 | `[WORDING]` | `OPEN` (new) | due in `HANDOFF_CP0A.md` |
