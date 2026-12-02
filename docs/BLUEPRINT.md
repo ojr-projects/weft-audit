@@ -1,12 +1,18 @@
-# Adventure 02 — `WEFT-Audit`: Universal Calibrated Statistical Auditor & Blind-Spot Leaderboard for Genomic, RNA & Protein Foundation Models
+# Adventure 02 — `WEFT-Audit`: Historical Planning Draft *(Superseded)*
 
-> **Overall Moonshot Score: 8.7 / 10 (Highest Strategic-ROI Standalone Package & Ecosystem Spin-Off)**  
-> **Target Distribution:** Python-first, Rust-accelerated (`weft-core` + PyO3/maturin: `pip install weft-audit`) + Live Reproducible Bio-AI Blind-Spot Leaderboard  
-> **Standing Constraint Respected:** Zero CRISPR real-data analyses; `docs/DEV_INSIGHTS.md` rigor gates enforced.
+> **[HISTORICAL PLANNING DRAFT — SUPERSEDED 2026-12-02]**
+> **§§1–6 below preserve the initial planning draft (5-domain numbering, initial planner prior scorecard `8.7/10`, and preliminary kill criteria) for historical record only.** They are **superseded** by the active `Pre-CP0`-locked specifications:
+> - Active Roadmap, 3-Primary-Habitat Tier-1 Gates, Prediction Registry & Kill Criteria: [`ROADMAP.md`](../ROADMAP.md)
+> - Authoritative Per-Habitat Splits (ONLY source of chromosome lists): [`splits/SPLIT_PROTOCOL.md`](../splits/SPLIT_PROTOCOL.md)
+> - Verified Model Provenance & Estimand Sheets (DNA/RNA only; protein models out of scope): [`docs/PROVENANCE_AND_ESTIMANDS.md`](PROVENANCE_AND_ESTIMANDS.md)
+> - Formal Sequential 4-Floor Specification: [`docs/FOUR_FLOOR_SPEC.md`](FOUR_FLOOR_SPEC.md)
+> - 7 Hostile Null Suites + `MDE_80%` Planted-Effect Spec: [`docs/NULL_SUITES_SPEC.md`](NULL_SUITES_SPEC.md)
+>
+> *Planner's initial prior score (`8.7 / 10` in §6 below) and qualitative landscape labels ("True white space", "zero direct competitor", "Exact FWER", "Leaderboard") reflect unverified pre-implementation priors, not empirical results.*
 
 ---
 
-## 1. The Honest Competitive Landscape: Who Eats Our Lunch vs. True White Space
+## 1. Initial Competitive Landscape Notes *(Historical Draft — Planner's Prior)*
 
 Every Bio-AI interpretability tool (`SQUID`, `SEAM`, `TF-MoDISco-lite`, `CREME`, `SHAP-IQ`) is **self-referential**: it interrogates $\hat f(x)$ or $\nabla_x \hat f(x)$ to ask *"what did the model learn?"* If a foundation model misses non-canonical `GC` donor epistasis, branchpoints, 10.3-bp phasing, or cofactor spacing, gradient/surrogate XAI assigns those features **zero attribution**. Conversely, every benchmark (`DART-Eval`, `TraitGym`, `BEND 2.0`, `ProteinGym`) touches held-out ground truth $y$ but collapses errors into a **single scalar** (AUROC, AUPRC, $R^2$, Spearman $\rho$) that cannot separate biochemical blind spots from link miscalibration, regional genomic confounders, or underpowered saturation ($W \to 0$).
 
@@ -127,8 +133,10 @@ Recalibrates Models A and B independently on the same calibration split, then co
 
 ---
 
-## 7. 2026-12-02 Strategic Consolidation Addendum (Post-Microbe / Post-Epidemiology Pivot)
-Following the clean fast-kills of `weft-chimera` (`CP1`), `weft-microbe` (`CP1`), and `weft-epidemiology` (`CP0`), **`weft-audit` is elevated to the Main Publication Core** of the consolidated WEFT ecosystem with three concrete additions over §§1–6 above:
-1. **Formal 4-Floor Nested Error Decomposition (Turning `weft-microbe` Arm 1B into a Feature):** Every Audit Card separates **Floor 0** (monotone link/scale), **Floor 1** (window-composition cubic in `GC`/`G-count`/`AT`/`3-mer` + regional genomic covariates), **Floor 2** (full-window link-additive order-1), and **Floor 3** (true specific epistasis / `WC+GU` structure / narrowband 10.3-bp phasing) — paired with an explicit `Floor-1 Nonlinear-Additive Trap Null` in `CP0`.
-2. **All Portfolio Audits Folded Into 6 Canonical Natural Habitats:** Absorbs **Habitat #3 (`WEFT-TSS`: `Puffin` vs `ProCapNet` on ENCODE K562 PRO-cap + HARPE DPR)**, **Ishigami/Kinney 2024 risdiplam/branaplam MPSA** into Habitat #1, **Habitat #5 (`NuPoP v2` vs `DNAcycP2` on yeast/mouse/human `GSE296340` chemical dyads — bridging `weft-phase`)**, and **Habitat #6 (`RNAfold` vs `RibonanzaNet`/`RiNALMo` + `choros`/`iXnos`/`Riboformer`)**.
-3. **Local-First 2-Tier `CP1` Ladder:** Execute **Tier-1 Local** (Habitats #1, #2, #3, #5 — zero AWS spend!) and clear the Tier-1 Go Gate *before* launching **Tier-2 AWS GPU** bursts (Habitats #4 & #6).
+## 7. 2026-12-02 Strategic Consolidation Addendum *(Superseded by Pre-CP0 Lock)*
+Following the fast-kills of `weft-chimera` (`CP1`), `weft-microbe` (`CP1`), and `weft-epidemiology` (`CP0`), `weft-audit` consolidated the portfolio's DNA/RNA sequence-model residual auditing tracks. Following Claude Fable's Pass 1 `Pre-CP0` audit (`docs/audit/AUDIT_LOG.md`), the authoritative design is now locked in:
+1. **Sequential 4-Floor Residual Decomposition (`Floors 0 → 1A → 1B → 2 → 3`) & Jitter Rules:** [`docs/FOUR_FLOOR_SPEC.md`](FOUR_FLOOR_SPEC.md)
+2. **Authoritative Per-Habitat Splits (Zero Vault Overlap, `weft-phase` Ownership):** [`splits/SPLIT_PROTOCOL.md`](../splits/SPLIT_PROTOCOL.md)
+3. **Verified Model Provenance & Single-Estimand Sheets:** [`docs/PROVENANCE_AND_ESTIMANDS.md`](PROVENANCE_AND_ESTIMANDS.md)
+4. **7 Hostile Null Suites + `MDE_80%` Planted-Effect Check:** [`docs/NULL_SUITES_SPEC.md`](NULL_SUITES_SPEC.md)
+5. **Primary vs. Secondary Tier-1 Gates, Prediction Registry, & Audited Halt Before Tier-2 AWS (`CP0a` → `CP0b` → `CP1-T1` [HALT] → `CP0a-T2` / `CP1-T2`):** [`ROADMAP.md`](../ROADMAP.md)

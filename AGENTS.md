@@ -4,14 +4,14 @@
 > This repository is governed strictly by the **WEFT Master Meta-Plan** (`docs/META_PLAN.md`) and `docs/DEV_INSIGHTS.md`.
 
 ## 1. Track Identity & Scope
-- **Track:** `WEFT-Audit` — Universal Calibrated Statistical Auditor & Blind-Spot Leaderboard for Genomic, RNA & Protein Foundation Models
-- **Blueprint:** `docs/BLUEPRINT.md` (full competitive landscape, math, datasets, & kill criteria)
-- **Stage-1 Engine Rule (CP0–CP1):** Frozen `WEFT v1.0.0` (`continuous --score-input`) + Python GLM/NB/cluster/dyad prototype (ZERO Rust forks in Stage 1)
-- **Stage-2 Engine Rule (CP2+, ONLY after CP1 clears):** Shared `~/code/weft-core` crate + PyO3/maturin (`pip install weft-audit`): GLM/NB/Beta-Binomial weights, cluster perms, variant `Δ`-auditing, 4-way triage, sparse residual booster, `dd-audit`
+- **Track:** `WEFT-Audit` — Calibrated Sequential 4-Floor Residual Auditor & Audit Card Registry for DNA & RNA Sequence Models *(protein models explicitly out of scope)*
+- **Active Specs:** `ROADMAP.md`, `splits/SPLIT_PROTOCOL.md`, `docs/PROVENANCE_AND_ESTIMANDS.md`, `docs/FOUR_FLOOR_SPEC.md`, `docs/NULL_SUITES_SPEC.md` *(superseding historical draft `docs/BLUEPRINT.md` §§1–6)*
+- **Stage-1 Engine Rule (`CP0a`–`CP1-T2`):** Frozen `WEFT v1.0.0` (`/home/oliver/data/weft_shared/weft_v1_bin`, read-only symlink to `/home/oliver/code/WEFT/rust/target/release/weft`) + Python GLM/NB/cluster/4-floor prototype (ZERO Rust forks in Stage 1)
+- **Stage-2 Engine Rule (`CP2+`, ONLY after `CP1-T1` and `CP1-T2` clear):** Shared `~/code/weft-core` crate + PyO3/maturin (`pip install weft-audit`): GLM/NB/Beta-Binomial weights, cluster perms, variant `Δ`-auditing, 4-floor triage, sparse residual booster, `dd-audit`
 
 ## 2. Non-Negotiable Standing Rules
 1. **ZERO CRISPR Real-Data Analyses:** Never analyze Cas9/Cas13/PAM/CRISPR editing mechanics anywhere in this repo.
-2. **NEVER Mutate `~/code/WEFT`:** Treat `/home/oliver/code/WEFT` (`v1.0.0`) as a strictly read-only frozen foundation. Invoke `/home/oliver/code/WEFT/rust/target/release/weft` directly during Stage 1.
+2. **NEVER Mutate `~/code/WEFT`:** Treat `/home/oliver/code/WEFT` (`v1.0.0`) as a strictly read-only frozen foundation. Invoke the canonical path `/home/oliver/data/weft_shared/weft_v1_bin` directly during Stage 1.
 3. **Reuse Shared Local Data (Never Re-Download):** Check `/home/oliver/data/weft_shared/`, `/home/oliver/code/WEFT/data/`, and `/home/oliver/data/chip/_downloads/hg38.fa.gz` before downloading any genome, PCAWG/nonPCAWG cohort, or SpliceAI/Wong asset.
 4. **Two-Vault Split Law (`DEV` / `VAL_DEV` / `VAULT_FINAL`):** Lock all three splits with SHA256 hashes in `splits/SPLIT_PROTOCOL.md` during `CP0`. **NEVER touch `VAULT_FINAL` for any reason until `CP3` is explicitly signed off.**
 5. **Real-Genome Nulls Only:** Never claim calibration from synthetic/Markov nulls drawn from the method's own model. Every null panel MUST include an **oracle-fail check** proving broken/unstratified statistics fail on it.
@@ -26,7 +26,7 @@
 You are the **Implementer (Gemini Neon)**. External read-only audits are performed by **Claude Fable**, orchestrated manually by **O.J.R.**
 
 Check `AUDIT_STATE.md` before doing anything. You MUST flip **`AUDIT_DEBT` to `RED — HALT & REQUEST AUDIT`** and **STOP ADVANCING** immediately if **ANY** of these triggers fires:
-1. A mandatory Checkpoint (`CP0`, `CP1`, `CP2`, `CP3`, or `CP4`) is reached; OR
+1. A mandatory Checkpoint (`Pre-CP0`, `CP0a`, `CP0b`, `CP1-T1`, `CP0a-T2`, `CP1-T2`, `CP2`, `CP3`, or `CP4`) is reached; OR
 2. Since the last audited commit hash, you have accumulated:
    - **`>= 2`** new statistical estimators / test modes, OR
    - **`> 500` LOC** of core statistical / evaluation code, OR
