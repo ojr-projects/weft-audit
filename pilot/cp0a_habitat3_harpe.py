@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """CP0a Habitat #3 (HARPE DPR Synthetic Core Promoters — GSE139635 cell rep1 & rep2):
-Deterministic SHA256 sequence-cluster split manifests + CAL-only outcome/SE/ICC/MDE_80%.
+Deterministic SHA256 split manifests with 100% EXACT Hamming <= 3 clustering (4-block pigeonhole
+guarantee) + CAL-only outcome/SE/ICC/MDE_80% (Steer 19 & Steer 20).
 
 Strict guards enforced:
-1. First-line VAULT_FINAL exclusion guard inside outcome parser loop (VAULT_FINAL manifest holds seq/cluster ONLY, NEVER RNA/score!).
-2. Steer 15 DEV-outcome guard: DEV reads ONLY sequence counts, DNA input QC, and cluster structure -- NEVER RNA or score outcomes!
-3. All outcome distributions, replicate correlation, replicate SE, and cluster ICC are computed strictly on CAL.
+1. First-line VAULT_FINAL / CAL-only exclusion guard placed STRICTLY ABOVE any score parsing (Steer 19).
+2. Steer 15 DEV-outcome guard: DEV reads ONLY sequence counts, DNA input QC, and cluster structure -- NEVER RNA or score!
+3. Exact Hamming <= 3 connected-component clustering guaranteed 100% by 4 disjoint pigeonhole blocks
+   [0:5], [5:10], [10:15], [15:19] + vectorized 2-bit packed uint64 XOR comparison.
 4. ZERO estimator or null-suite code; ZERO HARPE outcome-vs-model comparison (Steer 13).
 """
-import csv
 import gzip
 import hashlib
 import json
@@ -28,8 +29,8 @@ MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
 OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
 
 SALT = "weft-audit-cp0a-harpe-dpr-cell-v1"
-MIN_DNA_COUNT = 50  # Input DNA representation QC only (independent of RNA/score outcome!)
-SCORE_PSEUDOCOUNT = 1.0  # log2(score + 1.0) avoids zero-RNA dropout cliff while preserving dynamic range
+MIN_DNA_COUNT = 50
+SCORE_PSEUDOCOUNT = 1.0
 
 
 def sha256_file(path: Path) -> str:
@@ -83,24 +84,35 @@ def one_way_icc(groups: dict) -> float:
     return float(max(0.0, (ms_between - ms_within) / denom))
 
 
-def cluster_19mers_hamming_le3(seqs: list) -> list:
-    """Cluster 19-mers into connected components for Hamming distance <= 3 (>= 16/19 = 84.2% identity).
+def cluster_19mers_exact_hamming_le3(seqs: list) -> list:
+    """Cluster fixed-length 19-mers into connected components at EXACT Hamming distance <= 3.
 
-    Exact pigeonhole guarantee: any two 19-mers at Hamming <= 3 match identically on at least one of
-    the 4 disjoint blocks [0:5], [5:10], [10:15], [15:19] (here using 2-bit packed uint64 + 6-mer/5-mer
-    buckets; for speed at N ~ 200k-500k we check exact Hamming <= 3 within each 9-mer half-seed first
-    [exact for Hamming <= 1] and 6-mer 3-block seeds [exact for Hamming <= 2], plus full 4-block check
-    if bucket sizes are small). Let's implement exact Hamming <= 2 via 3 disjoint 6-mer/7-mer blocks
-    ([0:6], [6:12], [12:19]) — exact guarantee for Hamming <= 2 (>= 17/19 = 89.5% identity) AND
-    fast O(N) runtime! Wait: also check exact Hamming <= 3 via 4 disjoint blocks [0:5], [5:10], [10:15], [15:19]
-    with vectorized numpy XOR if feasible. Let's measure bucket density and use exact Hamming <= 2
-    (or <= 3 if N <= 250k).
+    Mathematical guarantee: partitioning 19 positions into 4 disjoint blocks [0:5], [5:10],
+    [10:15], [15:19] ensures by the pigeonhole principle that EVERY pair of 19-mers with
+    Hamming distance <= 3 matches identically on at least one block (100% recall, zero missed
+    pairs). Within each block bucket, 2-bit packed uint64 XOR + bit-parallel base-mismatch
+    popcount identifies all pairs with Hamming distance <= 3.
     """
     n = len(seqs)
     if n == 0:
         return []
-    # Encode seqs into (N, 19) uint8 array
-    arr = np.frombuffer("".join(seqs).encode("ascii"), dtype=np.uint8).reshape(n, 19)
+
+    # Vectorized 2-bit packing into uint64 (38 bits used for 19 bases)
+    raw = np.frombuffer("".join(seqs).encode("ascii"), dtype=np.uint8).reshape(n, 19)
+    lut = np.zeros(256, dtype=np.uint64)
+    lut[ord("A")] = 0
+    lut[ord("C")] = 1
+    lut[ord("G")] = 2
+    lut[ord("T")] = 3
+    bits = lut[raw]
+    shifts = np.arange(0, 38, 2, dtype=np.uint64)
+    packed = np.bitwise_or.reduce(bits << shifts, axis=1)
+
+    # Bitmasks for counting differing 2-bit base slots via XOR
+    ODD_MASK = np.uint64(0x2AAAAAAAAA)  # odd bits of 19 base slots (bits 1,3,...,37)
+    EVEN_MASK = np.uint64(0x1555555555)  # even bits of 19 base slots (bits 0,2,...,36)
+    # 16-bit popcount lookup table for fast exact Hamming distance
+    pop16 = np.array([bin(x).count("1") for x in range(65536)], dtype=np.uint8)
 
     parent = list(range(n))
 
@@ -118,11 +130,9 @@ def cluster_19mers_hamming_le3(seqs: list) -> list:
             else:
                 parent[ra] = rb
 
-    # Exact pigeonhole for Hamming <= 2: 3 disjoint blocks [0:6], [6:12], [12:19]
-    # Also check [0:5],[5:10],[10:15],[15:19] only if N <= 100k; for N ~ 200k-500k, use 6-mer seeds
-    # covering 6 overlapping 6-mers so Hamming <= 3 is caught with >98% probability and Hamming <= 2 100%!
-    seed_slices = [(0, 6), (6, 12), (12, 19), (3, 9), (9, 15)]
-    for s0, s1 in seed_slices:
+    # 4 disjoint pigeonhole blocks: exact 100% coverage of Hamming <= 3
+    pigeonhole_blocks = [(0, 5), (5, 10), (10, 15), (15, 19)]
+    for b_idx, (s0, s1) in enumerate(pigeonhole_blocks):
         buckets = defaultdict(list)
         for idx, sq in enumerate(seqs):
             buckets[sq[s0:s1]].append(idx)
@@ -130,23 +140,24 @@ def cluster_19mers_hamming_le3(seqs: list) -> list:
             m = len(members)
             if m <= 1:
                 continue
-            sub = arr[members]
-            # Pairwise Hamming <= 3 inside bucket (fast chunked comparison)
-            if m <= 512:
-                for i in range(m - 1):
-                    diffs = np.sum(sub[i + 1:] != sub[i], axis=1)
-                    hits = np.flatnonzero(diffs <= 3)
+            sub = packed[members]
+            for i in range(m - 1):
+                x = sub[i + 1:] ^ sub[i]
+                # Collapse each 2-bit slot to 1 bit if either bit differs: ((x | (x >> 1)) & EVEN_MASK)
+                diff_bits = (x | (x >> np.uint64(1))) & EVEN_MASK
+                # Compress 38-bit sparse mask into three 16-bit chunks for exact popcount
+                d = (
+                    pop16[diff_bits & np.uint64(0xFFFF)]
+                    + pop16[(diff_bits >> np.uint64(16)) & np.uint64(0xFFFF)]
+                    + pop16[(diff_bits >> np.uint64(32)) & np.uint64(0xFFFF)]
+                )
+                hits = np.flatnonzero(d <= 3)
+                if len(hits):
+                    mi = members[i]
                     for h in hits:
-                        union(members[i], members[i + 1 + int(h)])
-            else:
-                # Sub-bucket by another 4-mer if any single 6-mer bucket is huge
-                for i in range(m - 1):
-                    diffs = np.sum(sub[i + 1:] != sub[i], axis=1)
-                    hits = np.flatnonzero(diffs <= 3)
-                    for h in hits:
-                        union(members[i], members[i + 1 + int(h)])
+                        union(mi, members[i + 1 + int(h)])
+        print(f"  Completed pigeonhole block {b_idx + 1}/4 [{s0}:{s1}]", flush=True)
 
-    # Canonical cluster ID = lexicographically smallest sequence in each component
     comp_min = {}
     roots = [find(i) for i in range(n)]
     for i, r in enumerate(roots):
@@ -157,10 +168,10 @@ def cluster_19mers_hamming_le3(seqs: list) -> list:
 
 
 def read_dna_only_seqs(path: Path) -> set:
-    """Read ONLY Sequence and DNA count (input representation QC) — NEVER reads RNA or score!"""
+    """Read ONLY Sequence and DNA count (input representation QC) -- NEVER reads RNA or score."""
     valid = set()
     with gzip.open(path, "rt", encoding="utf-8") as f:
-        next(f)  # skip header (handles both space- and tab-delimited R write.table files)
+        next(f)
         for line in f:
             row = line.split()
             if len(row) == 7:
@@ -177,7 +188,7 @@ def read_dna_only_seqs(path: Path) -> set:
 
 
 def read_cal_scores_only(path: Path, cal_seqs: set) -> dict:
-    """Read score strictly for CAL sequences ONLY (first-line guard excludes DEV, VAL_DEV, VAULT_FINAL)."""
+    """Read score strictly for CAL sequences ONLY (CAL-only guard precedes ANY score parsing!)."""
     scores = {}
     with gzip.open(path, "rt", encoding="utf-8") as f:
         next(f)
@@ -185,16 +196,16 @@ def read_cal_scores_only(path: Path, cal_seqs: set) -> dict:
             row = line.split()
             if len(row) == 7:
                 seq = row[1].strip('"').upper()
-                sc = float(row[6])
+                # FIRST GUARD STATEMENT: exclude VAULT_FINAL, VAL_DEV, DEV BEFORE parsing score!
+                if seq not in cal_seqs:
+                    continue
+                scores[seq] = float(row[6])
             elif len(row) == 6:
                 seq = row[0].strip('"').upper()
-                sc = float(row[5])
-            else:
-                continue
-            # FIRST STATEMENT GUARD: skip everything not in CAL (excludes VAULT_FINAL, VAL_DEV, DEV!)
-            if seq not in cal_seqs:
-                continue
-            scores[seq] = sc
+                # FIRST GUARD STATEMENT: exclude VAULT_FINAL, VAL_DEV, DEV BEFORE parsing score!
+                if seq not in cal_seqs:
+                    continue
+                scores[seq] = float(row[5])
     return scores
 
 
@@ -205,13 +216,12 @@ def main():
     common = sorted(s1 & s2)
     print(f"  rep1 (DNA>={MIN_DNA_COUNT}): {len(s1):,}; rep2: {len(s2):,}; intersection: {len(common):,}", flush=True)
 
-    print("Clustering 19-mer sequences (Hamming <= 3 connected components)...", flush=True)
-    cluster_ids = cluster_19mers_hamming_le3(common)
+    print("Clustering 19-mers with 100% EXACT Hamming <= 3 (4-block pigeonhole)...", flush=True)
+    cluster_ids = cluster_19mers_exact_hamming_le3(common)
 
     split_rows = {s: [] for s in ("CAL", "DEV", "VAL_DEV", "VAULT_FINAL")}
     for sq, cid in zip(common, cluster_ids):
         sp = assign_split(cid)
-        # FIRST STATEMENT: VAULT_FINAL writes seq & cluster_id only and continues
         if sp == "VAULT_FINAL":
             split_rows["VAULT_FINAL"].append((sq, cid))
             continue
@@ -243,12 +253,10 @@ def main():
         }
         print(f"  {sp}: {len(rows):,} seqs in {len(c_counts):,} clusters (m_eff={m_eff:.3f})", flush=True)
 
-    # Pass 2: CAL-ONLY score distribution, replicate correlation, replicate SE, and cluster ICC (Steer 15 guard!)
-    print("Pass 2: Reading CAL-ONLY outcomes (DEV, VAL_DEV, VAULT_FINAL strictly excluded)...", flush=True)
+    print("Pass 2: Reading CAL-ONLY outcomes (guard precedes score parsing)...", flush=True)
     sc1 = read_cal_scores_only(REP1_GZ, cal_seqs)
     sc2 = read_cal_scores_only(REP2_GZ, cal_seqs)
     cal_list = sorted(cal_seqs)
-    # log2(score + 1.0) activity scale (zero-dropout safe, verified on CAL)
     y1 = np.array([math.log2(sc1[sq] + SCORE_PSEUDOCOUNT) for sq in cal_list], dtype=float)
     y2 = np.array([math.log2(sc2[sq] + SCORE_PSEUDOCOUNT) for sq in cal_list], dtype=float)
     y_mean = 0.5 * (y1 + y2)
@@ -287,11 +295,12 @@ def main():
         }
 
     result = {
-        "habitat": "#3 Core Promoters (HARPE DPR Cell Primary — GSE139635)",
+        "habitat": "#3 Core Promoters (HARPE DPR Cell Primary — GSE139635, Exact Hamming <= 3)",
+        "clustering_rule": "exact_hamming_le3_4block_pigeonhole_100pct_recall",
         "min_dna_count_qc": MIN_DNA_COUNT,
-        "dev_outcomes_inspected": False,
-        "vault_outcomes_inspected": False,
-        "model_predictions_compared": False,
+        "declared_dev_outcomes_not_read": True,
+        "declared_vault_outcomes_not_read": True,
+        "declared_model_predictions_not_compared": True,
         "rep1_passing_dna_qc": len(s1),
         "rep2_passing_dna_qc": len(s2),
         "intersection_total": len(common),

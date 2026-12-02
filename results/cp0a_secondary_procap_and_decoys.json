@@ -59,7 +59,7 @@
       "cal_spliceai_fisher_W": 394.91,
       "dev_spliceai_fisher_W_pred_only": 386.08,
       "dev_top10_conc": 0.0065,
-      "dev_outcomes_inspected": false
+      "declared_dev_outcomes_not_read": true
     },
     "3ss": {
       "counts": {
@@ -77,7 +77,7 @@
       "cal_spliceai_fisher_W": 337.69,
       "dev_spliceai_fisher_W_pred_only": 335.89,
       "dev_top10_conc": 0.0074,
-      "dev_outcomes_inspected": false
+      "declared_dev_outcomes_not_read": true
     }
   }
 }

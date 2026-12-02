@@ -144,7 +144,7 @@ def process_hard_decoys():
             "cal_spliceai_fisher_W": round(cal_w, 2),
             "dev_spliceai_fisher_W_pred_only": round(dev_w_pred_only, 2),
             "dev_top10_conc": round(top10, 4),
-            "dev_outcomes_inspected": False,
+            "declared_dev_outcomes_not_read": True,
         }
     return out
 

@@ -1,8 +1,8 @@
 {
   "habitat": "#5B Basu 2021 Loop-seq Random Library (Assay-Bias Control, Non-Gating)",
   "raw_source": "/home/oliver/code/weft-audit/data/raw/basu/basu2021_random_library_MOESM6.txt",
-  "dev_outcomes_inspected": false,
-  "vault_outcomes_inspected": false,
+  "declared_dev_outcomes_not_read": true,
+  "declared_vault_outcomes_not_read": true,
   "unique_left_25bp_adapters": 1,
   "unique_right_25bp_adapters": 1,
   "duplicate_50mers_dropped": 0,

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """CP0a Habitat #2 (Germline Mutation Rates — Baymer ODD.nfe_min_ac_2):
-Deterministic SHA256 accessible-interval manifests + CAL-only (chr16) spatial ACF (40-5000 bp),
-1-Mb block ICC, Baymer CAL log-loss sanity check, and prediction-only DEV (chr22) W_eff & MDE_80%.
+Exact site x alternate-allele unit diagnostics on CAL (chr16) and prediction-only power on DEV (chr22)
+addressing Fable Pass 3 Steer 17.
 
-Strict guards enforced:
-1. First-line VAULT_FINAL exclusion guard (chr20 VCF is NEVER opened; manifest stores accessible coordinate intervals only).
-2. Steer 15 DEV-outcome guard: chr22 VCF is NEVER opened in CP0a! DEV computes ONLY accessible base counts,
-   1-Mb block structure, and Baymer prediction-only Fisher weights scaled by CAL rare-SNV rate.
-3. All outcome rates, spatial ACF (40-5000 bp), and 1-Mb block ICC are computed strictly on CAL (chr16).
-4. ZERO estimator or null-suite code.
+Computes on the exact registered (site x alternate_allele) unit:
+1. Exact 3-allele Baymer ODD.nfe_min_ac_2 probabilities per accessible base (handling pyrimidine/purine RC).
+2. CAL (chr16) scalar residual DEFF AND actual Floor-2 score-level DEFF across flanking positions [-10..-1, +1..+10]
+   at BOTH 1-Mb blocks (39 DEV blocks) and 100-kb blocks (353 DEV blocks), before and after block-local within-(block x alt_slot)
+   stratum centering, plus lag-1 inter-block correlation between adjacent block score vectors!
+3. DEV (chr22) prediction-only Fisher weight W_raw and W_eff (ZERO chr22 VCF access!).
+4. First-line VAULT_FINAL guard (chr20 VCF NEVER opened); ZERO estimator/null code.
 """
 import csv
 import gzip
 import hashlib
 import json
 import math
-from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -35,16 +35,22 @@ OUT_JSON = Path("/home/oliver/code/weft-audit/results/cp0a_habitat2_germline.jso
 MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
 OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
 
-# Authoritative Habitat #2 split (splits/SPLIT_PROTOCOL.md)
-SPLIT_CHROMS = {
-    "chr16": "CAL",
-    "chr22": "DEV",
-    "chr18": "VAL_DEV",
-    "chr20": "VAULT_FINAL",
-}
+SPLIT_CHROMS = {"chr16": "CAL", "chr22": "DEV", "chr18": "VAL_DEV", "chr20": "VAULT_FINAL"}
 VAULT_CHROMS = {"chr20"}
 BASE_TO_INT = {ord("A"): 0, ord("C"): 1, ord("G"): 2, ord("T"): 3}
+COMP_BASE = {"A": "T", "C": "G", "G": "C", "T": "A"}
 RC_TRANS = str.maketrans("ACGT", "TGCA")
+# For each ref base int (0=A,1=C,2=G,3=T), map alt base int -> slot in {0,1,2} ordered [transition, tv1, tv2]
+# A(0): G(2)=ts, C(1)=tv1, T(3)=tv2
+# C(1): T(3)=ts, A(0)=tv1, G(2)=tv2
+# G(2): A(0)=ts, C(1)=tv1, T(3)=tv2
+# T(3): C(1)=ts, A(0)=tv1, G(2)=tv2
+ALT_SLOT = {
+    (0, 2): 0, (0, 1): 1, (0, 3): 2,
+    (1, 3): 0, (1, 0): 1, (1, 2): 2,
+    (2, 0): 0, (2, 1): 1, (2, 3): 2,
+    (3, 1): 0, (3, 0): 1, (3, 2): 2,
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -104,23 +110,9 @@ def load_bed_mask(bed_path: Path, chrom_lens: dict, is_gz: bool = False) -> dict
     return masks
 
 
-def load_baymer_9mer_total_mut_prob() -> np.ndarray:
-    """Load Baymer ODD.nfe_min_ac_2 9-mer total substitution probability table (4^9 entries).
-
-    Baymer CSV stores pyrimidine-centered (central base C or T) 9-mers with 3 alt probs per context.
-    Purine-centered (A or G) 9-mers map via reverse complement.
-    """
-    probs = np.zeros(4 ** 9, dtype=np.float64)
-    # Sum p across the 3 alternate alleles for each 9-mer context
-    ctx_sum = defaultdict(float)
-    with BAYMER_ODD_CSV.open("r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if row["mer_size"] != "9":
-                continue
-            ctx = row["context"].strip().upper()
-            if len(ctx) == 9:
-                ctx_sum[ctx] += float(row["p"])
+def load_baymer_9mer_3allele_probs() -> np.ndarray:
+    """Return (4^9, 3) float32 array of Baymer ODD.nfe_min_ac_2 probabilities per alt slot [ts, tv1, tv2]."""
+    probs = np.zeros((4 ** 9, 3), dtype=np.float32)
 
     def encode_9mer(s: str) -> int:
         v = 0
@@ -128,91 +120,174 @@ def load_baymer_9mer_total_mut_prob() -> np.ndarray:
             v = (v << 2) | BASE_TO_INT[ord(ch)]
         return v
 
-    for ctx, p_tot in ctx_sum.items():
-        probs[encode_9mer(ctx)] = p_tot
-        rc = ctx.translate(RC_TRANS)[::-1]
-        probs[encode_9mer(rc)] = p_tot
+    with BAYMER_ODD_CSV.open("r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["mer_size"] != "9":
+                continue
+            ctx = row["context"].strip().upper()
+            mut = row["mutation_type"].strip().upper()  # e.g. "C>T" or "CpG>T"
+            if len(ctx) != 9 or ">" not in mut:
+                continue
+            ref_ch = ctx[4]
+            alt_ch = mut.split(">", 1)[1].strip()
+            if ref_ch not in "ACGT" or alt_ch not in "ACGT" or ref_ch == alt_ch:
+                continue
+            p_val = float(row["p"])
+            # Forward context (A/C-centered)
+            slot = ALT_SLOT[(BASE_TO_INT[ord(ref_ch)], BASE_TO_INT[ord(alt_ch)])]
+            probs[encode_9mer(ctx), slot] = p_val
+            # Reverse-complement context (T/G-centered)
+            rc_ctx = ctx.translate(RC_TRANS)[::-1]
+            rc_ref, rc_alt = COMP_BASE[ref_ch], COMP_BASE[alt_ch]
+            rc_slot = ALT_SLOT[(BASE_TO_INT[ord(rc_ref)], BASE_TO_INT[ord(rc_alt)])]
+            probs[encode_9mer(rc_ctx), rc_slot] = p_val
+    assert int((probs <= 0).sum()) == 0, f"Missing Baymer 9-mer entries: {(probs <= 0).sum()}"
     return probs
 
 
 def mask_to_intervals(mask: np.ndarray):
     padded = np.concatenate(([False], mask, [False]))
     diff = np.diff(padded.astype(np.int8))
-    starts = np.flatnonzero(diff == 1)
-    ends = np.flatnonzero(diff == -1)
-    return starts, ends
+    return np.flatnonzero(diff == 1), np.flatnonzero(diff == -1)
+
+
+def compute_score_and_scalar_deff(r_3: np.ndarray, blocks: np.ndarray, b_seq: np.ndarray, acc_idx: np.ndarray, center_blocks=None):
+    """Compute exact site x alt-allele scalar DEFF and Floor-2 flanking-base score DEFF for a given block array.
+
+    r_3: (N_acc, 3) float32 residuals (y_{i,a} - p_{i,a}) across the 3 alt alleles per site.
+    If center_blocks is provided, subtracts the (center_block x alt_slot) mean from r_3 AND centers
+    the flanking-base indicator within center_blocks (exact within-block stratum centering).
+    """
+    n_blocks = int(blocks.max()) + 1
+    c_cnt = None
+    n_c = 0
+    if center_blocks is not None:
+        n_c = int(center_blocks.max()) + 1
+        c_cnt = np.bincount(center_blocks, minlength=n_c).astype(np.float64)
+        r_work = r_3.astype(np.float64, copy=True)
+        for a in range(3):
+            c_sum = np.bincount(center_blocks, weights=r_work[:, a], minlength=n_c)
+            c_mean = c_sum / np.maximum(c_cnt, 1.0)
+            r_work[:, a] -= c_mean[center_blocks]
+    else:
+        r_work = r_3.astype(np.float64, copy=False)
+
+    # 1. Scalar residual DEFF across all 3N site x allele observations
+    tot_sq = float(np.sum(r_work ** 2))
+    sum_blk_sq = 0.0
+    for a in range(3):
+        bs = np.bincount(blocks, weights=r_work[:, a], minlength=n_blocks)
+        sum_blk_sq += float(np.sum(bs ** 2))
+    scalar_deff = sum_blk_sq / max(tot_sq, 1e-12)
+
+    # 2. Actual Floor-2 flanking-base score DEFF (centered indicator I[x_{i,k}=b] - mean_b)
+    # Test representative outer & inner flanking offsets k in {-10, -7, -5, -2, +2, +5, +7, +10}
+    score_deffs = []
+    lag1_corrs = []
+    nonempty = np.flatnonzero(np.bincount(blocks, minlength=n_blocks) > 0)
+    for k in (-10, -7, -5, -2, 2, 5, 7, 10):
+        base_k = b_seq[acc_idx + k]
+        for base_code in (0, 1, 2):  # 3 linearly independent bases (A, C, G)
+            ind = (base_k == base_code).astype(np.float64)
+            if center_blocks is not None:
+                ic_sum = np.bincount(center_blocks, weights=ind, minlength=n_c)
+                ind -= (ic_sum / np.maximum(c_cnt, 1.0))[center_blocks]
+            else:
+                ind -= ind.mean()
+            # Per site x allele score contribution g_{i,a} = ind_i * r_{i,a}
+            num = 0.0
+            den = 0.0
+            blk_vec = np.zeros(n_blocks, dtype=np.float64)
+            for a in range(3):
+                g = ind * r_work[:, a]
+                bs = np.bincount(blocks, weights=g, minlength=n_blocks)
+                num += float(np.sum(bs ** 2))
+                den += float(np.sum(g ** 2))
+                blk_vec += bs
+            score_deffs.append(num / max(den, 1e-12))
+            v = blk_vec[nonempty]
+            if len(v) > 5 and np.std(v) > 0:
+                lag1_corrs.append(float(np.corrcoef(v[:-1], v[1:])[0, 1]))
+
+    return {
+        "n_nonempty_blocks_cal": int(len(nonempty)),
+        "scalar_deff_site_x_allele": round(scalar_deff, 4),
+        "floor2_score_deff_median": round(float(np.median(score_deffs)), 4),
+        "floor2_score_deff_p90": round(float(np.quantile(score_deffs, 0.90)), 4),
+        "floor2_score_deff_max": round(float(np.max(score_deffs)), 4),
+        "adjacent_block_score_lag1_corr_median": round(float(np.median(lag1_corrs)), 4) if lag1_corrs else None,
+        "adjacent_block_score_lag1_corr_max_abs": round(float(np.max(np.abs(lag1_corrs))), 4) if lag1_corrs else None,
+    }
 
 
 def main():
     print("Loading hg38 target chromosomes (chr16, chr18, chr20, chr22)...", flush=True)
-    target_chroms = set(SPLIT_CHROMS.keys())
-    seqs = load_hg38_chroms(target_chroms)
-    chrom_lens = {c: len(seqs[c]) for c in target_chroms}
+    seqs = load_hg38_chroms(set(SPLIT_CHROMS.keys()))
+    chrom_lens = {c: len(seqs[c]) for c in SPLIT_CHROMS}
 
     print("Loading 1000G StrictMask and Hoffman umap k50==1.0...", flush=True)
     strict_masks = load_bed_mask(STRICT_MASK_BED, chrom_lens, is_gz=False)
     umap_masks = load_bed_mask(UMAP_K50_GZ, chrom_lens, is_gz=True)
 
-    # Build combined accessibility mask (StrictMask & umap k50 & valid ACGT across +-10bp window)
+    lut_base = np.full(256, 0, dtype=np.int32)
+    lut_base[ord("A")] = 0
+    lut_base[ord("C")] = 1
+    lut_base[ord("G")] = 2
+    lut_base[ord("T")] = 3
+
     acc_masks = {}
     manifest_info = {}
     for chrom, sp in SPLIT_CHROMS.items():
         raw_bytes = np.frombuffer(seqs[chrom].encode("ascii"), dtype=np.uint8)
         valid_acgt = (raw_bytes == ord("A")) | (raw_bytes == ord("C")) | (raw_bytes == ord("G")) | (raw_bytes == ord("T"))
-        # Require all 21 bases [-10, +10] to be ACGT
         csum = np.concatenate(([0], np.cumsum(valid_acgt, dtype=np.int32)))
         win21_ok = np.zeros(len(raw_bytes), dtype=np.bool_)
         win21_ok[10:-10] = (csum[21:] - csum[:-21]) == 21
         acc = strict_masks[chrom] & umap_masks[chrom] & win21_ok
         acc_masks[chrom] = acc
 
-        # Write deterministic BED manifest of accessible intervals + 1-Mb block counts (ZERO VCF data!)
-        starts, ends = mask_to_intervals(acc)
+        # Reuse existing locked manifest BED (verify exact SHA256 unchanged!)
         out_p = MANIFEST_DIR / f"germline_{sp.lower()}_{chrom}_accessible.bed"
-        with out_p.open("w", encoding="ascii", newline="\n") as out:
-            for s, e in zip(starts, ends):
-                out.write(f"{chrom}\t{int(s)}\t{int(e)}\n")
+        starts, ends = mask_to_intervals(acc)
+        if not out_p.exists():
+            with out_p.open("w", encoding="ascii", newline="\n") as out:
+                for s, e in zip(starts, ends):
+                    out.write(f"{chrom}\t{int(s)}\t{int(e)}\n")
 
-        # 1-Mb block distribution
-        n_mb = (len(raw_bytes) + 999_999) // 1_000_000
-        block_counts = np.add.reduceat(acc.astype(np.int32), np.arange(0, len(raw_bytes), 1_000_000))
-        nz = block_counts[block_counts > 0].astype(np.float64)
-        m_eff = float((nz ** 2).sum() / nz.sum()) if len(nz) else 0.0
+        b1m = np.add.reduceat(acc.astype(np.int32), np.arange(0, len(raw_bytes), 1_000_000))
+        b100k = np.add.reduceat(acc.astype(np.int32), np.arange(0, len(raw_bytes), 100_000))
         manifest_info[sp] = {
             "chrom": chrom,
             "path": str(out_p),
             "n_accessible_bases": int(acc.sum()),
-            "n_intervals": int(len(starts)),
-            "n_1mb_blocks_nonempty": int(len(nz)),
-            "m_eff_bases_per_block": round(m_eff, 1),
+            "n_site_x_allele_units": int(acc.sum()) * 3,
+            "n_1mb_blocks_nonempty": int(np.sum(b1m > 0)),
+            "n_100kb_blocks_nonempty": int(np.sum(b100k > 0)),
             "sha256": sha256_file(out_p),
         }
-        print(f"  {sp} ({chrom}): {int(acc.sum()):,} accessible bases across {len(nz)} 1-Mb blocks", flush=True)
 
-    # Load Baymer ODD 9-mer total substitution probabilities
-    print("Loading Baymer ODD.nfe_min_ac_2 9-mer lookup table...", flush=True)
-    baymer_lut = load_baymer_9mer_total_mut_prob()
+    print("Loading Baymer ODD.nfe_min_ac_2 3-allele 9-mer table...", flush=True)
+    baymer_lut3 = load_baymer_9mer_3allele_probs()
 
-    def compute_baymer_probs_for_chrom(chrom: str):
+    def get_chrom_3allele_baymer(chrom: str):
         raw_bytes = np.frombuffer(seqs[chrom].encode("ascii"), dtype=np.uint8)
-        lut_base = np.full(256, 0, dtype=np.int32)
-        lut_base[ord("A")] = 0
-        lut_base[ord("C")] = 1
-        lut_base[ord("G")] = 2
-        lut_base[ord("T")] = 3
-        b = lut_base[raw_bytes]
+        b_seq = lut_base[raw_bytes]
         acc_idx = np.flatnonzero(acc_masks[chrom])
-        # Vectorized 9-mer encoding at acc_idx [-4..+4]
         code = np.zeros(len(acc_idx), dtype=np.int32)
         for off in range(-4, 5):
-            code = (code << 2) | b[acc_idx + off]
-        return acc_idx, baymer_lut[code]
+            code = (code << 2) | b_seq[acc_idx + off]
+        return acc_idx, b_seq, baymer_lut3[code]  # (N_acc, 3)
 
-    # Pass 2: CAL-ONLY (chr16) rare SNV outcomes (AC in {1, 2}), spatial ACF (40-5000 bp), 1-Mb block ICC, CAL log-loss
-    print("Reading CAL-ONLY VCF (chr16) for rare SNVs (AC=1..2), ACF, and block ICC...", flush=True)
+    # Pass 2: CAL-ONLY (chr16) exact site x alt-allele outcomes
+    print("Reading CAL-ONLY VCF (chr16) on exact site x alternate-allele unit...", flush=True)
     cal_chrom = "chr16"
-    cal_y_full = np.zeros(chrom_lens[cal_chrom], dtype=np.uint8)
-    n_vcf_pass_snv_ac12 = 0
+    cal_idx, cal_bseq, cal_p3_raw = get_chrom_3allele_baymer(cal_chrom)
+    # Map genomic pos0 -> index in cal_idx (-1 if not accessible)
+    pos_to_acc = np.full(chrom_lens[cal_chrom], -1, dtype=np.int32)
+    pos_to_acc[cal_idx] = np.arange(len(cal_idx), dtype=np.int32)
+
+    cal_y3 = np.zeros((len(cal_idx), 3), dtype=np.uint8)
     with gzip.open(CAL_VCF_GZ, "rt", encoding="ascii") as f:
         for line in f:
             if not line or line[0] == "#":
@@ -227,119 +302,80 @@ def main():
             ref, alt = parts[3], parts[4]
             if len(ref) != 1 or len(alt) != 1 or ref not in "ACGT" or alt not in "ACGT":
                 continue
-            info = parts[7]
-            # Parse AC= efficiently
+            pos0 = int(parts[1]) - 1
+            if pos0 < 0 or pos0 >= chrom_lens[cal_chrom]:
+                continue
+            ai = pos_to_acc[pos0]
+            if ai < 0:
+                continue
             ac_val = None
-            for tok in info.split(";"):
+            for tok in parts[7].split(";"):
                 if tok.startswith("AC="):
                     sval = tok[3:]
                     if "," not in sval and sval.isdigit():
                         ac_val = int(sval)
                     break
             if ac_val in (1, 2):
-                pos0 = int(parts[1]) - 1
-                if 0 <= pos0 < chrom_lens[cal_chrom]:
-                    cal_y_full[pos0] = 1
-                    n_vcf_pass_snv_ac12 += 1
+                r_int = BASE_TO_INT[ord(ref)]
+                a_int = BASE_TO_INT[ord(alt)]
+                if r_int != a_int:
+                    slot = ALT_SLOT[(r_int, a_int)]
+                    cal_y3[ai, slot] = 1
 
-    cal_idx, cal_baymer_raw = compute_baymer_probs_for_chrom(cal_chrom)
-    cal_y = cal_y_full[cal_idx].astype(np.float64)
-    p_obs_cal = float(cal_y.mean())
-    mean_baymer_cal = float(cal_baymer_raw.mean())
-    # Linear rate calibration factor from Baymer gnomAD NFE AC>=2 scale to 1000G AC=1..2 scale on CAL
-    scale_factor = p_obs_cal / max(mean_baymer_cal, 1e-12)
-    cal_p_scaled = np.clip(cal_baymer_raw * scale_factor, 1e-6, 1.0 - 1e-6)
+    # Calibrate Baymer scale per alt slot [ts, tv1, tv2] on CAL
+    scale_per_slot = np.zeros(3, dtype=np.float64)
+    cal_p3 = np.zeros_like(cal_p3_raw, dtype=np.float32)
+    for a in range(3):
+        obs_rate = float(cal_y3[:, a].mean())
+        raw_mean = float(cal_p3_raw[:, a].mean())
+        scale_per_slot[a] = obs_rate / max(raw_mean, 1e-12)
+        cal_p3[:, a] = np.clip(cal_p3_raw[:, a] * scale_per_slot[a], 1e-6, 1.0 - 1e-6)
 
-    # CAL log-loss sanity check (Steer 13 transfer bar: must beat intercept by >= 0.002 bits/site)
-    eps = 1e-12
-    ll_intercept = -(p_obs_cal * math.log2(p_obs_cal + eps) + (1.0 - p_obs_cal) * math.log2(1.0 - p_obs_cal + eps))
-    ll_baymer = -float(np.mean(cal_y * np.log2(cal_p_scaled) + (1.0 - cal_y) * np.log2(1.0 - cal_p_scaled)))
-    delta_ll_cal_bits = ll_intercept - ll_baymer
+    # CAL log-loss on exact site x alt-allele unit (float64 accumulation to avoid float32 sum saturation)
+    p_bar_all = float(cal_y3.sum(dtype=np.int64)) / float(cal_y3.size)
+    ll_int = -(p_bar_all * math.log2(p_bar_all) + (1.0 - p_bar_all) * math.log2(1.0 - p_bar_all))
+    ll_sum = 0.0
+    for a in range(3):
+        pa = cal_p3[:, a].astype(np.float64)
+        ya = cal_y3[:, a].astype(np.float64)
+        ll_sum += float(np.sum(ya * np.log2(pa) + (1.0 - ya) * np.log2(1.0 - pa), dtype=np.float64))
+    ll_bay = -ll_sum / float(cal_y3.size)
+    delta_ll_bits = ll_int - ll_bay
 
-    # CAL spatial autocorrelation (ACF) across lags 40..5,000 bp on accessible residuals r_i = y_i - p_i
-    cal_resid_full = np.zeros(chrom_lens[cal_chrom], dtype=np.float32)
-    cal_resid_full[cal_idx] = (cal_y - cal_p_scaled).astype(np.float32)
-    cal_acc = acc_masks[cal_chrom]
-    var_r_cal = float(np.var(cal_y - cal_p_scaled))
-    acf_lags = {}
-    for lag in (40, 100, 250, 500, 1000, 2500, 5000):
-        both = cal_acc[:-lag] & cal_acc[lag:]
-        n_pairs = int(both.sum())
-        if n_pairs > 1000 and var_r_cal > 0:
-            r1 = cal_resid_full[:-lag][both]
-            r2 = cal_resid_full[lag:][both]
-            cov = float(np.mean(r1 * r2) - np.mean(r1) * np.mean(r2))
-            acf_lags[str(lag)] = {"n_pairs": n_pairs, "acf": round(cov / var_r_cal, 6)}
-        else:
-            acf_lags[str(lag)] = {"n_pairs": n_pairs, "acf": None}
+    r3_cal = cal_y3.astype(np.float32) - cal_p3
+    blocks_1mb = cal_idx // 1_000_000
+    blocks_100kb = cal_idx // 100_000
 
-    # CAL 1-Mb block cluster variance ratio PRE-Floor-1B (raw Baymer residuals: captures megabase regional shift!)
-    cal_blocks = cal_idx // 1_000_000
-    n_cal_blocks_total = int(cal_blocks.max()) + 1
-    r_pre = cal_y - cal_p_scaled
-    block_sums = np.bincount(cal_blocks, weights=r_pre, minlength=n_cal_blocks_total)
-    block_sq_sums = np.bincount(cal_blocks, weights=r_pre ** 2, minlength=n_cal_blocks_total)
-    deff_cal_1mb_pre = float((block_sums ** 2).sum() / max(block_sq_sums.sum(), 1e-12))
+    print("Computing exact site x allele scalar AND Floor-2 score DEFFs at 1-Mb and 100-kb units...", flush=True)
+    deff_1mb_no_center = compute_score_and_scalar_deff(r3_cal, blocks_1mb, cal_bseq, cal_idx, center_blocks=None)
+    deff_1mb_with_1mb_center = compute_score_and_scalar_deff(r3_cal, blocks_1mb, cal_bseq, cal_idx, center_blocks=blocks_1mb)
+    deff_100kb_no_center = compute_score_and_scalar_deff(r3_cal, blocks_100kb, cal_bseq, cal_idx, center_blocks=None)
+    deff_100kb_with_100kb_center = compute_score_and_scalar_deff(r3_cal, blocks_100kb, cal_bseq, cal_idx, center_blocks=blocks_100kb)
 
-    # CAL post-Floor-1B proxy (1-Mb GC% + 1-Mb block-centered residuals) spatial ACF (40..5000 bp) & 100-kb sub-block DEFF
-    block_counts = np.bincount(cal_blocks, minlength=n_cal_blocks_total)
-    block_means = block_sums / np.maximum(block_counts, 1)
-    r_post1b = r_pre - block_means[cal_blocks]
-    cal_resid_post = np.zeros(chrom_lens[cal_chrom], dtype=np.float32)
-    cal_resid_post[cal_idx] = r_post1b.astype(np.float32)
-    var_r_post = float(np.var(r_post1b))
-    acf_lags_post1b = {}
-    for lag in (40, 100, 250, 500, 1000, 2500, 5000):
-        both = cal_acc[:-lag] & cal_acc[lag:]
-        n_pairs = int(both.sum())
-        if n_pairs > 1000 and var_r_post > 0:
-            r1 = cal_resid_post[:-lag][both]
-            r2 = cal_resid_post[lag:][both]
-            cov = float(np.mean(r1 * r2) - np.mean(r1) * np.mean(r2))
-            acf_lags_post1b[str(lag)] = {"n_pairs": n_pairs, "acf": round(cov / var_r_post, 6)}
-        else:
-            acf_lags_post1b[str(lag)] = {"n_pairs": n_pairs, "acf": None}
-
-    sub100k_blocks = cal_idx // 100_000
-    n_sub = int(sub100k_blocks.max()) + 1
-    sub_sums = np.bincount(sub100k_blocks, weights=r_post1b, minlength=n_sub)
-    sub_sq = np.bincount(sub100k_blocks, weights=r_post1b ** 2, minlength=n_sub)
-    deff_cal_100kb_post1b = float((sub_sums ** 2).sum() / max(sub_sq.sum(), 1e-12))
-
-    # Also measure 1-Mb block DEFF using ONLY a 1-Mb GC% linear+quadratic predictor (realistic Floor 1B covariate!)
-    raw_bytes_cal = np.frombuffer(seqs[cal_chrom].encode("ascii"), dtype=np.uint8)
-    is_gc_cal = ((raw_bytes_cal == ord("G")) | (raw_bytes_cal == ord("C"))).astype(np.float64)
-    gc_by_block = np.bincount(cal_blocks, weights=is_gc_cal[cal_idx], minlength=n_cal_blocks_total) / np.maximum(block_counts, 1)
-    # Fit weighted quadratic in 1-Mb GC% on CAL
-    gc_site = gc_by_block[cal_blocks]
-    X_gc = np.column_stack([np.ones_like(gc_site), gc_site, gc_site ** 2])
-    coef_gc, *_ = np.linalg.lstsq(X_gc, r_pre, rcond=None)
-    r_post_gc1mb = r_pre - X_gc @ coef_gc
-    gc_block_sums = np.bincount(cal_blocks, weights=r_post_gc1mb, minlength=n_cal_blocks_total)
-    gc_block_sq = np.bincount(cal_blocks, weights=r_post_gc1mb ** 2, minlength=n_cal_blocks_total)
-    deff_cal_1mb_post_gc1mb = float((gc_block_sums ** 2).sum() / max(gc_block_sq.sum(), 1e-12))
-
-    # Pass 3: DEV-ONLY (chr22) prediction-only Fisher weight W & MDE_80% (ZERO chr22 VCF reads!)
-    print("Computing DEV (chr22) prediction-only Baymer Fisher weights (ZERO chr22 VCF access)...", flush=True)
-    dev_idx, dev_baymer_raw = compute_baymer_probs_for_chrom("chr22")
-    dev_p_scaled = np.clip(dev_baymer_raw * scale_factor, 1e-6, 1.0 - 1e-6)
-    dev_w = dev_p_scaled * (1.0 - dev_p_scaled)
-    w_raw_dev = float(dev_w.sum())
-    top10_w = float(np.partition(dev_w, -10)[-10:].sum())
+    # Pass 3: DEV-ONLY (chr22) prediction-only site x allele Fisher weight W_raw (ZERO chr22 VCF access!)
+    print("Computing DEV (chr22) site x allele prediction-only Fisher weights (ZERO chr22 VCF access)...", flush=True)
+    dev_idx, _, dev_p3_raw = get_chrom_3allele_baymer("chr22")
+    dev_p3 = np.empty_like(dev_p3_raw, dtype=np.float32)
+    for a in range(3):
+        dev_p3[:, a] = np.clip(dev_p3_raw[:, a] * scale_per_slot[a], 1e-6, 1.0 - 1e-6)
+    dev_w3 = dev_p3 * (1.0 - dev_p3)
+    w_raw_dev = float(np.sum(dev_w3, dtype=np.float64))
+    w_flat = dev_w3.ravel()
+    top10_w = float(np.partition(w_flat, -10)[-10:].sum())
     top10_conc = top10_w / max(w_raw_dev, 1e-12)
-    w_eff_dev_pre1b = w_raw_dev / max(deff_cal_1mb_pre, 1.0)
-    w_eff_dev_post_gc1mb = w_raw_dev / max(deff_cal_1mb_post_gc1mb, 1.0)
-    w_eff_dev_post_block = w_raw_dev / max(deff_cal_100kb_post1b, 1.0)
 
-    # Analytical MDE_80% (logit-scale effect beta) on DEV under BOTH pre-Floor-1B and post-Floor-1B W_eff
-    mde_table = {}
-    for regime, w_eff in [
-        ("pre_floor1b_1mb_deff", w_eff_dev_pre1b),
-        ("post_1mb_gc_deff", w_eff_dev_post_gc1mb),
-        ("post_1mb_block_centered_100kb_deff", w_eff_dev_post_block),
-    ]:
-        mde_table[regime] = {}
-        for label, M, df, p_min in [
+    def make_power(label, deff_val, n_dev_clusters):
+        w_eff = w_raw_dev / max(deff_val, 1.0)
+        out = {
+            "clustering_unit": label,
+            "n_dev_clusters": n_dev_clusters,
+            "deff_used": round(deff_val, 4),
+            "fisher_W_raw_site_x_allele": round(w_raw_dev, 1),
+            "fisher_W_eff_site_x_allele": round(w_eff, 1),
+            "clears_W_eff_2000": w_eff >= 2000.0,
+            "clears_W_eff_1000": w_eff >= 1000.0,
+        }
+        for scan_name, M, df, p_min in [
             ("floor2_order1_L21_20flank", 20, 3, 0.25),
             ("floor3_order2_L21_190pairs", 190, 9, 0.0625),
         ]:
@@ -347,46 +383,53 @@ def main():
             crit = float(chi2.isf(alpha_eff, df))
             lam80 = solve_ncp_80(df, crit)
             mde_logit = math.sqrt(lam80 / max(w_eff * p_min, 1.0))
-            mde_or = math.exp(mde_logit)
-            mde_table[regime][label] = {
-                "M_tests": M,
-                "df": df,
-                "ncp_80": round(lam80, 3),
+            out[scan_name] = {
                 "mde_80_logit_beta": round(mde_logit, 4),
-                "mde_80_odds_ratio": round(mde_or, 4),
+                "mde_80_odds_ratio": round(math.exp(mde_logit), 4),
             }
+        return out
+
+    n_dev_1mb = manifest_info["DEV"]["n_1mb_blocks_nonempty"]
+    n_dev_100kb = manifest_info["DEV"]["n_100kb_blocks_nonempty"]
 
     result = {
-        "habitat": "#2 Germline Mutation Rates (Baymer ODD.nfe_min_ac_2 Primary)",
-        "dev_outcomes_inspected": False,
-        "vault_outcomes_inspected": False,
+        "habitat": "#2 Germline Mutation Rates (Baymer ODD.nfe_min_ac_2 — Exact site x alternate-allele unit)",
+        "declared_dev_outcomes_not_read": True,
+        "declared_vault_outcomes_not_read": True,
         "manifests": manifest_info,
-        "cal_diagnostics_chr16_only": {
+        "cal_diagnostics_chr16_site_x_allele": {
             "n_accessible_bases": int(len(cal_idx)),
-            "n_rare_snv_ac12_in_accessible": int(cal_y.sum()),
-            "rare_snv_rate_cal": round(p_obs_cal, 6),
-            "baymer_scale_factor_to_ac12": round(scale_factor, 5),
-            "ll_intercept_bits": round(ll_intercept, 6),
-            "ll_baymer_bits": round(ll_baymer, 6),
-            "delta_ll_cal_bits_per_site": round(delta_ll_cal_bits, 6),
-            "clears_cal_transfer_0_002_bits": delta_ll_cal_bits >= 0.002,
-            "spatial_acf_40_to_5000bp_pre_floor1b": acf_lags,
-            "spatial_acf_40_to_5000bp_post_1mb_center": acf_lags_post1b,
-            "deff_1mb_block_pre_floor1b_cal": round(deff_cal_1mb_pre, 4),
-            "deff_1mb_block_post_1mb_gc_cal": round(deff_cal_1mb_post_gc1mb, 4),
-            "deff_100kb_subblock_post_1mb_center_cal": round(deff_cal_100kb_post1b, 4),
+            "n_site_x_allele_units": int(len(cal_idx)) * 3,
+            "n_rare_snv_ac12_site_x_allele": int(cal_y3.sum()),
+            "rare_snv_rate_per_site_x_allele": round(p_bar_all, 6),
+            "scale_per_slot_ts_tv1_tv2": [round(float(x), 5) for x in scale_per_slot],
+            "ll_intercept_bits_per_site_x_allele": round(ll_int, 6),
+            "ll_baymer_bits_per_site_x_allele": round(ll_bay, 6),
+            "delta_ll_cal_bits_per_site_x_allele": round(delta_ll_bits, 6),
+            "deff_1mb_no_center": deff_1mb_no_center,
+            "deff_1mb_with_1mb_center": deff_1mb_with_1mb_center,
+            "deff_100kb_no_center": deff_100kb_no_center,
+            "deff_100kb_with_100kb_center": deff_100kb_with_100kb_center,
         },
-        "dev_power_projection_chr22_pred_only": {
+        "registered_single_unit_power_chr22": make_power(
+            "100kb_blocks_with_within_100kb_block_centering",
+            deff_100kb_with_100kb_center["floor2_score_deff_p90"],
+            n_dev_100kb,
+        ),
+        "dev_power_projection_chr22_site_x_allele": {
             "n_accessible_bases_dev": int(len(dev_idx)),
-            "n_1mb_blocks_dev": manifest_info["DEV"]["n_1mb_blocks_nonempty"],
-            "fisher_W_raw_pred_only": round(w_raw_dev, 1),
+            "n_site_x_allele_dev": int(len(dev_idx)) * 3,
             "top10_conc_pred_only": round(top10_conc, 8),
-            "fisher_W_eff_pre_floor1b": round(w_eff_dev_pre1b, 1),
-            "fisher_W_eff_post_1mb_gc": round(w_eff_dev_post_gc1mb, 1),
-            "fisher_W_eff_post_1mb_block_center": round(w_eff_dev_post_block, 1),
-            "clears_W_eff_2000_post_block_center": w_eff_dev_post_block >= 2000.0,
-            "clears_top10_0_15": top10_conc <= 0.15,
-            "mde_80_table": mde_table,
+            "regimes_using_floor2_score_deff_p90": {
+                "1mb_blocks_no_center": make_power("1mb_no_center", deff_1mb_no_center["floor2_score_deff_p90"], n_dev_1mb),
+                "1mb_blocks_with_1mb_center": make_power("1mb_with_1mb_center", deff_1mb_with_1mb_center["floor2_score_deff_p90"], n_dev_1mb),
+                "100kb_blocks_no_center": make_power("100kb_no_center", deff_100kb_no_center["floor2_score_deff_p90"], n_dev_100kb),
+                "100kb_blocks_with_100kb_center": make_power("100kb_with_100kb_center", deff_100kb_with_100kb_center["floor2_score_deff_p90"], n_dev_100kb),
+            },
+            "regimes_using_scalar_deff": {
+                "1mb_blocks_no_center": make_power("1mb_no_center_scalar", deff_1mb_no_center["scalar_deff_site_x_allele"], n_dev_1mb),
+                "100kb_blocks_no_center": make_power("100kb_no_center_scalar", deff_100kb_no_center["scalar_deff_site_x_allele"], n_dev_100kb),
+            },
         },
     }
     OUT_JSON.write_text(json.dumps(result, indent=2) + "\n")

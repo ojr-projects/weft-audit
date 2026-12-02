@@ -1,0 +1,15 @@
+{
+  "source": "Ensembl BioMart hsapiens_gene_ensembl (GRCh38 coordinate overlap)",
+  "counts": {
+    "total_exons": 705,
+    "mapped_exons": 705,
+    "unmapped_exons": 0,
+    "any_train_paralog": 564,
+    "train_paralog_ge_50pct": 221,
+    "train_paralog_ge_80pct": 15,
+    "free_of_ge_80pct": 690,
+    "free_of_ge_50pct": 484,
+    "free_of_any_train_paralog": 141
+  },
+  "output_tsv": "/home/oliver/code/weft-audit/data/raw/mfass/ensembl_paralogs_chr13579.tsv"
+}

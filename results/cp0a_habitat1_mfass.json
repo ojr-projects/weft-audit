@@ -1,114 +1,107 @@
 {
-  "habitat": "#1 RNA Splicing (MFASS Primary)",
+  "habitat": "#1 RNA Splicing (MFASS \u2014 Strict Ensembl BioMart Paralog-Free + Valid-Outcome Recount)",
   "raw_source": "/home/oliver/code/weft-audit/data/raw/mfass/snv_data_clean.txt",
-  "dev_outcomes_inspected": false,
-  "vault_outcomes_inspected": false,
+  "paralog_source": "/home/oliver/code/weft-audit/data/raw/mfass/ensembl_paralogs_chr13579.tsv",
+  "declared_dev_numeric_outcomes_not_read": true,
+  "declared_vault_numeric_outcomes_not_read": true,
   "filter_counts": {
     "excluded_insample_chroms": 23003,
-    "excluded_non_mutant": 920,
-    "excluded_missing_hg38_coord": 0
+    "excluded_missing_v2_dpsi_by_split": {
+      "CAL": 192
+    },
+    "excluded_ensembl_train_paralog_variants_valid_outcome": 6667
   },
-  "manifests": {
+  "manifests_strict_ensembl_paralog_free": {
     "CAL": {
       "path": "/home/oliver/code/weft-audit/splits/manifests/habitat1_mfass/mfass_cal.tsv",
-      "n_variants": 2544,
-      "n_exons": 197,
-      "mean_variants_per_exon": 12.91,
-      "m_eff_block_size": 17.02,
+      "n_variants": 481,
+      "n_exons": 40,
+      "mean_variants_per_exon": 12.03,
+      "m_eff_block_size": 16.84,
       "max_exon_size": 34,
-      "sha256": "ff8095a36fe6f11e8a93aec99094c2a088f6b34d80727de0a310670c536672a9"
+      "sha256": "ae22fc92bd91d5a96412c108965a3d74d73a24a61b8935add8bacb848d06ec2c"
     },
     "DEV": {
       "path": "/home/oliver/code/weft-audit/splits/manifests/habitat1_mfass/mfass_dev.tsv",
-      "n_variants": 3005,
-      "n_exons": 237,
-      "mean_variants_per_exon": 12.68,
-      "m_eff_block_size": 16.22,
+      "n_variants": 638,
+      "n_exons": 50,
+      "mean_variants_per_exon": 12.76,
+      "m_eff_block_size": 16.05,
       "max_exon_size": 32,
-      "sha256": "8865655c301f144018a282666958fa2082d866936582c3f80c1ece73d27df110"
+      "sha256": "09efbe3220c52228a34ad4e89b32eee21bcbe816360f91dddae828c1f19a1d1f"
     },
     "VAL_DEV": {
       "path": "/home/oliver/code/weft-audit/splits/manifests/habitat1_mfass/mfass_val_dev.tsv",
-      "n_variants": 1582,
-      "n_exons": 114,
-      "mean_variants_per_exon": 13.88,
-      "m_eff_block_size": 17.22,
-      "max_exon_size": 29,
-      "sha256": "8ebab7db2d5daf7f8fb50a7cd2f8a34d6c79a60f4949cbf5825ce7f1a32579be"
+      "n_variants": 248,
+      "n_exons": 19,
+      "mean_variants_per_exon": 13.05,
+      "m_eff_block_size": 16.19,
+      "max_exon_size": 27,
+      "sha256": "9291fe1538d6a87c11fff110d9efc42bfaa7f7a858289d35185d8448dedd6627"
     },
     "VAULT_FINAL": {
       "path": "/home/oliver/code/weft-audit/splits/manifests/habitat1_mfass/mfass_vault_final.tsv",
-      "n_variants": 1415,
-      "n_exons": 118,
-      "mean_variants_per_exon": 11.99,
-      "m_eff_block_size": 15.83,
-      "max_exon_size": 29,
-      "sha256": "abd646468451a8e16863e22891f9d37ac11d22ba0efa08bbb07867ce70b66c6c"
+      "n_variants": 320,
+      "n_exons": 23,
+      "mean_variants_per_exon": 13.91,
+      "m_eff_block_size": 16.41,
+      "max_exon_size": 24,
+      "sha256": "f5e786b48dfe2e50b911ba7977f70d9695a895200516c46504e0eec56618d4e7"
     }
   },
-  "dev_region_label_counts": {
-    "upstr_intron": 781,
-    "exon": 1574,
-    "downstr_intron": 650
-  },
-  "cal_outcome_diagnostics_chr1_only": {
-    "n_valid_dpsi": 2352,
-    "n_missing_dpsi": 192,
-    "mean_dpsi": 0.01958,
-    "std_dpsi": 0.15682,
-    "quantiles": {
-      "0.01": -0.88778,
-      "0.05": -0.09953,
-      "0.10": -0.0379,
-      "0.25": 0.00585,
-      "0.50": 0.03769,
-      "0.75": 0.0736,
-      "0.90": 0.10866,
-      "0.95": 0.14432,
-      "0.99": 0.2848
+  "power_scenarios_valid_outcome_only": {
+    "strict_ensembl_any_train_paralog_excluded": {
+      "n_dev_valid_outcome": 638,
+      "n_exons_dev": 50,
+      "m_eff_dev": 16.05,
+      "cal_icc_used": 0.19644,
+      "deff": 3.957,
+      "n_eff_dev": 161.2,
+      "clears_2000": false,
+      "clears_1000": false,
+      "floor2_order1_L41_mde_std": 0.7213,
+      "floor2_order1_L41_mde_dpsi": 0.1122,
+      "floor2_order1_L41_cell_delta_r2": 0.13005
     },
+    "train_paralog_ge80pct_excluded": {
+      "n_dev_valid_outcome": 2962,
+      "n_exons_dev": 233,
+      "m_eff_dev": 16.2,
+      "cal_icc_used": 0.12067,
+      "deff": 2.8341,
+      "n_eff_dev": 1045.1,
+      "clears_2000": false,
+      "clears_1000": true,
+      "floor2_order1_L41_mde_std": 0.2833,
+      "floor2_order1_L41_mde_dpsi": 0.0444,
+      "floor2_order1_L41_cell_delta_r2": 0.02006
+    },
+    "no_paralog_filter_valid_outcome_only": {
+      "n_dev_valid_outcome": 3005,
+      "n_exons_dev": 237,
+      "m_eff_dev": 16.22,
+      "cal_icc_used": 0.12067,
+      "deff": 2.836,
+      "n_eff_dev": 1059.6,
+      "clears_2000": false,
+      "clears_1000": true,
+      "floor2_order1_L41_mde_std": 0.2814,
+      "floor2_order1_L41_mde_dpsi": 0.0441,
+      "floor2_order1_L41_cell_delta_r2": 0.01979
+    }
+  },
+  "cal_strict_diagnostics_chr1_only": {
+    "n_valid_dpsi": 481,
+    "mean_dpsi": 0.01833,
+    "std_dpsi": 0.15555,
+    "frac_abs_dpsi_lt_0_05": 0.5842,
+    "exon_icc_cal": 0.19644
+  },
+  "cal_all_chr1_diagnostics": {
+    "n_valid_dpsi": 2352,
+    "std_dpsi": 0.15682,
     "frac_abs_dpsi_lt_0_05": 0.5238,
     "frac_abs_dpsi_ge_0_20": 0.0621,
-    "frac_abs_dpsi_ge_0_50": 0.0255,
-    "median_replicate_se": 0.03817,
     "exon_icc_cal": 0.12067
-  },
-  "dev_power_projection": {
-    "n_dev_raw": 3005,
-    "n_exons_dev": 237,
-    "m_eff_dev": 16.22,
-    "deff_from_cal_icc": 2.8366,
-    "n_eff_dev": 1059.4,
-    "clears_n_dev_2000_raw": true,
-    "clears_n_eff_2000": false,
-    "mde_80_table": {
-      "floor2_order1_L41": {
-        "M_tests": 41,
-        "df": 3,
-        "sidak_crit_chi2": 15.793,
-        "ncp_80": 20.969,
-        "mde_80_std_units": 0.2814,
-        "mde_80_dpsi_units": 0.0441,
-        "mde_80_cell_delta_r2": 0.01979
-      },
-      "floor3_order2_full_L41": {
-        "M_tests": 820,
-        "df": 9,
-        "sidak_crit_chi2": 34.88,
-        "ncp_80": 36.93,
-        "mde_80_std_units": 0.7468,
-        "mde_80_dpsi_units": 0.1171,
-        "mde_80_cell_delta_r2": 0.03486
-      },
-      "floor3_order2_targeted_L15": {
-        "M_tests": 105,
-        "df": 9,
-        "sidak_crit_chi2": 29.726,
-        "ncp_80": 30.957,
-        "mde_80_std_units": 0.6838,
-        "mde_80_dpsi_units": 0.1072,
-        "mde_80_cell_delta_r2": 0.02922
-      }
-    }
   }
 }

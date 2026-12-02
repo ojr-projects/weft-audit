@@ -154,8 +154,8 @@ def main():
     result = {
         "habitat": "#5B Basu 2021 Loop-seq Random Library (Assay-Bias Control, Non-Gating)",
         "raw_source": str(RAW_BASU),
-        "dev_outcomes_inspected": False,
-        "vault_outcomes_inspected": False,
+        "declared_dev_outcomes_not_read": True,
+        "declared_vault_outcomes_not_read": True,
         "unique_left_25bp_adapters": len(left_flanks),
         "unique_right_25bp_adapters": len(right_flanks),
         "duplicate_50mers_dropped": dup_count,

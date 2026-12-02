@@ -1,71 +1,72 @@
 {
-  "habitat": "#3 Core Promoters (HARPE DPR Cell Primary \u2014 GSE139635)",
+  "habitat": "#3 Core Promoters (HARPE DPR Cell Primary \u2014 GSE139635, Exact Hamming <= 3)",
+  "clustering_rule": "exact_hamming_le3_4block_pigeonhole_100pct_recall",
   "min_dna_count_qc": 50,
-  "dev_outcomes_inspected": false,
-  "vault_outcomes_inspected": false,
-  "model_predictions_compared": false,
+  "declared_dev_outcomes_not_read": true,
+  "declared_vault_outcomes_not_read": true,
+  "declared_model_predictions_not_compared": true,
   "rep1_passing_dna_qc": 335733,
   "rep2_passing_dna_qc": 375953,
   "intersection_total": 303520,
   "manifests": {
     "CAL": {
       "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_cal.tsv",
-      "n_sequences": 30277,
-      "n_clusters": 29498,
-      "m_eff_cluster_size": 1.057,
-      "max_cluster_size": 4,
-      "sha256": "048811ed64935c6d31260d1db67db4e8921b7c16da7701227f9cdbf16e9d7704"
+      "n_sequences": 30250,
+      "n_clusters": 29380,
+      "m_eff_cluster_size": 1.066,
+      "max_cluster_size": 7,
+      "sha256": "8a1f63a6e3fa89512e6ca1199fb2184303415b75a06a764a05a78ef45faa94ac"
     },
     "DEV": {
       "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_dev.tsv",
-      "n_sequences": 121967,
-      "n_clusters": 118965,
-      "m_eff_cluster_size": 1.054,
+      "n_sequences": 121930,
+      "n_clusters": 118555,
+      "m_eff_cluster_size": 1.062,
       "max_cluster_size": 7,
-      "sha256": "6d27e5b032192bb71e426ffd5c8604e373a7899043ea2b5bb85881a3ebeea24e"
+      "sha256": "d7e72bdd0606377440a222b6ff34937ae47fe00786da1cab37a42cb9816ded33"
     },
     "VAL_DEV": {
       "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_val_dev.tsv",
-      "n_sequences": 60604,
-      "n_clusters": 59122,
-      "m_eff_cluster_size": 1.052,
+      "n_sequences": 60664,
+      "n_clusters": 58943,
+      "m_eff_cluster_size": 1.062,
       "max_cluster_size": 5,
-      "sha256": "d6add6ee6f87cdc75db8d4722820b20fcf46969053a226e1dc4686d1d85f9546"
+      "sha256": "6f820cd5e06d8f956559afd87ec9ced68a20e76b2e9ca064f90caaa8e176d9d6"
     },
     "VAULT_FINAL": {
       "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_vault_final.tsv",
-      "n_sequences": 90672,
-      "n_clusters": 88551,
-      "m_eff_cluster_size": 1.051,
+      "n_sequences": 90676,
+      "n_clusters": 88257,
+      "m_eff_cluster_size": 1.059,
       "max_cluster_size": 5,
-      "sha256": "1a2b5dc71b6f5bdc787214314e143e7e1a2d382f2452e00923c2239ade80b88b"
+      "sha256": "bae8c23c3631e6fd8b354e1b235bea1ed5d433df860b7cd580de7d999219962e"
     }
   },
   "cal_outcome_diagnostics_only": {
-    "n_cal": 30277,
+    "n_cal": 30250,
     "transform": "log2(score + 1.0)",
-    "rep1_vs_rep2_pearson_r_log2": 0.30091,
-    "spearman_brown_noise_ceiling_r2": 0.46262,
-    "mean_log2_score": 0.82099,
-    "std_log2_score": 0.55119,
-    "median_replicate_se_log2": 0.40111,
+    "rep1_vs_rep2_pearson_r_log2": 0.30064,
+    "spearman_brown_noise_ceiling_r2": 0.4623,
+    "mean_log2_score": 0.82125,
+    "std_log2_score": 0.55115,
+    "median_replicate_se_log2": 0.40148,
     "quantiles_log2": {
       "0.01": 0.0,
-      "0.05": 0.01715,
-      "0.25": 0.3905,
+      "0.05": 0.01731,
+      "0.25": 0.39087,
       "0.50": 0.74925,
-      "0.75": 1.18897,
-      "0.95": 1.81332,
-      "0.99": 2.27154
+      "0.75": 1.18925,
+      "0.95": 1.81312,
+      "0.99": 2.27287
     },
-    "cluster_icc_cal": 0.27185
+    "cluster_icc_cal": 0.24985
   },
   "dev_power_projection": {
-    "n_dev_raw": 121967,
-    "n_clusters_dev": 118965,
-    "m_eff_dev": 1.054,
-    "deff_from_cal_icc": 1.0147,
-    "n_eff_dev": 120202.5,
+    "n_dev_raw": 121930,
+    "n_clusters_dev": 118555,
+    "m_eff_dev": 1.062,
+    "deff_from_cal_icc": 1.0155,
+    "n_eff_dev": 120070.0,
     "clears_n_eff_2000": true,
     "mde_80_table": {
       "floor2_order1_L19": {
@@ -74,7 +75,7 @@
         "sidak_crit_chi2": 14.159,
         "ncp_80": 18.967,
         "mde_80_std_units": 0.0251,
-        "mde_80_log2_units": 0.0138,
+        "mde_80_log2_units": 0.0139,
         "mde_80_cell_delta_r2": 0.000158
       },
       "floor3_order2_L19_171pairs": {

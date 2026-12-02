@@ -1,0 +1,99 @@
+{
+  "timestamp_utc": "2026-12-02T23:46:12Z",
+  "n_files_on_disk": 14,
+  "total_bytes": 945556911,
+  "total_mib": 901.75,
+  "total_gb": 0.881,
+  "local_ceiling_gb": 15.0,
+  "gse296340_files_on_disk_count": 0,
+  "deferred_to_cp0b_start": [
+    "ENCFF580QEK.bigWig (17.0 MB, ENCODE K562 PRO-cap Rep 2 plus, 200 OK in cp0a_live_access_probe.json)",
+    "ENCFF328OOU.bigWig (16.8 MB, ENCODE K562 PRO-cap Rep 2 minus, 200 OK in cp0a_live_access_probe.json)"
+  ],
+  "files": [
+    {
+      "path": "data/raw/annotations/k50.umap.bed.gz",
+      "size_bytes": 7969055,
+      "size_mb": 7.6,
+      "sha256": "f9f292039e36ff5088317e289b3d8193d29035a86d1f0e8941eea06ea393700c"
+    },
+    {
+      "path": "data/raw/basu/basu2021_random_library_MOESM6.txt",
+      "size_bytes": 2117887,
+      "size_mb": 2.02,
+      "sha256": "da5d8565b19266120fbbc5e69ccc745193454ce15a7cca7ba831452f9c822920"
+    },
+    {
+      "path": "data/raw/germline/1000g_30x_chr16.annotated.vcf.gz",
+      "size_bytes": 726832994,
+      "size_mb": 693.162,
+      "sha256": "54782c8c4bb278beb161934dfd01edc18778d3c6fd969ac104663eb624bb9cbe"
+    },
+    {
+      "path": "data/raw/germline/20160622.allChr.mask.bed",
+      "size_bytes": 128218530,
+      "size_mb": 122.279,
+      "sha256": "c40df20a1f55dca85152985bdd52e5a27857b317c18193a24dbae860d2c5b46f"
+    },
+    {
+      "path": "data/raw/harpe/GSM4144994_DPR_cell_rep1.txt.gz",
+      "size_bytes": 6659747,
+      "size_mb": 6.351,
+      "sha256": "6e6c1cd8656f51d49c4cb26c379e09c0398472bb6f9379efd69ab60ca93bc02d"
+    },
+    {
+      "path": "data/raw/harpe/GSM4144995_DPR_cell_rep2.txt.gz",
+      "size_bytes": 6211294,
+      "size_mb": 5.924,
+      "sha256": "5ec2c9358e31ff668cd04a6c53b829e0ee92eb601ff004bfd1811d977ec02964"
+    },
+    {
+      "path": "data/raw/mfass/ensembl_paralogs_chr13579.tsv",
+      "size_bytes": 48133,
+      "size_mb": 0.046,
+      "sha256": "1116798fce3d583e5da549fa5cda0ddaf3250b1e280a8cfc9b4fdb1687a9ca58"
+    },
+    {
+      "path": "data/raw/mfass/snp_positions_hg38.bed",
+      "size_bytes": 1272132,
+      "size_mb": 1.213,
+      "sha256": "494d9fc7dac14e6448c82c2c0af294ee2ccdaafca041935e0ef6f4252725ebde"
+    },
+    {
+      "path": "data/raw/mfass/snv_data_clean.txt",
+      "size_bytes": 41445250,
+      "size_mb": 39.525,
+      "sha256": "a637ca0e307e66ff48811ec7efa22b9ce453bc7883b04f0cacb867f7283132d8"
+    },
+    {
+      "path": "data/raw/procap/ENCFF033LJA.tar.gz",
+      "size_bytes": 9661060,
+      "size_mb": 9.214,
+      "sha256": "6de41f01651a03e686aa38fd04112c6f55d6bc395b15f8460563d0918dd7e3c3"
+    },
+    {
+      "path": "data/raw/procap/ENCFF253HUA.bigWig",
+      "size_bytes": 7198572,
+      "size_mb": 6.865,
+      "sha256": "8c2be112ac6063597cf71e87205ff577ee1cc58a5ced8702d67ec77e064f56bb"
+    },
+    {
+      "path": "data/raw/procap/ENCFF636REV.bed.gz",
+      "size_bytes": 151860,
+      "size_mb": 0.145,
+      "sha256": "a958f84f4ab805ae04f24ff32a17d82c0609b7358348bf43bb1aaf879d224593"
+    },
+    {
+      "path": "data/raw/procap/ENCFF819CPA.bed.gz",
+      "size_bytes": 417283,
+      "size_mb": 0.398,
+      "sha256": "ffa08b8ea3b5d6e9590c48ff25c9b60e5de2ee024cd3fcf0633cb00f2896e789"
+    },
+    {
+      "path": "data/raw/procap/ENCFF994CSC.bigWig",
+      "size_bytes": 7353114,
+      "size_mb": 7.012,
+      "sha256": "3c597808ea020bb0d0800c182b1638f9a7f1b701d2dcadea6daa2b68da0c256b"
+    }
+  ]
+}
