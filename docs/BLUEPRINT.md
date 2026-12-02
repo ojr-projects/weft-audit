@@ -124,3 +124,11 @@ Recalibrates Models A and B independently on the same calibration split, then co
 | **Impact** | **9.0 / 10** | Peak timing in 2026 with `AlphaGenome 2`/`Evo 2`/`Borzoi`/`ChromBPNet` competing heavily; `pip install weft-audit` has genuine community-standard potential. |
 | **Rigor Risk** *(higher = safer)* | **6.5 / 10** | Real hazards in NB overdispersion, LD/gene clustering, unaligned enhancer smearing, and saturated binary tasks—all directly fenced by Day-0 nulls and `MDE_80%` certificates. |
 | **OVERALL SCORE** | **8.7 / 10** | **STRONG GO — Dedicated Python-First Repo (`weft-audit`) built on shared `weft-core`.** |
+
+---
+
+## 7. 2026-12-02 Strategic Consolidation Addendum (Post-Microbe / Post-Epidemiology Pivot)
+Following the clean fast-kills of `weft-chimera` (`CP1`), `weft-microbe` (`CP1`), and `weft-epidemiology` (`CP0`), **`weft-audit` is elevated to the Main Publication Core** of the consolidated WEFT ecosystem with three concrete additions over §§1–6 above:
+1. **Formal 4-Floor Nested Error Decomposition (Turning `weft-microbe` Arm 1B into a Feature):** Every Audit Card separates **Floor 0** (monotone link/scale), **Floor 1** (window-composition cubic in `GC`/`G-count`/`AT`/`3-mer` + regional genomic covariates), **Floor 2** (full-window link-additive order-1), and **Floor 3** (true specific epistasis / `WC+GU` structure / narrowband 10.3-bp phasing) — paired with an explicit `Floor-1 Nonlinear-Additive Trap Null` in `CP0`.
+2. **All Portfolio Audits Folded Into 6 Canonical Natural Habitats:** Absorbs **Habitat #3 (`WEFT-TSS`: `Puffin` vs `ProCapNet` on ENCODE K562 PRO-cap + HARPE DPR)**, **Ishigami/Kinney 2024 risdiplam/branaplam MPSA** into Habitat #1, **Habitat #5 (`NuPoP v2` vs `DNAcycP2` on yeast/mouse/human `GSE296340` chemical dyads — bridging `weft-phase`)**, and **Habitat #6 (`RNAfold` vs `RibonanzaNet`/`RiNALMo` + `choros`/`iXnos`/`Riboformer`)**.
+3. **Local-First 2-Tier `CP1` Ladder:** Execute **Tier-1 Local** (Habitats #1, #2, #3, #5 — zero AWS spend!) and clear the Tier-1 Go Gate *before* launching **Tier-2 AWS GPU** bursts (Habitats #4 & #6).
