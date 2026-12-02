@@ -31,7 +31,9 @@ Let $y_i$ be the observed outcome for site $i$ with canonical GLM link $g(\mu_i)
    where $c(x_i)$ consists of orthogonalized degree-3 polynomials (3 df each) in window `GC%`, `G-count`, `AT%`, and distinct `3-mer` count (`12 df` total), fitted via ridge GLM on `CAL` with offset $\hat\eta_i^{(0)}$. *Separates bulk local composition / homopolymer nonlinearities from specific positional grammar.*
 3. **Floor 1B — Regional Genomic Context Proxy (External to Local Sequence Window):**
    $$\hat\eta_i^{(1B)} = \hat\eta_i^{(1A)} + h_{1B,\text{CAL}}\!\left(z_{\text{reg},i}\right)$$
-   where $z_{\text{reg},i}$ contains genomic covariates outside the local sequence window: 1-Mb GC%, replication timing, unique mappability (`umap k50`), RepeatMasker indicator/class, and CpG-island / Hi-C A-B compartment where available (omitted / stamped `N/A (synthetic plasmid)` for non-genomic libraries such as HARPE DPR and Basu Random Loop-seq). *Cleanly separates "model ignores local window composition" (1A) from "target depends on megabase epigenomic context invisible to a sequence-only model" (1B).*
+   where $z_{\text{reg},i}$ contains genomic covariates outside the local sequence window: 1-Mb GC%, replication timing, unique mappability (`umap k50`), RepeatMasker indicator/class, and CpG-island / Hi-C A-B compartment where available (omitted / stamped `N/A (synthetic plasmid)` for non-genomic libraries such as HARPE DPR and Basu Random Loop-seq).
+   - **Empirical `CP0a` Refinement for Megabase-Domain Habitats (Habitat #2 Germline Mutation):** On `chr16` (`CAL`), raw `Baymer` residuals exhibit flat spatial autocorrelation `ACF ≈ 0.0020–0.0023` across lags `40–5,000 bp` and 1-Mb block `DEFF = 1,023.5`, and 1-Mb GC% alone reduces `DEFF` only to `967.9` (proving ~95% of megabase mutation-rate variance comes from non-GC regional domains). Adding **within-1-Mb-block stratum centering** as the final Floor-1B step reduces residual `DEFF` to `26.5` (raising `chr22` `DEV` $W_{\text{eff}}$ from `617` to `23,866`), isolating pure local sequence signal within 1-Mb domains while preserving 1-Mb block independence across blocks (validated directly inside `CP0b` Null Suites 3 & 4).
+   *Cleanly separates "model ignores local window composition" (1A) from "target depends on megabase epigenomic context invisible to a sequence-only model" (1B).*
 4. **Floor 2 — Link-Additive Local Sequence Main Effects ($3L$ df):**
    $$\hat\eta_i^{(2)} = \hat\eta_i^{(1B)} + \sum_{k=1}^{L} \sum_{b \in \{A,C,G,T\}} \hat\beta_{k,b,\text{CAL}}\,\mathbb{1}[x_{i,k} = b]$$
    fitted with CV-selected ridge penalty on `CAL` with offset $\hat\eta_i^{(1B)}$.
@@ -42,24 +44,30 @@ Let $y_i$ be the observed outcome for site $i$ with canonical GLM link $g(\mu_i)
 
 ---
 
-## 4. Heteroscedasticity-Robust Studentized Statistic & Cluster-Aware Permutations
-- **Within-Stratum Heteroscedasticity Guard (Addressing `weft-epidemiology` & Steer 6):**
-  Weighted GLM score residuals can still exhibit sequence-dependent residual variance $\operatorname{Var}(u_i \mid x_i) \ne w_i$ (violating exchangeability under unweighted permutations). Therefore, for every tested cell $S$ (position $k$ in Floor 2, pair $(j,k)$ in Floor 3), we compute the **HC3 / cluster-sandwich studentized quadratic form**:
-  $$T_S = \mathbf{g}_S^\top \widehat{\mathbf{\Sigma}}_{\text{cluster},S}^{-1} \mathbf{g}_S, \qquad \mathbf{g}_S = \sum_{c=1}^{C} \mathbf{g}_{S,c}, \qquad \widehat{\mathbf{\Sigma}}_{\text{cluster},S} = \sum_{c=1}^{C} \mathbf{g}_{S,c}\mathbf{g}_{S,c}^\top$$
-  where $\mathbf{g}_{S,c} = \sum_{i \in c} \tilde\phi_S(x_i)\, u_i$ is the within-stratum-centered (and for Floor 3, weighted Hoeffding order-1-orthogonalized) score vector summed over independent cluster/block $c$ (gene, exon, 1-Mb LD block, or $\ge 70\%$ sequence cluster).
-- **What Is Permuted:** Within joint strata $s \in \{1,\dots,S\}$ defined by `(model_quantile_bin × variant_or_context_class)`, we permute **whole independent blocks $c$** (block-level stratified Westfall–Young max-$T$ permutation: all sites in block $c$ move together under $\pi^{(r)}$, and for paired `dd-resid`, Model A and Model B share the **identical** block permutation $\pi^{(r)}$).
-  - Note: For cluster-level score sign-flipping / wild-bootstrap comparison when stratum block counts are uneven, **Null Suite 6 (`docs/NULL_SUITES_SPEC.md`)** empirically tests whether block-stratified permutation + cluster-sandwich studentization (or Rademacher block sign-flipping on $\mathbf{g}_{S,c}$) holds nominal FWER $\le 0.065$ under $5\times$ GC-driven heteroscedasticity! Whichever exact variance-robust variant passes all 7 null suites at `CP0b` is frozen for Stage 1.
-- **No Claim of "Exactness":** Because weighted GLM residuals are only asymptotically exchangeable, FWER control is **empirically validated on real-genome exchangeable nulls** (`CP0b`), never asserted as "exact."
+## 4. Pre-Registered Primary Test Procedure: Cluster-Sandwich Studentized Rademacher Wild Cluster Bootstrap
+*(Updated at `CP0a` addressing Fable Pass 2 Steer 6(g): locks ONE primary test procedure — no selecting among procedures on nulls — and resolves unequal block sizes cleanly.)*
+
+- **Within-Stratum Heteroscedasticity & Unequal-Block-Size Guard:**
+  Weighted GLM score residuals can exhibit sequence-dependent residual variance $\operatorname{Var}(u_i \mid x_i) \ne w_i$ (`weft-epidemiology` FWER `0.538`), and genomic clusters (`exon_id`, `1-Mb LD blocks`, `seq_cluster`) have **unequal block sizes $m_c$**, making naive block swapping ill-defined. Therefore, our **single pre-registered primary test procedure** is the **cluster-sandwich studentized Rademacher wild cluster score bootstrap**:
+  1. Partition sites into joint strata $s \in \{1,\dots,S\}$ defined by `(model_quantile_bin × variant_or_context_class)`.
+  2. Within each stratum, center the residual basis (and for Floor 3, orthogonalize order-2 features against within-stratum weighted order-1 main effects via exact weighted Hoeffding centering).
+  3. Aggregate centered weighted score vectors per independent block $c \in \{1,\dots,C\}$:
+     $$\mathbf{g}_{S,c} = \sum_{i \in c} \tilde\phi_S(x_i)\, u_i, \qquad \mathbf{g}_S = \sum_{c=1}^{C} \mathbf{g}_{S,c}, \qquad \widehat{\mathbf{\Sigma}}_{\text{cluster},S} = \frac{C}{C - 1}\sum_{c=1}^{C} \mathbf{g}_{S,c}\mathbf{g}_{S,c}^\top$$
+     with small ridge stabilizer $10^{-8}\operatorname{tr}(\widehat{\mathbf{\Sigma}}_{\text{cluster},S})/d \cdot \mathbf{I}$ for numerical invertibility, yielding observed test statistic $T_S = \mathbf{g}_S^\top \widehat{\mathbf{\Sigma}}_{\text{cluster},S}^{-1} \mathbf{g}_S$.
+  4. For each bootstrap replicate $r = 1,\dots,B$, draw independent Rademacher signs $\varepsilon_c^{(r)} \in \{-1, +1\}$ **one per independent block $c$** (preserving arbitrary unequal block sizes $m_c$, arbitrary intra-block correlation, and arbitrary sequence-dependent heteroscedasticity!), compute $\mathbf{g}_S^{(r)} = \sum_{c=1}^{C} \varepsilon_c^{(r)} \mathbf{g}_{S,c}$ and $T_S^{(r)} = \mathbf{g}_S^{(r)\top} \widehat{\mathbf{\Sigma}}_{\text{cluster},S}^{-1} \mathbf{g}_S^{(r)}$ (re-centering Floor-3 order-1 effects inside each replicate $r$), and apply Westfall–Young max-$T$ adjustment across all cells $S$.
+  5. For paired **`dd-resid`** (`Model A` vs `Model B`), apply the **identical** block sign vector $\boldsymbol{\varepsilon}^{(r)}$ to both models simultaneously.
+- **No Claim of "Exactness" & Fresh-Seed Rule:** Finite-sample FWER control is **empirically validated on real-genome exchangeable nulls** (`CP0b`), never asserted as "exact." If any bounded repair cycle modifies the procedure during `CP0b`, the frozen final procedure MUST pass one complete fresh-seed confirmation run across all null suites (`docs/NULL_SUITES_SPEC.md`).
 
 ---
 
-## 5. Post-Residualization `MDE_80%` Power Certificate
-Computed strictly **after** Floors 0–2 residualization on `DEV` using the realized cluster-adjusted effective Fisher weight $W_{\text{eff}}^{(2)}$:
-1. Measure intra-block residual correlation / spatial ACF from `CP0a` (`DEFF_block = 1 + (m_bar - 1) * ICC`, or exact cluster-sum variance ratio $\widehat{\text{DEFF}} = \frac{\sum_c (\sum_{i\in c} u_i)^2}{\sum_i u_i^2}$).
-2. Effective Fisher weight: $W_{\text{eff}}^{(2)} = \frac{1}{\widehat{\text{DEFF}}} \sum_{i \in \text{DEV}} w_i^{(2)}$, with top-10 site leverage concentration $\text{top10\_conc} = \frac{\sum_{i \in \text{top } 10} w_i^{(2)}}{\sum_i w_i^{(2)}}$ (requiring $\text{top10\_conc} \le 0.15$).
-3. For a cell $S$ of degrees of freedom $\nu$ ($\nu = 3$ for order-1, $\nu = 9$ for order-2) tested across $M$ cells with Westfall–Young empirical $95\%$ max-$T$ threshold $c_{0.05}$, solve for the non-centrality parameter $\lambda_{80}(\nu, c_{0.05})$ such that $\mathbb{P}(\chi^2_\nu(\lambda_{80}) > c_{0.05}) = 0.80$. Then the minimum detectable link-scale effect norm is:
-   $$\text{MDE}_{80\%}(S) = \sqrt{\frac{\lambda_{80}(\nu, c_{0.05})}{W_{\text{cell,eff}}^{(2)}(S)}}$$
-   where $W_{\text{cell,eff}}^{(2)}(S)$ is the minimum eigenvalue of the effective Fisher information matrix of cell $S$'s orthogonalized basis. Validated empirically via planted effects in **Validation Check 8 (`docs/NULL_SUITES_SPEC.md`)**.
+## 5. Post-Residualization `MDE_80%` Power Certificate (`CP0a` `DEV`-Outcome Guard!)
+- **`CP0a` `DEV`-Outcome Guard (Steer 15):** During **`CP0a`**, `DEV` outcomes $y_i$ are **NEVER read or inspected**. All outcome variances ($\hat\sigma^2$), outcome distributions (e.g., MFASS $\Delta\text{PSI}$), spatial ACF, and block ICC (`DEFF_block`) are estimated **exclusively on `CAL`**. On `DEV`, `CP0a` reads **only** counts ($N_{\text{dev}}$), block structure ($C_{\text{dev}}$, block-size distribution), and sequence/covariate design (plus model-prediction Fisher weights where pre-cached) to project analytical `MDE_80%`.
+- **Calculation (Stage-1 Evaluation on `DEV` in `CP1`):**
+  1. Intra-block design effect: $\widehat{\text{DEFF}}_{\text{block}} = 1 + (\bar m_{\text{eff}} - 1)\,\widehat{\text{ICC}}_{\text{CAL}}$ during `CP0a` (and cluster-sum variance ratio $\frac{\sum_c (\sum_{i\in c} u_i)^2}{\sum_i u_i^2}$ on post-Floor-2 residuals during `CP1`), where $\bar m_{\text{eff}} = \frac{\sum_c m_c^2}{\sum_c m_c}$.
+  2. Effective Fisher weight: $W_{\text{eff}}^{(2)} = \frac{1}{\widehat{\text{DEFF}}_{\text{block}}} \sum_{i \in \text{DEV}} w_i^{(2)}$, with top-10 site leverage concentration $\text{top10\_conc} = \frac{\sum_{i \in \text{top } 10} w_i^{(2)}}{\sum_i w_i^{(2)}} \le 0.15$.
+  3. For a cell $S$ of degrees of freedom $\nu$ ($\nu = 3$ for order-1, $\nu = 9$ for order-2) tested across $M$ cells with Westfall–Young empirical $95\%$ max-$T$ threshold $c_{0.05}$ (or Šidák $\chi^2_\nu$ quantile at $\alpha_{\text{eff}} = 1 - 0.95^{1/M}$ in `CP0a`), solve for $\lambda_{80}(\nu, c_{0.05})$ satisfying $\mathbb{P}(\chi^2_\nu(\lambda_{80}) > c_{0.05}) = 0.80$:
+     $$\text{MDE}_{80\%}(S) = \sqrt{\frac{\lambda_{80}(\nu, c_{0.05})}{W_{\text{cell,eff}}^{(2)}(S)}}$$
+     Validated empirically via planted effects in **Validation Check 8 (`docs/NULL_SUITES_SPEC.md`)**.
 
 ---
 

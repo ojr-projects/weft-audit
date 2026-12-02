@@ -1,0 +1,83 @@
+{
+  "procap_k562_secondary": {
+    "excluded_insample_chroms": 27007,
+    "excluded_chr9_centromere_buffer": 0,
+    "manifests": {
+      "CAL": {
+        "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_procap_secondary/procap_k562_cal.tsv",
+        "n_peaks": 1248,
+        "n_bidir": 1148,
+        "n_unidir": 100,
+        "n_1mb_blocks": 110,
+        "m_eff_block_size": 19.27,
+        "sha256": "913a607898cc3bdd8aa3228f05c95e38daf6161255fdb29bdf49cdd11cc1eaac"
+      },
+      "DEV": {
+        "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_procap_secondary/procap_k562_dev.tsv",
+        "n_peaks": 1078,
+        "n_bidir": 978,
+        "n_unidir": 100,
+        "n_1mb_blocks": 118,
+        "m_eff_block_size": 21.82,
+        "sha256": "090ca7b511a30c2f003ad271b39c38dd9796a3c5c44ba5b5d3c0b3d90dbb57f5"
+      },
+      "VAL_DEV": {
+        "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_procap_secondary/procap_k562_val_dev.tsv",
+        "n_peaks": 237,
+        "n_bidir": 220,
+        "n_unidir": 17,
+        "n_1mb_blocks": 27,
+        "m_eff_block_size": 15.3,
+        "sha256": "de9f727cbbfb8dd4b03ee6d2fedbff412a733c01a88186ffbbf5d346124c623c"
+      },
+      "VAULT_FINAL": {
+        "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_procap_secondary/procap_k562_vault_final.tsv",
+        "n_peaks": 964,
+        "n_bidir": 880,
+        "n_unidir": 84,
+        "n_1mb_blocks": 66,
+        "m_eff_block_size": 32.23,
+        "sha256": "9131935f0d2506d0f626025dfd9a81c05671aafc0b2140f2ef6d6976e9cdc9a5"
+      }
+    },
+    "dev_clears_2000_raw": false
+  },
+  "gencode_hard_decoys_secondary": {
+    "5ss": {
+      "counts": {
+        "VAL_DEV": 4384,
+        "DEV": 10050,
+        "CAL": 9922,
+        "VAULT_FINAL": 3644
+      },
+      "n_genes": {
+        "CAL": 1775,
+        "DEV": 1744,
+        "VAL_DEV": 809,
+        "VAULT_FINAL": 648
+      },
+      "cal_spliceai_fisher_W": 394.91,
+      "dev_spliceai_fisher_W_pred_only": 386.08,
+      "dev_top10_conc": 0.0065,
+      "dev_outcomes_inspected": false
+    },
+    "3ss": {
+      "counts": {
+        "DEV": 9974,
+        "VAL_DEV": 4394,
+        "CAL": 9934,
+        "VAULT_FINAL": 3698
+      },
+      "n_genes": {
+        "CAL": 1842,
+        "DEV": 1769,
+        "VAL_DEV": 831,
+        "VAULT_FINAL": 667
+      },
+      "cal_spliceai_fisher_W": 337.69,
+      "dev_spliceai_fisher_W_pred_only": 335.89,
+      "dev_top10_conc": 0.0074,
+      "dev_outcomes_inspected": false
+    }
+  }
+}

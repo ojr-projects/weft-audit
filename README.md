@@ -25,17 +25,17 @@ Every `weft-audit` Audit Card fits Floors 0–2 strictly on a disjoint `CAL` spl
   1. **Habitat #1 — RNA Splicing:** `SpliceAI-10k` vs `Pangolin` on held-out MFASS (`ΔPSI`, primary) + non-gating secondary/control arms (GENCODE hard decoys, Wong 2018, `MaxEntScan` [in-sample], Ishigami 2024 drug positive control).
   2. **Habitat #2 — Germline Mutation Rates:** Strictly held-out `Baymer (ODD.nfe_min_ac_2)` on 1000G 30× rare non-coding SNVs (`Roulette v5.2` stamped `IN-SAMPLE REFERENCE`, non-gating).
   3. **Habitat #3 — 1-bp Core Promoters:** `Puffin` vs `ProCapNet` on synthetic HARPE DPR (primary) + held-out ENCODE K562 PRO-cap (secondary endogenous arm).
-- **Tier-1 Secondary (Non-Gating Bridge & Control, 100% Local):**
-  - **Habitat #5 — Chromatin & DNA Mechanics:** Arm 5A (`NuPoP v2` vs `nuCpos` on external human `GSE296340`, adopting `weft-phase`'s split) and Arm 5B (`DNAcycP` vs `DNAcycP2` on Basu Random Library as a biotin-tether assay-bias control).
+- **Tier-1 Secondary (Non-Gating Control, 100% Local):**
+  - **Habitat #5 — Chromatin & DNA Mechanics:** Arm 5B (`DNAcycP` vs `DNAcycP2` on Basu Random Library as a biotin-tether assay-bias control). *Arm 5A (`NuPoP v2` mouse vs `nuCpos` mouse on human `GSE296340`, `weft-phase @ 781a0b7` split owner) is deferred to Stage 2 matching `weft-phase`.*
 - **Tier-2 AWS GPU Burst (Locked Behind Mandatory Audited Halt at Tier-1 Gate):**
   - **Habitat #4 — Cis-Regulation & Variant Effects:** `Enformer` vs `Borzoi` vs `ChromBPNet` vs `Malinois` (Agarwal 2025 lentiMPRA, TraitGym eQTLs; splits locked in `CP0a-T2`).
   - **Habitat #6 — RNA Structure & Translation:** `RNAfold` vs `RibonanzaNet`/`RiNALMo` (Ribonanza DMS/2A3) & `choros` vs `iXnos` vs `Riboformer` (Ribo-seq; splits locked in `CP0a-T2`).
 
 ## Governance & Specifications
-- **Live Audit & Debt Status:** [`AUDIT_STATE.md`](AUDIT_STATE.md) *(Currently `RED` — awaiting Fable Pass 2 verification of `Pre-CP0` steers)*
+- **Live Audit & Debt Status:** [`AUDIT_STATE.md`](AUDIT_STATE.md) *(Currently `GREEN FOR CP0a ONLY` — scoped O.J.R. decision after Fable Pass 2)*
 - **Master Roadmap, Prediction Registry & Kill Gates:** [`ROADMAP.md`](ROADMAP.md)
 - **Authoritative Splits:** [`splits/SPLIT_PROTOCOL.md`](splits/SPLIT_PROTOCOL.md)
-- **Model Provenance & Estimand Sheets:** [`docs/PROVENANCE_AND_ESTIMANDS.md`](docs/PROVENANCE_AND_ESTIMANDS.md)
+- **Model Provenance, Source Ledger & Estimand Sheets:** [`docs/PROVENANCE_AND_ESTIMANDS.md`](docs/PROVENANCE_AND_ESTIMANDS.md) · [`docs/PROVENANCE_SOURCE_LEDGER.md`](docs/PROVENANCE_SOURCE_LEDGER.md)
 - **4-Floor Math Spec & Null Suites Spec:** [`docs/FOUR_FLOOR_SPEC.md`](docs/FOUR_FLOOR_SPEC.md) · [`docs/NULL_SUITES_SPEC.md`](docs/NULL_SUITES_SPEC.md)
 - **Meta-Plan & Historical Blueprint:** [`docs/META_PLAN.md`](docs/META_PLAN.md) · [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md)
 

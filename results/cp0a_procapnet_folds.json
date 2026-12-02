@@ -1,0 +1,400 @@
+{
+  "source": "ENCODE ENCSR740IPL / ENCFF033LJA.tar.gz",
+  "sha256": "6de41f01651a03e686aa38fd04112c6f55d6bc395b15f8460563d0918dd7e3c3",
+  "n_members": 51,
+  "members": [
+    {
+      "name": "./fold_0/ENCSR261KBX.nonpeaks.fold0.testset.bed.gz",
+      "size": 99135
+    },
+    {
+      "name": "./fold_0/ENCSR261KBX.nonpeaks.fold0.trainingset.bed.gz",
+      "size": 522721
+    },
+    {
+      "name": "./fold_0/ENCSR261KBX.nonpeaks.fold0.validationset.bed.gz",
+      "size": 90415
+    },
+    {
+      "name": "./fold_0/cv_params.fold_0.json",
+      "size": 261
+    },
+    {
+      "name": "./fold_0/ENCSR261KBX.peaks.fold0.testset.bed.gz",
+      "size": 71447
+    },
+    {
+      "name": "./fold_0/ENCSR261KBX.peaks.fold0.trainingset.bed.gz",
+      "size": 380035
+    },
+    {
+      "name": "./fold_0/ENCSR261KBX.peaks.fold0.validationset.bed.gz",
+      "size": 61431
+    },
+    {
+      "name": "./fold_1/ENCSR261KBX.nonpeaks.fold1.testset.bed.gz",
+      "size": 90499
+    },
+    {
+      "name": "./fold_1/ENCSR261KBX.peaks.fold1.testset.bed.gz",
+      "size": 61288
+    },
+    {
+      "name": "./fold_1/ENCSR261KBX.nonpeaks.fold1.validationset.bed.gz",
+      "size": 101266
+    },
+    {
+      "name": "./fold_1/ENCSR261KBX.nonpeaks.fold1.trainingset.bed.gz",
+      "size": 519651
+    },
+    {
+      "name": "./fold_1/cv_params.fold_1.json",
+      "size": 261
+    },
+    {
+      "name": "./fold_1/ENCSR261KBX.peaks.fold1.trainingset.bed.gz",
+      "size": 376302
+    },
+    {
+      "name": "./fold_1/ENCSR261KBX.peaks.fold1.validationset.bed.gz",
+      "size": 74985
+    },
+    {
+      "name": "./ENCSR261KBX.peaks.all.bed.gz",
+      "size": 467076
+    },
+    {
+      "name": "./fold_3/cv_params.fold_3.json",
+      "size": 261
+    },
+    {
+      "name": "./fold_3/ENCSR261KBX.nonpeaks.fold3.trainingset.bed.gz",
+      "size": 513026
+    },
+    {
+      "name": "./fold_3/ENCSR261KBX.peaks.fold3.trainingset.bed.gz",
+      "size": 374550
+    },
+    {
+      "name": "./fold_3/ENCSR261KBX.nonpeaks.fold3.testset.bed.gz",
+      "size": 95259
+    },
+    {
+      "name": "./fold_3/ENCSR261KBX.peaks.fold3.testset.bed.gz",
+      "size": 64100
+    },
+    {
+      "name": "./fold_3/ENCSR261KBX.nonpeaks.fold3.validationset.bed.gz",
+      "size": 102546
+    },
+    {
+      "name": "./fold_3/ENCSR261KBX.peaks.fold3.validationset.bed.gz",
+      "size": 74004
+    },
+    {
+      "name": "./ENCSR261KBX.nonpeaks.all.bed.gz",
+      "size": 621410
+    },
+    {
+      "name": "./fold_4/ENCSR261KBX.nonpeaks.fold4.trainingset.bed.gz",
+      "size": 490297
+    },
+    {
+      "name": "./fold_4/ENCSR261KBX.peaks.fold4.validationset.bed.gz",
+      "size": 86515
+    },
+    {
+      "name": "./fold_4/ENCSR261KBX.nonpeaks.fold4.validationset.bed.gz",
+      "size": 116876
+    },
+    {
+      "name": "./fold_4/ENCSR261KBX.peaks.fold4.testset.bed.gz",
+      "size": 73929
+    },
+    {
+      "name": "./fold_4/cv_params.fold_4.json",
+      "size": 261
+    },
+    {
+      "name": "./fold_4/ENCSR261KBX.nonpeaks.fold4.testset.bed.gz",
+      "size": 102534
+    },
+    {
+      "name": "./fold_4/ENCSR261KBX.peaks.fold4.trainingset.bed.gz",
+      "size": 351443
+    },
+    {
+      "name": "./fold_2/ENCSR261KBX.nonpeaks.fold2.testset.bed.gz",
+      "size": 101493
+    },
+    {
+      "name": "./fold_2/ENCSR261KBX.peaks.fold2.validationset.bed.gz",
+      "size": 64200
+    },
+    {
+      "name": "./fold_2/cv_params.fold_2.json",
+      "size": 261
+    },
+    {
+      "name": "./fold_2/ENCSR261KBX.peaks.fold2.testset.bed.gz",
+      "size": 75086
+    },
+    {
+      "name": "./fold_2/ENCSR261KBX.nonpeaks.fold2.validationset.bed.gz",
+      "size": 95056
+    },
+    {
+      "name": "./fold_2/ENCSR261KBX.peaks.fold2.trainingset.bed.gz",
+      "size": 373130
+    },
+    {
+      "name": "./fold_2/ENCSR261KBX.nonpeaks.fold2.trainingset.bed.gz",
+      "size": 514666
+    },
+    {
+      "name": "./fold_5/ENCSR261KBX.peaks.fold5.validationset.bed.gz",
+      "size": 71344
+    },
+    {
+      "name": "./fold_5/ENCSR261KBX.nonpeaks.fold5.testset.bed.gz",
+      "size": 116644
+    },
+    {
+      "name": "./fold_5/cv_params.fold_5.json",
+      "size": 261
+    }
+  ],
+  "parsed_splits": {
+    "./fold_0/cv_params.fold_0.json": {
+      "CV_type": "chr_holdout",
+      "test": [
+        "chr1",
+        "chr4"
+      ],
+      "valid": [
+        "chr2",
+        "chr13",
+        "chr16"
+      ],
+      "train": [
+        "chr3",
+        "chr5",
+        "chr6",
+        "chr7",
+        "chr8",
+        "chr9",
+        "chr10",
+        "chr11",
+        "chr12",
+        "chr14",
+        "chr15",
+        "chr17",
+        "chr18",
+        "chr19",
+        "chr20",
+        "chr21",
+        "chr22",
+        "chrX",
+        "chrY"
+      ]
+    },
+    "./fold_1/cv_params.fold_1.json": {
+      "CV_type": "chr_holdout",
+      "test": [
+        "chr2",
+        "chr13",
+        "chr16"
+      ],
+      "valid": [
+        "chr5",
+        "chr6",
+        "chr20",
+        "chr21"
+      ],
+      "train": [
+        "chr1",
+        "chr3",
+        "chr4",
+        "chr7",
+        "chr8",
+        "chr9",
+        "chr10",
+        "chr11",
+        "chr12",
+        "chr14",
+        "chr15",
+        "chr17",
+        "chr18",
+        "chr19",
+        "chr22",
+        "chrX",
+        "chrY"
+      ]
+    },
+    "./fold_3/cv_params.fold_3.json": {
+      "CV_type": "chr_holdout",
+      "test": [
+        "chr7",
+        "chr8",
+        "chr9"
+      ],
+      "valid": [
+        "chr10",
+        "chr11",
+        "chr12"
+      ],
+      "train": [
+        "chr1",
+        "chr2",
+        "chr3",
+        "chr4",
+        "chr5",
+        "chr6",
+        "chr13",
+        "chr14",
+        "chr15",
+        "chr16",
+        "chr17",
+        "chr18",
+        "chr19",
+        "chr20",
+        "chr21",
+        "chr22",
+        "chrX",
+        "chrY"
+      ]
+    },
+    "./fold_4/cv_params.fold_4.json": {
+      "CV_type": "chr_holdout",
+      "test": [
+        "chr10",
+        "chr11",
+        "chr12"
+      ],
+      "valid": [
+        "chr3",
+        "chr14",
+        "chr15",
+        "chr17"
+      ],
+      "train": [
+        "chr1",
+        "chr2",
+        "chr4",
+        "chr5",
+        "chr6",
+        "chr7",
+        "chr8",
+        "chr9",
+        "chr13",
+        "chr16",
+        "chr18",
+        "chr19",
+        "chr20",
+        "chr21",
+        "chr22",
+        "chrX",
+        "chrY"
+      ]
+    },
+    "./fold_2/cv_params.fold_2.json": {
+      "CV_type": "chr_holdout",
+      "test": [
+        "chr5",
+        "chr6",
+        "chr20",
+        "chr21"
+      ],
+      "valid": [
+        "chr7",
+        "chr8",
+        "chr9"
+      ],
+      "train": [
+        "chr1",
+        "chr2",
+        "chr3",
+        "chr4",
+        "chr10",
+        "chr11",
+        "chr12",
+        "chr13",
+        "chr14",
+        "chr15",
+        "chr16",
+        "chr17",
+        "chr18",
+        "chr19",
+        "chr22",
+        "chrX",
+        "chrY"
+      ]
+    },
+    "./fold_5/cv_params.fold_5.json": {
+      "CV_type": "chr_holdout",
+      "test": [
+        "chr3",
+        "chr14",
+        "chr15",
+        "chr17"
+      ],
+      "valid": [
+        "chr18",
+        "chr19",
+        "chr22",
+        "chrX",
+        "chrY"
+      ],
+      "train": [
+        "chr1",
+        "chr2",
+        "chr4",
+        "chr5",
+        "chr6",
+        "chr7",
+        "chr8",
+        "chr9",
+        "chr10",
+        "chr11",
+        "chr12",
+        "chr13",
+        "chr16",
+        "chr20",
+        "chr21"
+      ]
+    },
+    "./fold_6/cv_params.fold_6.json": {
+      "CV_type": "chr_holdout",
+      "test": [
+        "chr18",
+        "chr19",
+        "chr22",
+        "chrX",
+        "chrY"
+      ],
+      "valid": [
+        "chr1",
+        "chr4"
+      ],
+      "train": [
+        "chr2",
+        "chr3",
+        "chr5",
+        "chr6",
+        "chr7",
+        "chr8",
+        "chr9",
+        "chr10",
+        "chr11",
+        "chr12",
+        "chr13",
+        "chr14",
+        "chr15",
+        "chr16",
+        "chr17",
+        "chr20",
+        "chr21"
+      ]
+    }
+  }
+}

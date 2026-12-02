@@ -1,0 +1,116 @@
+{
+  "steer3_gse296340_touched": false,
+  "dev_outcomes_inspected": false,
+  "vault_outcomes_inspected": false,
+  "n_manifests_locked": 20,
+  "manifests": [
+    {
+      "path": "splits/manifests/habitat1_mfass/mfass_cal.tsv",
+      "size_bytes": 168120,
+      "sha256": "ff8095a36fe6f11e8a93aec99094c2a088f6b34d80727de0a310670c536672a9"
+    },
+    {
+      "path": "splits/manifests/habitat1_mfass/mfass_dev.tsv",
+      "size_bytes": 197519,
+      "sha256": "8865655c301f144018a282666958fa2082d866936582c3f80c1ece73d27df110"
+    },
+    {
+      "path": "splits/manifests/habitat1_mfass/mfass_val_dev.tsv",
+      "size_bytes": 103816,
+      "sha256": "8ebab7db2d5daf7f8fb50a7cd2f8a34d6c79a60f4949cbf5825ce7f1a32579be"
+    },
+    {
+      "path": "splits/manifests/habitat1_mfass/mfass_vault_final.tsv",
+      "size_bytes": 93553,
+      "sha256": "abd646468451a8e16863e22891f9d37ac11d22ba0efa08bbb07867ce70b66c6c"
+    },
+    {
+      "path": "splits/manifests/habitat2_germline/germline_cal_chr16_accessible.bed",
+      "size_bytes": 3028010,
+      "sha256": "be80c8c9442d83c19561833c4eda7df470fd4095e1e55bd5e918cfde42e6f393"
+    },
+    {
+      "path": "splits/manifests/habitat2_germline/germline_dev_chr22_accessible.bed",
+      "size_bytes": 1398768,
+      "sha256": "8c65a16637f99f8b9a91625ba7c92c57450ca93fe6fa1813b6f0ac5027ff9ac0"
+    },
+    {
+      "path": "splits/manifests/habitat2_germline/germline_val_dev_chr18_accessible.bed",
+      "size_bytes": 2210136,
+      "sha256": "3822868d3ba2604e7a742a6360f6cd767b6a72557781fe06db3b5e3cebf25227"
+    },
+    {
+      "path": "splits/manifests/habitat2_germline/germline_vault_final_chr20_accessible.bed",
+      "size_bytes": 2079894,
+      "sha256": "5326a400c179847364bb0688998772ec78b31e9306ee01aac2949d51d0efd3f3"
+    },
+    {
+      "path": "splits/manifests/habitat3_harpe/harpe_dpr_cell_cal.tsv",
+      "size_bytes": 1211097,
+      "sha256": "048811ed64935c6d31260d1db67db4e8921b7c16da7701227f9cdbf16e9d7704"
+    },
+    {
+      "path": "splits/manifests/habitat3_harpe/harpe_dpr_cell_dev.tsv",
+      "size_bytes": 4878697,
+      "sha256": "6d27e5b032192bb71e426ffd5c8604e373a7899043ea2b5bb85881a3ebeea24e"
+    },
+    {
+      "path": "splits/manifests/habitat3_harpe/harpe_dpr_cell_val_dev.tsv",
+      "size_bytes": 2424177,
+      "sha256": "d6add6ee6f87cdc75db8d4722820b20fcf46969053a226e1dc4686d1d85f9546"
+    },
+    {
+      "path": "splits/manifests/habitat3_harpe/harpe_dpr_cell_vault_final.tsv",
+      "size_bytes": 3626897,
+      "sha256": "1a2b5dc71b6f5bdc787214314e143e7e1a2d382f2452e00923c2239ade80b88b"
+    },
+    {
+      "path": "splits/manifests/habitat3_procap_secondary/procap_k562_cal.tsv",
+      "size_bytes": 63086,
+      "sha256": "913a607898cc3bdd8aa3228f05c95e38daf6161255fdb29bdf49cdd11cc1eaac"
+    },
+    {
+      "path": "splits/manifests/habitat3_procap_secondary/procap_k562_dev.tsv",
+      "size_bytes": 54126,
+      "sha256": "090ca7b511a30c2f003ad271b39c38dd9796a3c5c44ba5b5d3c0b3d90dbb57f5"
+    },
+    {
+      "path": "splits/manifests/habitat3_procap_secondary/procap_k562_val_dev.tsv",
+      "size_bytes": 11472,
+      "sha256": "de9f727cbbfb8dd4b03ee6d2fedbff412a733c01a88186ffbbf5d346124c623c"
+    },
+    {
+      "path": "splits/manifests/habitat3_procap_secondary/procap_k562_vault_final.tsv",
+      "size_bytes": 49326,
+      "sha256": "9131935f0d2506d0f626025dfd9a81c05671aafc0b2140f2ef6d6976e9cdc9a5"
+    },
+    {
+      "path": "splits/manifests/habitat5b_basu/basu_random_cal.tsv",
+      "size_bytes": 126719,
+      "sha256": "8749a27d6c5a352f7d707e1eef0c2dce267a22514aa78f1b840f8ae66fbc0812"
+    },
+    {
+      "path": "splits/manifests/habitat5b_basu/basu_random_dev.tsv",
+      "size_bytes": 538649,
+      "sha256": "83e1f3ebdf3e89aa3fe5ed8db41447662bfd1d1cabf3dfa86186cd1cca3b42ff"
+    },
+    {
+      "path": "splits/manifests/habitat5b_basu/basu_random_val_dev.tsv",
+      "size_bytes": 263728,
+      "sha256": "d9ea43b125ecf2fdef2bd82e50b26d879af809255b9c191f6bcbc926c7d2afba"
+    },
+    {
+      "path": "splits/manifests/habitat5b_basu/basu_random_vault_final.tsv",
+      "size_bytes": 406870,
+      "sha256": "f922d45bf38269c13d157c2eca4760237a4e6ecd02b1c2e8f194248e27198eec"
+    }
+  ],
+  "results_present": [
+    "results/cp0a_habitat1_mfass.json",
+    "results/cp0a_habitat2_germline.json",
+    "results/cp0a_habitat3_harpe.json",
+    "results/cp0a_habitat5b_basu.json",
+    "results/cp0a_procapnet_folds.json",
+    "results/cp0a_secondary_procap_and_decoys.json"
+  ]
+}

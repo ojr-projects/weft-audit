@@ -1,86 +1,88 @@
 # Hostile Null Suites & Power-Certificate Validation Specification — `WEFT-Audit`
 
-*Pre-CP0 Lock (2026-12-02) addressing Fable Pass 1 Steers 5 and 6. No `CP0b` estimator or null-suite code may be written until Fable signs off on this specification.*
+*Updated at `CP0a` (2026-12-02) addressing Fable Pass 2 Steer 6 items (a)–(h) and Steer 15 (Tier-1 GLM scope, no restated split chromosomes). All dataset splits are defined solely in [`splits/SPLIT_PROTOCOL.md`](../splits/SPLIT_PROTOCOL.md); all null suites operate strictly on `CAL` / `DEV` splits (first-line `VAULT_FINAL` exclusion guard). No `CP0b` estimator or null code may be written until Fable verifies Steers 6 and 13 closed.*
 
 ---
 
-## 1. Universal Calibration Rules & Zero-Grey-Zone Decision Boundaries
-1. **Strict Provenance Labelling (`AGENTS.md` §2.5):** Every suite below is explicitly labelled **`REAL`** (real genomic sequences + real exchangeable/replicate outcomes — the **only** class permitted to support calibration claims), **`SEMI-SYNTHETIC`** (real genomic sequences + planted response/variance mechanism — adversarial trap or power validation tests), or **`SYNTHETIC`** (prohibited for calibration claims).
-2. **Replicate Count & Exact Clopper–Pearson Decision Rule (Zero Grey Zone):**
-   - Run **$R = 200$** independent null replicates per suite at nominal Westfall–Young FWER $\alpha = 0.05$ ($B = 500$ block permutations per replicate; $B = 1,000$ for borderline checks).
-   - Let $k$ be the number of replicates with $\min_S p_{\text{adj}}(S) \le 0.05$, and $\hat p = k / 200$:
-     - **`PASS`:** $\hat p \le 0.065$ ($k \le 13 / 200$; exact 95% Clopper–Pearson CI $[0.035, 0.109]$ includes $0.05$) **AND** pooled median/chi-square inflation factor $\hat\lambda \in [0.95, 1.08]$ **AND** the named broken oracle fails with $\hat p_{\text{oracle}} \ge 0.50$ ($k_{\text{oracle}} \ge 100 / 200$).
-     - **`REPAIR / EXPAND` ($\hat p \in (0.065, 0.080]$, i.e., $k \in \{14, 15, 16\}/200$):** Does **NOT** pass. Either double replicates to $R = 400$ (passing ONLY if $\hat p_{400} \le 0.060$, $k \le 24 / 400$) or repair the estimator and rerun cleanly from scratch.
-     - **`HARD KILL`:** If any **`REAL`** exchangeable genomic null suite (Suites 2, 3, 4, or 7-real) or adversarial trap suite (Suites 1, 5, 6) exceeds **$\hat p > 0.080$** ($k \ge 17 / 200$; exact lower 95% CI bound $> 0.05$, rejecting true $\text{FWER} \le 0.05$ at one-sided $p < 0.025$) after at most two bounded repair cycles $\implies$ **STOP & KILL** (`KILL_REPORT.md`; never ship an uncalibrated auditor).
-3. **Mandatory Oracle-Fail Proof (`AGENTS.md` §2.5):** Every single suite (Suites 1–7 + Check 8) MUST run a named **broken/naive oracle** on the exact same $R$ replicates and prove it fails ($\hat p_{\text{oracle}} \ge 0.50$). A null suite whose oracle does not fail is invalid and cannot pass `CP0b`.
+## 1. Calibration Rules, Family-Calibrated Binomial Bounds & Unified Oracle Standard
+1. **Strict Provenance Labelling (`AGENTS.md` §2.5):**
+   - **`REAL`**: Real genomic/assay sequences + real experimental outcomes with an exact mathematical null symmetry (Suites 2, 3, 4, 7-real). **ONLY `REAL` suites support empirical calibration claims.**
+   - **`SEMI-SYNTHETIC`**: Real genomic sequences + planted response or variance mechanism (Suites 1, 5, 6, 7-sweep, Check 8). Used strictly as adversarial failure-mode traps and power checks, never alone for calibration claims.
+2. **Tier-1 GLM Scope (Steer 15):** Stage 1 (`CP0b`–`CP1-T1`) implements **only the 3 GLM families actually used in Tier-1**: **`Gaussian` (+SE/HC3)** (Habitats #1, #3, #5B), **`Bernoulli` (logit)** (Habitat #2), and **`Negative Binomial` (log)** (Habitat #3 secondary endogenous PRO-cap & Suite 2). *(Poisson & Beta-Binomial are deferred to Stage 2 / Tier-2 where used, preventing unnecessary estimator-cap bloat in `CP0b`.)*
+3. **Single Pre-Registered Procedure + Fresh-Seed Confirmation (Steer 6(g)):** Every suite tests the **single pre-registered procedure** locked in [`docs/FOUR_FLOOR_SPEC.md`](FOUR_FLOOR_SPEC.md) §4 (cluster-sandwich studentized Rademacher wild cluster score bootstrap, handling arbitrary unequal block sizes $m_c$). No selecting among competing procedures on the nulls! If a bounded repair cycle (at most two) modifies the implementation, the frozen final code MUST pass one **complete fresh-seed confirmation pass** (disjoint SHA256 seed tuple, `DEV_INSIGHTS.md` §8.2) across every suite before `CP0b` clears.
+4. **Family-Calibrated Binomial Decision Rule (Steer 6(h) — Eliminating False Kills of a Valid Method):**
+   - Run **$R = 200$** independent null replicates per suite × configuration cell (~12–14 total cells at $\alpha = 0.05$, $B = 500$ block sign-flips per replicate).
+   - At true $\text{FWER} = 0.05$, $P(k \ge 17 / 200) = 0.024$, $P(k \ge 21 / 200) = 0.0011$ (family-wise false-kill chance across 14 cells $< 1.5\%$!). Therefore:
+     - **`PASS`:** Every cell has $k \le 16 / 200$ ($\hat p \le 0.080$), pooled FWER across all `REAL` cells $\le 0.058$, pooled FWER across all `SEMI-SYNTHETIC` cells $\le 0.058$, pooled $\hat\lambda \in [0.95, 1.08]$, AND every named broken oracle fails per Rule 5.
+     - **`REPAIR / EXPAND` ($k \in [17, 20] / 200$, $\hat p \in (0.080, 0.100]$):** Expand that cell on a fresh seed to $R = 500$ replicates (passes ONLY if $k_{500} \le 33 / 500$, $\hat p \le 0.066$, where $P(k \ge 34 \mid p = 0.05) = 0.044$) OR repair the estimator and run a full fresh-seed confirmation across all suites.
+     - **`HARD KILL`:** Any cell hits $k \ge 21 / 200$ ($\hat p \ge 0.105$), OR any expanded cell fails $k_{500} > 33 / 500$, OR pooled `REAL` null FWER exceeds $0.065$ after two bounded repair cycles $\implies$ **STOP & KILL** (`KILL_REPORT.md`).
+5. **Unified Oracle-Fail Standard (Steer 6(f)):** Every suite (Suites 1–7) runs a named **broken oracle** on the exact same $R$ replicates. An oracle fails (validating the suite) if EITHER:
+   - **Anti-conservative failure** (Suites 1–6): empirical FWER $\hat p_{\text{oracle}} \ge 0.50$ ($k_{\text{oracle}} \ge 100 / 200$), OR
+   - **Conservative / variance-distortion failure** (explicitly pre-registered for Suite 7's unsynchronized paired `dd` oracle, where breaking correlation inflates null variance and collapses power/calibration): $|\hat\lambda_{\text{oracle}} - 1| \ge 0.30$ OR $\hat p_{\text{oracle}} \le 0.005$ when true $\alpha = 0.05$.
 
 ---
 
 ## 2. The 7 Hostile Null Suites + `MDE_80%` Planted-Effect Check
 
-### Suite 1 — Miscalibrated-Link Null Across All 5 GLM Families
-- **Class Label:** `SEMI-SYNTHETIC` *(real hg38 `chr22` sequences; monotone-warped null predictions; adversarial link-trap test — NOT used alone for real-data calibration claims)*.
-- **Data Source:** Real 21-bp windows sampled from accessible `chr22` (`umap k50 == 1.0`, $N_{\text{CAL}} = 10{,}000$, $N_{\text{DEV}} = 10{,}000$).
-- **Exact Construction:** For each of the 5 GLM families (**Gaussian+SE, Bernoulli, Poisson, NB, Beta-Binomial**), define a true linear predictor $\eta_i^*$ driven by a known scalar score $s_i$ (e.g., local GC/sequence score), generate $y_i$ from the family given $\eta_i^*$ (with known sequence-independent residual noise), and hand the auditor a **monotonically miscalibrated** prediction $\hat f_{\text{raw}}(x_i) = \psi(\eta_i^*)$ (e.g., cubic/power/probit-logit distortion $\psi(z) = z + 0.4 z^3$ or wrong scale/offset). Conditioned on $s_i$, $y_i$ has **zero** remaining sequence dependence.
-- **Replicates & Pass Bound:** $R = 200$ per family; full Floor 0–3 auditor MUST achieve $\hat p \le 0.065$, $\hat\lambda \in [0.95, 1.08]$.
-- **Named Oracle-Fail Check:** Disable Floor-0 monotone recalibration (feed $\hat f_{\text{raw}}$ directly into score residuals) $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$ in every family.
+### Suite 1 — Miscalibrated-Link Null Across Tier-1 GLM Families (`Gaussian`, `Bernoulli`, `NB`)
+- **Class Label:** `SEMI-SYNTHETIC` *(real Habitat #2 `DEV` accessible sequences + planted non-composition positional link-warp; adversarial trap test)*.
+- **Data Source:** Real 21-bp accessible sequences sampled from Habitat #2 `CAL` and `DEV` splits (`SPLIT_PROTOCOL.md`, $N_{\text{CAL}} = 10{,}000$, $N_{\text{DEV}} = 10{,}000$).
+- **Exact Construction (Steer 6(e)):** Define a true linear predictor $\eta_i^*$ driven strictly by **position-specific indicators that window composition CANNOT express** (e.g., $\eta_i^* = 1.2\cdot\mathbb{1}[x_{i,3}=A] - 1.2\cdot\mathbb{1}[x_{i,17}=A] + 1.0\cdot\mathbb{1}[x_{i,7}=G] - 1.0\cdot\mathbb{1}[x_{i,14}=G]$, orthogonal to window `GC%`, `G-count`, `AT%`, and `3-mer` complexity!). Generate $y_i$ from each Tier-1 GLM family (`Gaussian+SE`, `Bernoulli`, `NB` with $\alpha = 0.5$) given $\eta_i^*$, and hand the auditor a strongly monotonically warped prediction $\hat f_{\text{raw}}(x_i) = \psi(\eta_i^*) = \sinh(1.5\,\eta_i^*)$. Conditioned on $\eta_i^*$, $y_i$ has zero remaining sequence dependence.
+- **Pass Bound:** Family-calibrated rule (§1.4) across all 3 Tier-1 GLM families.
+- **Named Oracle-Fail Check (Steer 6(e)):** Disable BOTH Floor-0 monotone recalibration AND within-stratum centering (feeding uncalibrated $\hat f_{\text{raw}}$ directly into score residuals while keeping Floor 1A active) $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$ in every family.
 
-### Suite 2 — Overdispersed Real ENCODE Count Null (Biological Replicate-vs-Replicate)
-- **Class Label:** **`REAL`** *(real human genomic sequences + real ENCODE biological replicate counts; primary NB calibration suite)*.
-- **Data Source:** Real ENCODE K562 PRO-cap (`ENCSR261KBX` biological Replicate 1 vs Replicate 2) and/or ENCODE K562 ATAC-seq biological Replicate 1 vs Replicate 2 strictly on **`CAL` and `DEV` splits only** (`splits/SPLIT_PROTOCOL.md`; `VAL_DEV` and `VAULT_FINAL` strictly excluded by first-line parser guard!).
-- **Exact Construction:** At every real peak/window $i$ on `CAL`/`DEV`, randomly swap `(Rep 1, Rep 2)` labels independently per independent 1-Mb block (making $\mathbb{E}[y_i \mid \hat f_i, x_i]$ identical across the two replicates by biological symmetry, while preserving 100% of real sequence composition, real NB overdispersion $\alpha$, real library-size depth heterogeneity, and real spatial correlation!). Use Rep A as the predictor $\hat f(x_i)$ (recalibrated on `CAL` via Floor 0 with NB dispersion $\hat\alpha$ fitted on `CAL`) and Rep B integer counts as $y_i$.
-- **Replicates & Pass Bound:** $R = 200$ random block-level `(Rep 1 ↔ Rep 2)` orientation flips; NB GLM + block-clustered Floor 2/3 MUST achieve $\hat p \le 0.065$, $\hat\lambda \in [0.95, 1.08]$.
-- **Named Oracle-Fail Check:** Replace NB Fisher weights $w_i = \hat\mu_i / (1 + \hat\alpha\hat\mu_i)$ with naive Poisson weights $w_i = \hat\mu_i$ (and/or Wald $z$) $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$.
+### Suite 2 — Overdispersed Real ENCODE Count Null (Orientation-Flipped Replicate Difference)
+- **Class Label:** **`REAL`** *(real human genomic sequences + real ENCODE K562 PRO-cap biological Replicate 1 & Replicate 2 counts; primary NB calibration suite)*.
+- **Data Source:** Real ENCODE K562 PRO-cap (`ENCSR261KBX` biological Rep 1 `ENCFF994CSC`/`ENCFF253HUA` and Rep 2 `ENCFF580QEK`/`ENCFF328OOU`) across called peaks strictly on Habitat #3 endogenous `CAL` and `DEV` splits (`SPLIT_PROTOCOL.md`; `VAL_DEV`/`VAULT_FINAL` excluded on line 1 of parser).
+- **Exact Construction (Steer 6(a) — Mathematically Exact Null!):** Normalize Rep 1 and Rep 2 to matched total library depth on `CAL` (scale factor $s_{\text{lib}}$), yielding paired counts $(Y_{1,i}, Y_{2,i})$ and symmetric mean $\bar\mu_i = \frac{1}{2}(Y_{1,i} + Y_{2,i})$ at every peak $i$. Fit NB overdispersion $\hat\alpha$ on `CAL` from the replicate variance $(Y_{1,i} - Y_{2,i})^2 / 2 \approx \bar\mu_i(1 + \alpha\bar\mu_i)$. In each null replicate $r = 1,\dots,200$, draw an independent random swap $a_c^{(r)} \in \{1, 2\}$ per 1-Mb block $c$ and form the **orientation-flipped replicate residual**:
+  $$y_i^{(r)} = Y_{a_c^{(r)}, i}, \qquad u_i^{(r)} = \frac{y_i^{(r)} - \bar\mu_i}{1 + \hat\alpha\bar\mu_i} = \frac{\pm \frac{1}{2}(Y_{1,i} - Y_{2,i})}{1 + \hat\alpha\bar\mu_i}$$
+  **Why this is an EXACT null for every sequence $x_i$:** Conditional on $(x_i, Y_{1,i}, Y_{2,i})$, the block-level swap gives $\mathbb{E}[u_i^{(r)} \mid x_i, Y_{1,i}, Y_{2,i}] = 0$ identically at EVERY count depth (including low counts!), while preserving 100% of real sequence composition, real NB overdispersion, real read-depth heterogeneity, and real spatial clustering!
+- **Named Oracle-Fail Check:** Replace NB weights ($1 + \hat\alpha\bar\mu_i$) with naive Poisson weights ($\hat\alpha = 0$) and non-sandwich variance $\implies$ high-count overdispersed peaks blow up the score test and MUST fail with $\hat p_{\text{oracle}} \ge 0.50$.
 
-### Suite 3 — Real-Genome LD / Gene-Clustered Exchangeable Null
-- **Class Label:** **`REAL`** *(real hg38 sequences + real exon/LD block structure; primary cluster-calibration suite)*.
-- **Data Source:** Real MFASS exon blocks on `chr3, chr5` (`exon_id` clusters) AND real accessible `chr22` 1-Mb LD blocks (`mb_block` clusters).
-- **Exact Construction:** Assign each block $c$ a real block-level random phenotype shift $b_c$ drawn from the empirical distribution of real exon/block-mean residuals (inducing realistic intra-exon / intra-LD-block correlation ICC $\in [0.25, 0.50]$), while shuffling block assignments across exchangeable blocks so true sequence-to-residual association is identically zero.
-- **Replicates & Pass Bound:** $R = 200$; cluster-aware `--block-col` stratified permutations MUST achieve $\hat p \le 0.065$, $\hat\lambda \in [0.95, 1.08]$.
-- **Named Oracle-Fail Check:** Run naive site-level i.i.d. permutations (ignoring `--block-col`) $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$.
+### Suite 3 — Real-Genome Clustered Single-Model Null (Real Outcomes, Zero Planted Effects)
+- **Class Label:** **`REAL`** *(100% real sequences + 100% real experimental outcomes + 100% real intra-block correlation; primary clustered single-model calibration suite)*.
+- **Data Source:** (a) Real MFASS (`CAL` split, `exon_id` clusters) continuous $\Delta\text{PSI}_i$, AND (b) Real 1000G rare SNVs (`Habitat #2 CAL` split, `1-Mb` LD blocks) binary $y_i \in \{0, 1\}$, AND (c) Real HARPE DPR (`CAL` split, `seq_cluster` blocks) continuous activity $y_i$.
+- **Exact Construction (Steer 6(b) — Zero Planted $b_c$!):**
+  - *Genomic coordinates (1000G):* Apply a **random circular chromosomal shift** $\Delta^{(r)} \in [5\text{ Mb}, L_{\text{chr}} - 5\text{ Mb}]$ to the real binary SNV track relative to the real hg38 sequence track, preserving 100% of real sequence, 100% of real marginal mutation rate, and 100% of real spatial ACF / 1-Mb LD block structure while making true sequence-to-mutation association identically zero!
+  - *Exon / sequence-cluster assays (MFASS, HARPE):* Randomly pair each real block's intact outcome vector $\mathbf{y}_c$ with a distinct real block of matched size (within block-size strata, truncating/cyclic-matching at most 1 element if stratum sizes differ by 1 — zero synthetic $b_c$ added!), preserving 100% of real non-Gaussian/zero-inflated outcome distributions AND 100% of real intra-exon / intra-cluster ICC while breaking all sequence-to-outcome association!
+- **Named Oracle-Fail Check:** Run naive site-level i.i.d. permutations (ignoring `--block-col` cluster structure) on real clustered MFASS exons / 1-Mb genomic blocks $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$.
 
-### Suite 4 — Refit-Variance (`1 + n_DEV / n_CAL`) Real-Data Bootstrap Null *(Restored per Steer 6!)*
-- **Class Label:** **`REAL`** *(real sequences + exchangeable real outcomes split at exact habitat `n_DEV / n_CAL` ratios)*.
-- **Data Source:** Real MFASS (`chr1` vs `chr3,5`, ratio $n_{\text{DEV}} / n_{\text{CAL}} \approx 1.2$), HARPE (`10% CAL` vs `40% DEV`, ratio $n_{\text{DEV}} / n_{\text{CAL}} = 4.0$), and `chr22` subsamples (sweeping $n_{\text{DEV}} / n_{\text{CAL}} \in \{1.0, 2.0, 4.0\}$).
-- **Exact Construction:** In each replicate $r = 1,\dots,200$, draw an exchangeable null partition `(CAL_r, DEV_r)` from real data with zero true signal beyond a shared baseline, **refit all three nuisance stages (Floor 0, Floor 1A/1B, Floor 2) from scratch on `CAL_r`**, freeze them, and run Floor-2 and Floor-3 hypothesis tests on `DEV_r`. Directly measures whether cumulative estimation noise from 3 fitted stages leaks into `DEV_r` FWER.
-- **Replicates & Pass Bound:** $R = 200$ per ratio; regularized `CAL` fits + within-stratum Hoeffding order-1 re-centering inside `DEV` permutations MUST achieve $\hat p \le 0.065$, $\hat\lambda \in [0.95, 1.08]$ even at $n_{\text{DEV}} / n_{\text{CAL}} = 4.0$.
-- **Named Oracle-Fail Check:** Fit unregularized full-window order-1 Floor-2 model on `CAL_r` at $n_{\text{DEV}} / n_{\text{CAL}} = 4.0$ WITHOUT within-stratum order-1 re-centering inside `DEV` permutations (or evaluate naïve unadjusted plug-in Wald variance ignoring $1 + n_{\text{DEV}} / n_{\text{CAL}}$) $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$.
+### Suite 4 — Real Refit-Variance (`1 + n_DEV / n_CAL`) Multi-Stage Null
+- **Class Label:** **`REAL`** *(built directly on Suite 3's exact signal-free real datasets; zero planted synthetic noise)*.
+- **Data Source:** Real circular-shifted 1000G (`Habitat #2 CAL`) and block-paired real MFASS/HARPE (`CAL`) signal-free datasets constructed exactly as in Suite 3, partitioned across realistic `n_DEV / n_CAL` ratios matching Habitats #1–#3 (`1.2×`, `4.0×`).
+- **Exact Construction (Steer 6(c)):** In each replicate $r = 1,\dots,200$, take a fresh signal-free real dataset from Suite 3, split its independent blocks into disjoint `(CAL_r, DEV_r)` at the target `n_DEV / n_CAL` ratio, **refit ALL THREE nuisance stages (Floor 0, Floor 1A/1B, Floor 2) from scratch on `CAL_r`**, freeze them, and run Floor-2 and Floor-3 tests on `DEV_r`. Directly measures whether cumulative estimation error across three fitted stages inflates `DEV_r` FWER.
+- **Named Oracle-Fail Check:** Fit unregularized full-window order-1 Floor-2 model on `CAL_r` at `n_DEV / n_CAL = 4.0` and test Floor-3 residuals on `DEV_r` using naive plug-in Wald variance WITHOUT within-stratum order-1 re-centering inside `DEV_r` bootstrap replicates $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$.
 
 ### Suite 5 — Floor-1A Raw-Scale Nonlinear-Additive Trap Null (`weft-microbe` Arm 1B Defense)
-- **Class Label:** `SEMI-SYNTHETIC` *(real hg38 `chr22` 31-bp sequences + planted interaction-free nonlinear response; adversarial trap test)*.
-- **Data Source:** Real accessible `chr22` sequences ($N_{\text{CAL}} = 10{,}000$, $N_{\text{DEV}} = 10{,}000$, $L = 31$ bp).
-- **Exact Construction:** Generate strictly interaction-free nonlinear-additive data on the raw scale:
+- **Class Label:** `SEMI-SYNTHETIC` *(real Habitat #2 accessible 31-bp sequences + planted interaction-free nonlinear response; adversarial trap test)*.
+- **Data Source:** Real 31-bp accessible sequences from Habitat #2 `CAL`/`DEV` (`SPLIT_PROTOCOL.md`, $N_{\text{CAL}} = 10{,}000$, $N_{\text{DEV}} = 10{,}000$).
+- **Exact Construction:** Generate strictly interaction-free nonlinear-additive outcomes on the raw scale:
   $$y_i = \exp\!\left(0.35 \cdot G_{\text{count}}(x_i) + \sum_{k=1}^{31} \beta_k \mathbb{1}[x_{i,k} = G]\right) + \varepsilon_i, \qquad \varepsilon_i \sim \mathcal{N}(0, \sigma^2)$$
-  where true pairwise epistasis on the natural link scale is **identically zero**!
-- **Replicates & Pass Bound:** $R = 200$; full sequential Floor 0 → 1A (composition cubic) → 1B → 2 (link-additive) → Floor-3 test MUST produce **null FWER $\hat p \le 0.065$** on Floor 3.
-- **Named Oracle-Fail Check:** Run raw-scale order-2 WEFT skipping Floor-0 link transform and Floor-1A composition cubic $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$ (reproducing the `weft-microbe` Arm 1B false-positive flood!).
+  where true pairwise epistasis on the natural link scale is identically zero.
+- **Named Oracle-Fail Check:** Run raw-scale order-2 test skipping Floor-0 link transform and Floor-1A composition cubic $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$ (while full `0 → 1A → 1B → 2 → 3` Floor-3 MUST pass §1.4).
 
-### Suite 6 — Within-Stratum Heteroscedasticity Null (`weft-epidemiology` FWER `0.538` Defense)
-- **Class Label:** `SEMI-SYNTHETIC` *(real hg38 `chr22` sequences + sequence-dependent variance, zero mean effect; adversarial exchangeability-violation test)*.
-- **Data Source:** Real accessible `chr22` sequences ($N_{\text{CAL}} = 10{,}000$, $N_{\text{DEV}} = 10{,}000$, $L = 21$ bp).
-- **Exact Construction:** Zero mean effect ($\mathbb{E}[y_i \mid x_i] = 0$ identically), but realistic $4\times$–$5\times$ sequence-driven residual variance contrast within each $\hat f$ stratum:
-  $$y_i \sim \mathcal{N}\!\left(0,\; \sigma_0^2 \exp\!\left(2.2 \cdot (\text{GC}_i - 0.5)\right)\right)$$
-  (plus heavy-tailed $t_5$ sensitivity check). Tests the exact failure mode that broke `weft-epidemiology` at FWER `0.538`!
-- **Replicates & Pass Bound:** $R = 200$; cluster-sandwich studentized / wild-bootstrap Floor 2 & Floor 3 MUST achieve $\hat p \le 0.065$, $\hat\lambda \in [0.95, 1.08]$.
-- **Named Oracle-Fail Check:** Run non-studentized / homoscedastic score permutation statistic (assuming $\operatorname{Var}(u_i \mid x_i) = \text{const}$ within stratum) $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$.
+### Suite 6 — Within-Stratum Heteroscedasticity Null (`weft-epidemiology` Defense)
+- **Class Label:** `SEMI-SYNTHETIC` *(real Habitat #2 accessible 21-bp sequences + unbalanced cell-attached variance spike, zero mean effect)*.
+- **Data Source:** Real 21-bp accessible sequences from Habitat #2 `CAL`/`DEV` (`SPLIT_PROTOCOL.md`, $N_{\text{CAL}} = 10{,}000$, $N_{\text{DEV}} = 10{,}000$).
+- **Exact Construction (Steer 6(d) — Targeted Unbalanced Cell Variance Spike!):** Zero mean sequence effect ($\mathbb{E}[y_i \mid x_i] = 0$ identically), with an $8\times$ variance spike attached specifically to a **rare unbalanced tested cell** — the CpG dinucleotide `(x_{i,10} = C, x_{i,11} = G)` (natural human frequency $\approx 1\text{--}2\%$):
+  $$y_i \sim \mathcal{N}\!\left(0,\; \sigma_0^2 \cdot \left(1 + 7\,\mathbb{1}[x_{i,10}=C \wedge x_{i,11}=G]\right)\right)$$
+  *(plus heavy-tailed $t_5$ check)*. Because the variance spike is concentrated on one unbalanced tested 2-mer cell (not diluted across 21 bases of GC!), an unstudentized mean-comparison permutation test breaks catastrophically, whereas cluster-sandwich studentization (`FOUR_FLOOR_SPEC.md` §4) holds nominal FWER!
+- **Named Oracle-Fail Check:** Run non-studentized / homoscedastic score permutation statistic assuming constant variance within stratum $\implies$ MUST fail with $\hat p_{\text{oracle}} \ge 0.50$.
 
-### Suite 7 — Correlated-Model Paired `dd-audit` Null (Sweep $\rho \in \{0.85, 0.95, 0.99\}$)
-- **Class Label:** **`REAL` + `SEMI-SYNTHETIC`** *(real sequences & real outcomes; paired correlated predictors swept up to $\rho = 0.99$ matching real `SpliceAI`/`Pangolin` correlation)*.
-- **Data Source:** Real MFASS (`chr3,5`) and real `chr22` sequences with real outcomes $y_i$.
-- **Exact Construction:** Construct two exchangeable models $\hat f_A, \hat f_B$ with matched accuracy and pairwise correlation swept across $\rho \in \{0.85, 0.95, 0.99\}$ (plus a **real-model flip null** where `SpliceAI` and `Pangolin` predictions on `CAL = chr1` are randomly swapped per block $c$ with probability $0.5$, preserving exact empirical $\rho_{\text{obs}}$ while forcing $\mathbb{E}[\Delta\ell_i] = 0$!). Test both **`dd-loss`** and **`dd-resid`**.
-- **Replicates & Pass Bound:** $R = 200$ per $\rho$ level (and real-swap null); synchronized block permutations $\pi^{(r)}$ MUST achieve $\hat p \le 0.065$, $\hat\lambda \in [0.95, 1.08]$ across the entire range up to $\rho = 0.99$.
-- **Named Oracle-Fail Check:** Run **unsynchronized** (independent) permutations $\pi_A^{(r)} \ne \pi_B^{(r)}$ for `dd-resid` (or unclustered site-level permutations for `dd-loss`) $\implies$ MUST fail calibration (`FWER >= 0.50` or variance inflation/deflation $|\hat\lambda - 1| > 0.30$ at $\rho = 0.95, 0.99$).
+### Suite 7 — Correlated-Model Paired `dd-audit` Null (Real Swap + $\rho \in \{0.85, 0.95, 0.99\}$ Sweep)
+- **Class Label:** **`REAL`** (block-level model-swap null) + **`SEMI-SYNTHETIC`** ($\rho \in \{0.85, 0.95, 0.99\}$ sweep).
+- **Data Source:** Real MFASS (`CAL` / `DEV` sequences) and real Habitat #2 (`CAL` / `DEV` sequences).
+- **Exact Construction:**
+  - *7a (`REAL` Block-Level Model-Swap Null):* Take real paired predictions $(\hat f_A, \hat f_B)$ on `CAL` (e.g., `SpliceAI-10k` and `Pangolin` on MFASS `CAL`, preserving exact observed $\rho_{\text{obs}}$), randomly swap labels `(A ↔ B)` independently per block $c$ so $\mathbb{E}[\Delta\ell_i] = 0$ identically, and test both `dd-loss` and `dd-resid`.
+  - *7b (`SEMI-SYNTHETIC` $\rho$ Sweep):* Construct exchangeable correlated predictors at $\rho \in \{0.85, 0.95, 0.99\}$ and test `dd-loss` and `dd-resid` using synchronized block sign-flips $\boldsymbol{\varepsilon}^{(r)}$.
+- **Named Oracle-Fail Check (Steer 6(f)):** Run **unsynchronized** (independent) sign-flips $\boldsymbol{\varepsilon}_A^{(r)} \ne \boldsymbol{\varepsilon}_B^{(r)}$ for `dd-resid` at $\rho \in \{0.95, 0.99\}$ $\implies$ MUST exhibit severe variance distortion per §1.5 ($|\hat\lambda_{\text{oracle}} - 1| \ge 0.30$ OR $\hat p_{\text{oracle}} \le 0.005$); and unclustered site-level permutations for `dd-loss` on clustered exons $\implies$ $\hat p_{\text{oracle}} \ge 0.50$.
 
 ---
 
 ## 3. Validation Check 8 — `MDE_80%` Power-Certificate Planted-Effect Calibration
-- **Class Label:** `SEMI-SYNTHETIC` *(real hg38 / MFASS sequences + planted known sequence effects after Floors 0–2)*.
-- **Exact Construction:** Take real sequences and null residuals matching Habitats #1, #2, and #3 (`DEV` sample sizes and block structure). Compute the analytical **post-Floor-2 `MDE_80%`** ($\beta_{\text{MDE}}$) for both an order-1 position and an order-2 pair (`docs/FOUR_FLOOR_SPEC.md` §5). Across $R = 100$ replicates each, plant an effect of exact magnitude:
-  - $0.0 \times \beta_{\text{MDE}}$ (null sanity),
-  - $0.5 \times \beta_{\text{MDE}}$ (underpowered regime),
-  - $1.0 \times \beta_{\text{MDE}}$ (certified 80%-power threshold),
-  - $2.0 \times \beta_{\text{MDE}}$ (high-power regime).
+- **Class Label:** `SEMI-SYNTHETIC` *(real sequences + real `CAL` null residual distribution + planted known sequence effects after Floors 0–2)*.
+- **Exact Construction:** Take real sequences and Suite-3 signal-free residuals matching Habitats #1, #2, and #3 (`DEV` sample size and block structure). Compute the analytical post-Floor-2 **`MDE_80%`** ($\beta_{\text{MDE}}$) for both an order-1 position and an order-2 pair (`docs/FOUR_FLOOR_SPEC.md` §5). Across $R = 100$ replicates each, plant an effect of magnitude `0.0×`, `0.5×`, `1.0×`, and `2.0×` $\beta_{\text{MDE}}$.
 - **Pass Criteria:**
-  1. Empirical detection rate at **`1.0 × MDE_80%`** MUST fall inside **`[0.70, 0.90]`** (target `0.80`).
-  2. Empirical detection rate at **`0.5 × MDE_80%`** MUST be strictly at least **25 percentage points lower** than at `1.0 × MDE_80%`.
-  3. **Oracle Sanity:** Detection rate at `0.0 × MDE_80%` $\le 0.08$, and detection rate at `2.0 × MDE_80%` $\ge 0.98$.
+  1. Empirical power at **`1.0 × MDE_80%`** $\in [0.70, 0.90]$.
+  2. Empirical power at **`0.5 × MDE_80%`** strictly at least **25 percentage points lower** than at `1.0 × MDE_80%`.
+  3. **Oracle Sanity:** Power at `0.0 × MDE_80%` $\le 0.08$, and power at `2.0 × MDE_80%` $\ge 0.98$.

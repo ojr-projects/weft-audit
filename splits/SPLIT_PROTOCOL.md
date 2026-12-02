@@ -8,7 +8,7 @@
 > 2. **Fixed Splits (No Growth After `CP0a`):** `CAL`, `DEV`, `VAL_DEV`, and `VAULT_FINAL` are permanently fixed at `CP0a` and SHA256-hashed before touching any positive residuals. `DEV` is NEVER expanded post hoc for power.
 > 3. **First-Line Vault Guard:** Every data parser MUST place the `VAULT_FINAL` exclusion check as the **very first statement** inside its record loop. `VAULT_FINAL` remains physically **SEALED** until `CP3` is signed off.
 > 4. **Held-Out Model Intersections Only:** Chromosomes or units inside an audited model's training set are explicitly classified **`EXCLUDED (IN-SAMPLE)`** below—never placed into `DEV`, `VAL_DEV`, or `VAULT_FINAL`. This accounts for 100% of each genome/dataset and explains why held-out genomic habitats span the model's official test partition rather than `META_PLAN.md` §3.3's whole-genome 40–50 / 25–30 / 25–30 default.
-> 5. **Cross-Repo Split Ownership (`weft-phase`):** For chemical nucleosome dyad datasets shared with `~/code/weft-phase` (`GSE296340`, `GSE82127`, `GSE36063`), **`weft-phase` is the sole split owner** (odd chromosomes = `CAL`/`DEV`, even chromosomes = `VAL_DEV`/`VAULT_FINAL`). `weft-audit` adopts that exact partition verbatim; both repos lock identical manifests before either stages the data.
+> 5. **Cross-Repo Split Ownership (`weft-phase`, Steer 3):** For chemical nucleosome dyad datasets shared with `~/code/weft-phase` (`GSE296340`, `GSE82127`, `GSE36063`), **`weft-phase` (`~/code/weft-phase/splits/SPLIT_PROTOCOL.md @ 781a0b7`) is the sole split owner**. Matching `weft-phase @ 781a0b7`, **Arm 5A (`GSE296340`) is formally `DEFERRED TO STAGE 2`** (zero `GSE296340` downloads, manifests, or staging occur in Stage 1 `CP0a`–`CP1-T1`). Before any Stage-2 Arm 5A work begins, `weft-audit` will record the `CAL` subset of `weft-phase`'s `DEV` directly in `weft-phase/splits/SPLIT_PROTOCOL.md`.
 
 ---
 
@@ -21,7 +21,7 @@
 | **#2 Germline Mutation** *(Tier-1 PRIMARY)* | 1000G 30× rare non-coding accessible SNVs (`AC = 1..2`) | Chromosome (`1-Mb LD block`) | **`chr16`** | **`chr22`** | **`chr18`** | **`chr20`** | Odd autosomes (`chr1,3,...,21`) + `X,Y` = **`EXCLUDED (IN-SAMPLE for Baymer ODD.nfe_min_ac_2)`**. Remaining even autosomes (`chr2,4,6,8,10,12,14`) = **`UNALLOCATED RESERVE (untouched in Stage 1)`** to respect local `< 15 GB` budget. |
 | **#3 Core Promoters** *(Tier-1 PRIMARY)* | HARPE DPR synthetic library (Vo Ngoc 2020, ~500k promoters) | Sequence-similarity cluster (`>= 70%` / edit distance $\le 3$ nt) | `10%` of clusters | `40%` of clusters | `20%` of clusters | `30%` of clusters | `0%` excluded after QC filter (100% synthetic, unseen by both `Puffin` & `ProCapNet`). |
 | **#3 Core Promoters** *(Tier-1 Secondary)* | ENCODE K562 PRO-cap (`ENCSR261KBX`) | Chromosome / Chromosome arm (`1-Mb` / `gene_id` block) | **`chr10`** *(Puffin val; ProCapNet fold-matched)* | **`chr8`** | **`chr9p`** *(p-arm, centromere-separated)* | **`chr9q`** *(q-arm, centromere-separated)* | `chr1–7,11–22,X,Y` = **`EXCLUDED (IN-SAMPLE for Puffin)`**. *(Note: Because `chr8` is expected to have $N_{\text{dev}} < 2{,}000$, this secondary arm runs order-1 + targeted low-df contrasts only unless `CP0a` measures $N_{\text{dev}} \ge 2{,}000$.)* |
-| **#5 Chromatin / Mechanics** *(Tier-1 Secondary — `weft-phase` Owner)* | Human HeLa chemical dyads (`GSE296340`, 2025) | Chromosome (`1-Mb` block; owned by `~/code/weft-phase/splits/SPLIT_PROTOCOL.md`) | **`chr1`** *(odd)* | **`chr3,5,7,9,11,13,15,17,19,21`** *(odd)* | **`chr2,4,6,8,10,12`** *(even)* | **`chr14,16,18,20,22`** *(even)* | `chrX,Y,M` = **`EXCLUDED (sex/mito)`**. `GSE36063` (yeast) & `GSE82127` (mouse) = **`IN-SAMPLE SANITY ONLY`** for `NuPoP`/`nuCpos` (never held-out). |
+| **#5A Chromatin / Mechanics** *(DEFERRED STAGE 2 — `weft-phase` Owner @ `781a0b7`)* | Human HeLa chemical dyads (`GSE296340`, 2025) — **NOT STAGED IN STAGE 1** | Chromosome (`1-Mb` block; copied verbatim from `~/code/weft-phase/splits/SPLIT_PROTOCOL.md @ 781a0b7`) | **`chr1`** *(proposed subset of owner's `DEV`; to be recorded in `weft-phase` before Stage 2)* | **`chr3,5,7,9,11,13,15,17,19,22`** *(remaining 10 chroms of owner's 11-chrom `DEV`)* | **`chr4,6,12,14,18,21`** *(exact owner `VAL_DEV`)* | **`chr2,8,10,16,20`** *(exact owner `VAULT_FINAL`)* | `chrX,Y,M` = **`EXCLUDED (sex/mito)`**. `GSE36063` (yeast) & `GSE82127` (mouse) = **`IN-SAMPLE SANITY ONLY`** for `NuPoP`/`nuCpos`. **Zero `GSE296340` files touched in Stage 1.** |
 | **#5B Assay-Bias Control** *(Tier-1 Control)* | Basu 2021 Loop-seq Random Library ($N = 12,472$) | Sequence cluster (`>= 70%` identity) | `10%` of clusters | `40%` of clusters | `20%` of clusters | `30%` of clusters | Basu Tiling Library = **`EXCLUDED (IN-SAMPLE for DNAcycP & DNAcycP2)`**. |
 | **#4 Cis-Reg & Variants** *(Tier-2 AWS — LOCKED)* | Agarwal 2025 lentiMPRA; TraitGym eQTLs | Region/chromosome intersection of `Enformer`/`Borzoi`/`ChromBPNet`/`Malinois` | **Locked in `CP0a-T2`** | **Locked in `CP0a-T2`** | **Locked in `CP0a-T2`** | **Locked in `CP0a-T2`** | **LOCKED:** Must be locked & audited after `CP1-T1` clears and BEFORE any Tier-2 data is downloaded or touched! |
 | **#6 RNA Structure & Ribo** *(Tier-2 AWS — LOCKED)* | Ribonanza DMS/2A3; Yeast/Human Ribo-seq | RNA family (`Ribonanza`) / transcript paralog cluster (`Ribo-seq`) | **Locked in `CP0a-T2`** | **Locked in `CP0a-T2`** | **Locked in `CP0a-T2`** | **Locked in `CP0a-T2`** | **LOCKED:** Must be locked & audited after `CP1-T1` clears and BEFORE any Tier-2 data is downloaded or touched! |
@@ -30,7 +30,7 @@
 - **Habitat #1:** `{chr1} ∩ {chr3, chr5} ∩ {chr7} ∩ {chr9} = ∅`.
 - **Habitat #2:** `{chr16} ∩ {chr22} ∩ {chr18} ∩ {chr20} = ∅`. *(Resolves Fable Steer 1 completely.)*
 - **Habitat #3 (Endogenous):** `{chr10} ∩ {chr8} ∩ {chr9p} ∩ {chr9q} = ∅`.
-- **Habitat #5 (`GSE296340`, `weft-phase` owner):** `{chr1} ∩ {odd 3..21} ∩ {even 2..12} ∩ {even 14..22} = ∅`, and `CAL ∪ DEV` = all odd autosomes, `VAL_DEV ∪ VAULT_FINAL` = all even autosomes — 100% identical to `weft-phase`'s odd-dev / even-vault partition. *(Resolves Fable Steer 3 completely.)*
+- **Habitat #5A (`GSE296340`, `weft-phase @ 781a0b7` owner, DEFERRED TO STAGE 2):** `{chr1} ∩ {chr3,5,7,9,11,13,15,17,19,22} ∩ {chr4,6,12,14,18,21} ∩ {chr2,8,10,16,20} = ∅`, matching `weft-phase`'s exact `DEV` (`chr1,3,5,7,9,11,13,15,17,19,22`), `VAL_DEV` (`chr4,6,12,14,18,21`), and `VAULT_FINAL` (`chr2,8,10,16,20`) verbatim. *(Resolves Fable Steer 3.)*
 
 ---
 
@@ -39,12 +39,26 @@ Per O.J.R.'s waiver logged in `AUDIT_STATE.md` and `docs/audit/AUDIT_LOG.md` (Pa
 
 ---
 
-## 3. Split Manifest Registry & SHA256 Checksums
-*(Populated programmatically by committed `CP0a` scripts — zero ad-hoc numbers — before flipping `AUDIT_DEBT = RED` for `HANDOFF_CP0A.md`.)*
+## 3. Split Manifest Registry & SHA256 Checksums (`CP0a` Locked — 2026-12-02)
+*Generated programmatically by committed `CP0a` scripts (`pilot/cp0a_habitat1_mfass.py`, `pilot/cp0a_habitat2_germline.py`, `pilot/cp0a_habitat3_harpe.py`, `pilot/cp0a_secondary_procap_and_decoys.py`, `pilot/cp0a_habitat5b_basu.py`, aggregated in `splits/SHA256SUMS.txt`). Zero `DEV` or `VAULT_FINAL` outcomes were inspected (`CAL`-only ICC/ACF/variance).*
 
-| Habitat | Dataset | Split | Manifest Path | Post-Filter $N$ | Block ACF / $N_{\text{eff}}$ | Eff. `W` & `MDE_80%` | SHA256 | Seal Status |
-|---|---|---|---|---:|---:|---|---|---|
-| *(Populated at `CP0a`)* | — | `CAL` / `DEV` / `VAL_DEV` / `VAULT_FINAL` | — | — | — | — | `TBD` | **`VAULT_FINAL SEALED`** |
+| Habitat | Dataset | Split | Manifest Path (`splits/SHA256SUMS.txt`) | Post-Filter $N$ | Blocks / `CAL` DEFF | Eff. $N_{\text{eff}}$ or $W_{\text{eff}}$ & `MDE_80%` | SHA256 (first 16 hex) | Seal Status |
+|---|---|---|---|---:|---|---|---|
+| **#1 Splicing** *(Primary)* | MFASS (Cheung 2019) | `CAL` | `splits/manifests/habitat1_mfass/mfass_cal.tsv` | `2,544` | `197` exons (`ICC=0.121`) | `CAL` `std=0.157`, `52.4%` `|ΔPSI|<0.05` | `ff8095a36fe6f11e` | `LOCKED (CP0a)` |
+| **#1 Splicing** *(Primary)* | MFASS (Cheung 2019) | `DEV` | `splits/manifests/habitat1_mfass/mfass_dev.tsv` | `3,005` | `237` exons (`DEFF=2.84`) | $N_{\text{eff}}=1{,}059$; F2 ord-1 `MDE=0.281σ` *(blind ord-2 dropped!)* | `8865655c301f1440` | `LOCKED (CP0a)` |
+| **#1 Splicing** *(Primary)* | MFASS (Cheung 2019) | `VAL_DEV` | `splits/manifests/habitat1_mfass/mfass_val_dev.tsv` | `1,582` | `114` exons | — | `8ebab7db2d5daf7f` | `LOCKED (CP1+)` |
+| **#1 Splicing** *(Primary)* | MFASS (Cheung 2019) | **`VAULT_FINAL`** | `splits/manifests/habitat1_mfass/mfass_vault_final.tsv` | `1,415` | `118` exons | — | `abd646468451a8e1` | **`SEALED (POST-CP3)`** |
+| **#2 Mutation** *(Primary)* | 1000G 30× (`Baymer ODD`) | `CAL` | `splits/manifests/habitat2_germline/germline_cal_chr16_accessible.bed` | `57,614,966` bp | `83` 1-Mb (`DEFF_pre=1023`, `post1Mb=26.5`) | `CAL` `ΔLL=+0.00962` bits/site (`>=0.002`) | `be80c8c9442d83c1` | `LOCKED (CP0a)` |
+| **#2 Mutation** *(Primary)* | 1000G 30× (`Baymer ODD`) | `DEV` | `splits/manifests/habitat2_germline/germline_dev_chr22_accessible.bed` | `25,242,707` bp | `39` 1-Mb (`post1Mb DEFF=26.5`) | $W_{\text{eff}}=23{,}866$ (post-1Mb); F2 `OR=1.058`, F3 `OR=1.160` | `8c65a16637f99f8b` | `LOCKED (CP0a)` |
+| **#2 Mutation** *(Primary)* | 1000G 30× (`Baymer ODD`) | `VAL_DEV` | `splits/manifests/habitat2_germline/germline_val_dev_chr18_accessible.bed` | `63,318,964` bp | `77` 1-Mb | — | `3822868d3ba2604e` | `LOCKED (CP1+)` |
+| **#2 Mutation** *(Primary)* | 1000G 30× (`Baymer ODD`) | **`VAULT_FINAL`** | `splits/manifests/habitat2_germline/germline_vault_final_chr20_accessible.bed` | `49,278,286` bp | `64` 1-Mb | — | `5326a400c1798473` | **`SEALED (POST-CP3)`** |
+| **#3 Promoters** *(Primary)* | HARPE DPR (`GSE139635`, `DNA>=50`) | `CAL` | `splits/manifests/habitat3_harpe/harpe_dpr_cell_cal.tsv` | `30,277` | `29,498` clusters (`ICC=0.272`) | `CAL` SB ceiling $R^2_{\max}=0.463$ (`log2(score+1)`) | `048811ed64935c6d` | `LOCKED (CP0a)` |
+| **#3 Promoters** *(Primary)* | HARPE DPR (`GSE139635`, `DNA>=50`) | `DEV` | `splits/manifests/habitat3_harpe/harpe_dpr_cell_dev.tsv` | `121,967` | `118,965` clusters (`DEFF=1.015`) | $N_{\text{eff}}=120{,}203$; F2 `0.025σ`, F3 `0.066σ` (`ΔR²=0.00027`) | `6d27e5b032192bb7` | `LOCKED (CP0a)` |
+| **#3 Promoters** *(Primary)* | HARPE DPR (`GSE139635`, `DNA>=50`) | `VAL_DEV` | `splits/manifests/habitat3_harpe/harpe_dpr_cell_val_dev.tsv` | `60,604` | `59,122` clusters | — | `d6add6ee6f87cdc7` | `LOCKED (CP1+)` |
+| **#3 Promoters** *(Primary)* | HARPE DPR (`GSE139635`, `DNA>=50`) | **`VAULT_FINAL`** | `splits/manifests/habitat3_harpe/harpe_dpr_cell_vault_final.tsv` | `90,672` | `88,551` clusters | — | `1a2b5dc71b6f5bdc` | **`SEALED (POST-CP3)`** |
+| **#3 Promoters** *(Secondary)* | ENCODE K562 PRO-cap (`ENCSR261KBX`) | `CAL` / `DEV` / `VAL_DEV` / **`VAULT_FINAL`** | `splits/manifests/habitat3_procap_secondary/procap_k562_*.tsv` | `1,248` / `1,078` / `237` / `964` | `110` / `118` / `27` / `66` 1-Mb | `DEV=1,078 < 2,000` (targeted low-df / ord-1 only!) | `913a6078` / `090ca7b5` / `de9f727c` / `9131935f` | **`VAULT_FINAL SEALED`** |
+| **#5B Control** *(Non-Gating)* | Basu 2021 Loop-seq Random | `CAL` / `DEV` / `VAL_DEV` / **`VAULT_FINAL`** | `splits/manifests/habitat5b_basu/basu_random_*.tsv` | `1,183` / `5,029` / `2,462` / `3,798` | Unique 50-mers (`DEFF=1.0`) | `DEV=5,029`; 10-bp band `MDE=0.040σ` (`ΔR²=0.0016`) | `8749a27d` / `83e1f3eb` / `d9ea43b1` / `f922d45b` | **`VAULT_FINAL SEALED`** |
+| **#5A Chromatin** *(Deferred)* | `GSE296340` (`weft-phase` owner) | — | *None (Deferred to Stage 2; Steer 3 respected)* | `0` | — | — | `N/A` | **`NOT STAGED`** |
 
 ## 4. `VAULT_FINAL` Unseal Log
 - **Authorized Unseal Date:** *(Not yet unsealed)*

@@ -10,7 +10,7 @@
 
 The fast-kill funnel worked as designed—exposing fixed-offset jitter limits, raw-scale nonlinear-additive illusions, spatial-ACF/clonal $N$ collapse, and niche-value bars in $< 48\text{ hours}$ with zero Stage-2 Rust bloat and zero AWS spend. The portfolio is now consolidated around **two active flagship engines** backed by `WEFT v1.0.0`'s validated mutagenesis results:
 
-1. **Main Publication Engine — `weft-audit`:** Universal **4-Floor Sequence-Model Error-Benchmarking & Diagnostics Suite** (`pip install weft-audit`) auditing competing SOTA models in their natural habitats across 6 canonical genomic domains (absorbing the model-auditing subcomponents of `weft-rna`, `weft-ribo`, and `WEFT-TSS`).
+1. **Main Publication Engine — `weft-audit`:** Calibrated **Sequential 4-Floor Residual Decomposition & Head-to-Head Diagnostics Suite** (`pip install weft-audit`, planned) auditing DNA/RNA sequence models across 3 Primary Tier-1 local habitats gating expansion to Tier-2 AWS habitats (absorbing the DNA/RNA model-auditing subcomponents of `weft-rna`, `weft-ribo`, and `WEFT-TSS`; protein models out of scope).
 2. **Biological Credibility & Moonshot Hedge — `weft-phase`:** Map-free nucleosome rotational & jitter-invariant `S_cross(f)` geometry (closing Steer 9 on human chemical dyads `GSE296340`, feeding `weft-audit`'s chromatin habitat, and retaining full upside if breaks/TEs/Tree-of-Life turn into a co-headline or standalone blockbuster).
 
 - **Standing rule across all tracks:** **ZERO CRISPR real-data analyses** (no Cas9/Cas13/PAM/editing mechanics).

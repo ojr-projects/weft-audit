@@ -1,0 +1,76 @@
+{
+  "habitat": "#5B Basu 2021 Loop-seq Random Library (Assay-Bias Control, Non-Gating)",
+  "raw_source": "/home/oliver/code/weft-audit/data/raw/basu/basu2021_random_library_MOESM6.txt",
+  "dev_outcomes_inspected": false,
+  "vault_outcomes_inspected": false,
+  "unique_left_25bp_adapters": 1,
+  "unique_right_25bp_adapters": 1,
+  "duplicate_50mers_dropped": 0,
+  "manifests": {
+    "CAL": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat5b_basu/basu_random_cal.tsv",
+      "n_sequences": 1183,
+      "sha256": "8749a27d6c5a352f7d707e1eef0c2dce267a22514aa78f1b840f8ae66fbc0812"
+    },
+    "DEV": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat5b_basu/basu_random_dev.tsv",
+      "n_sequences": 5029,
+      "sha256": "83e1f3ebdf3e89aa3fe5ed8db41447662bfd1d1cabf3dfa86186cd1cca3b42ff"
+    },
+    "VAL_DEV": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat5b_basu/basu_random_val_dev.tsv",
+      "n_sequences": 2462,
+      "sha256": "d9ea43b125ecf2fdef2bd82e50b26d879af809255b9c191f6bcbc926c7d2afba"
+    },
+    "VAULT_FINAL": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat5b_basu/basu_random_vault_final.tsv",
+      "n_sequences": 3798,
+      "sha256": "f922d45bf38269c13d157c2eca4760237a4e6ecd02b1c2e8f194248e27198eec"
+    }
+  },
+  "cal_outcome_diagnostics_only": {
+    "n_cal": 1183,
+    "mean_c0": -0.1133,
+    "std_c0": 0.39902,
+    "quantiles": {
+      "0.01": -0.85891,
+      "0.05": -0.65185,
+      "0.25": -0.38843,
+      "0.50": -0.15435,
+      "0.75": 0.09706,
+      "0.95": 0.59797,
+      "0.99": 1.07477
+    }
+  },
+  "dev_power_projection": {
+    "n_dev": 5029,
+    "deff": 1.0,
+    "n_eff_dev": 5029,
+    "mde_80_table": {
+      "floor2_order1_L50": {
+        "M_tests": 50,
+        "df": 3,
+        "ncp_80": 21.481,
+        "mde_80_std_units": 0.1307,
+        "mde_80_c0_units": 0.0522,
+        "mde_80_cell_delta_r2": 0.00427
+      },
+      "floor3_order2_L50": {
+        "M_tests": 1225,
+        "df": 9,
+        "ncp_80": 38.065,
+        "mde_80_std_units": 0.348,
+        "mde_80_c0_units": 0.1389,
+        "mde_80_cell_delta_r2": 0.00757
+      },
+      "periodicity_10bp_band_1df": {
+        "M_tests": 1,
+        "df": 1,
+        "ncp_80": 7.849,
+        "mde_80_std_units": 0.0395,
+        "mde_80_c0_units": 0.0158,
+        "mde_80_cell_delta_r2": 0.00156
+      }
+    }
+  }
+}

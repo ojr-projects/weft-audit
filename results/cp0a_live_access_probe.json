@@ -1,0 +1,698 @@
+{
+  "timestamp_utc": "2026-12-02T22:49:12Z",
+  "steer3_gse296340_touched": false,
+  "probes": {
+    "mfass_github_snv": {
+      "ok": true,
+      "elapsed_s": 0.4,
+      "files": [
+        {
+          "name": "HAL_cv_scaling_factors.pkl",
+          "size": 428318,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/HAL_cv_scaling_factors.pkl"
+        },
+        {
+          "name": "SNV_HAL_scores.txt",
+          "size": 20930579,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/SNV_HAL_scores.txt"
+        },
+        {
+          "name": "fathmm_input.txt",
+          "size": 617581,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/fathmm_input.txt"
+        },
+        {
+          "name": "nat_downstr_cons_summary.rds",
+          "size": 2575,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/nat_downstr_cons_summary.rds"
+        },
+        {
+          "name": "nat_exon_cons_summary.rds",
+          "size": 2553,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/nat_exon_cons_summary.rds"
+        },
+        {
+          "name": "nat_upstr_cons_summary.rds",
+          "size": 2490,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/nat_upstr_cons_summary.rds"
+        },
+        {
+          "name": "sdv_simple_list.txt",
+          "size": 39546,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/sdv_simple_list.txt"
+        },
+        {
+          "name": "snp_cadd_annot.txt",
+          "size": 2784264,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snp_cadd_annot.txt"
+        },
+        {
+          "name": "snp_dann_annot.txt",
+          "size": 13567616,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snp_dann_annot.txt"
+        },
+        {
+          "name": "snp_fitCons_scores.bed",
+          "size": 1454412,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snp_fitCons_scores.bed"
+        },
+        {
+          "name": "snp_linsight_score.bed",
+          "size": 1182684,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snp_linsight_score.bed"
+        },
+        {
+          "name": "snp_position_cons_scores.bed",
+          "size": 993796,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snp_position_cons_scores.bed"
+        },
+        {
+          "name": "snp_position_phyloP_scores.bed",
+          "size": 1236910,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snp_position_phyloP_scores.bed"
+        },
+        {
+          "name": "snp_positions_hg19.bed",
+          "size": 1272512,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snp_positions_hg19.bed"
+        },
+        {
+          "name": "snp_positions_hg38.bed",
+          "size": 1272132,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snp_positions_hg38.bed"
+        },
+        {
+          "name": "snv_HAL_scores.txt",
+          "size": 20930579,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_HAL_scores.txt"
+        },
+        {
+          "name": "snv_SPANR_scores.txt",
+          "size": 1808773,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_SPANR_scores.txt"
+        },
+        {
+          "name": "snv_SPANR_scores_capped.txt",
+          "size": 3876965,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_SPANR_scores_capped.txt"
+        },
+        {
+          "name": "snv_data_clean.txt",
+          "size": 41445250,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_data_clean.txt"
+        },
+        {
+          "name": "snv_data_intron_cons.txt",
+          "size": 44388039,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_data_intron_cons.txt"
+        },
+        {
+          "name": "snv_fathmm_scores.tsv",
+          "size": 2840752,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_fathmm_scores.tsv"
+        },
+        {
+          "name": "snv_func_annot.txt",
+          "size": 38514140,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_func_annot.txt"
+        },
+        {
+          "name": "snv_gnomad.recode.vcf",
+          "size": 1495201,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_gnomad.recode.vcf"
+        },
+        {
+          "name": "snv_intron_cons.RData",
+          "size": 3543822,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_intron_cons.RData"
+        },
+        {
+          "name": "snv_intron_cons_scores_100_all.bed",
+          "size": 286696,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_intron_cons_scores_100_all.bed"
+        },
+        {
+          "name": "snv_intron_cons_scores_all.bed",
+          "size": 262949,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_intron_cons_scores_all.bed"
+        },
+        {
+          "name": "snv_intron_coords.bed",
+          "size": 235574,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_intron_coords.bed"
+        },
+        {
+          "name": "snv_intron_coords_100.bed",
+          "size": 253054,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_intron_coords_100.bed"
+        },
+        {
+          "name": "snv_list.txt",
+          "size": 12255817,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_list.txt"
+        },
+        {
+          "name": "snv_models_pr_curves_all.txt",
+          "size": 321920,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_models_pr_curves_all.txt"
+        },
+        {
+          "name": "snv_models_pr_curves_exon.txt",
+          "size": 312262,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_models_pr_curves_exon.txt"
+        },
+        {
+          "name": "snv_models_pr_curves_intron.txt",
+          "size": 243240,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_models_pr_curves_intron.txt"
+        },
+        {
+          "name": "snv_models_roc_curves_all.txt",
+          "size": 180384,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_models_roc_curves_all.txt"
+        },
+        {
+          "name": "snv_models_roc_curves_exon.txt",
+          "size": 158626,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_models_roc_curves_exon.txt"
+        },
+        {
+          "name": "snv_models_roc_curves_intron.txt",
+          "size": 131932,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_models_roc_curves_intron.txt"
+        },
+        {
+          "name": "snv_nat_cons_scaled.rds",
+          "size": 2431471,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_nat_cons_scaled.rds"
+        },
+        {
+          "name": "snv_nat_cons_scores_all.bed",
+          "size": 14806741,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_nat_cons_scores_all.bed"
+        },
+        {
+          "name": "snv_nat_positions.bed",
+          "size": 18829929,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_nat_positions.bed"
+        },
+        {
+          "name": "snv_positions.txt",
+          "size": 359119,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_positions.txt"
+        },
+        {
+          "name": "snv_ref_liftover.bed",
+          "size": 3154997,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_ref_liftover.bed"
+        },
+        {
+          "name": "snv_ref_positions.txt",
+          "size": 771461,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_ref_positions.txt"
+        },
+        {
+          "name": "snv_snp_liftover.bed",
+          "size": 2895674,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_snp_liftover.bed"
+        },
+        {
+          "name": "snv_snp_unlifted.bed",
+          "size": 0,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_snp_unlifted.bed"
+        },
+        {
+          "name": "snv_unlifted.bed",
+          "size": 0,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_unlifted.bed"
+        },
+        {
+          "name": "snv_v1_all_alignments.csv",
+          "size": 7099663,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_v1_all_alignments.csv"
+        },
+        {
+          "name": "snv_v2_all_alignments.csv",
+          "size": 6505049,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_v2_all_alignments.csv"
+        },
+        {
+          "name": "snv_vep.txt",
+          "size": 31723957,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/snv_vep.txt"
+        },
+        {
+          "name": "tabix_input_snp_regions.txt",
+          "size": 1379726,
+          "download_url": "https://raw.githubusercontent.com/KosuriLab/MFASS/master/processed_data/snv/tabix_input_snp_regions.txt"
+        }
+      ]
+    },
+    "habitat2_urls": {
+      "1000g_chr16_nygc_annotated": {
+        "ok": true,
+        "status": 200,
+        "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr16.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
+        "content_length_bytes": 961378545,
+        "elapsed_s": 0.11
+      },
+      "1000g_chr16_nygc_2020_annotated": {
+        "ok": true,
+        "status": 200,
+        "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20201028_3202_raw_GT_with_annot/20201028_CCDG_14151_B01_GRM_WGS_2020-08-05_chr16.recalibrated_variants.annotated.vcf.gz",
+        "content_length_bytes": 726832994,
+        "elapsed_s": 0.07
+      },
+      "1000g_hg38_strict_mask": {
+        "ok": true,
+        "status": 200,
+        "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000_genomes_project/working/20160622_genome_mask_GRCh38/StrictMask/20160622.allChr.mask.bed",
+        "content_length_bytes": 128218530,
+        "elapsed_s": 0.08
+      },
+      "umap_k50_hg38": {
+        "ok": true,
+        "status": 200,
+        "url": "https://bismap.hoffmanlab.org/raw/hg38/k50.umap.bed.gz",
+        "content_length_bytes": 7969055,
+        "elapsed_s": 0.32
+      },
+      "umap_k50_hg38_bw": {
+        "ok": true,
+        "status": 200,
+        "url": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k50.Umap.MultiTrackMappability.bw",
+        "content_length_bytes": 1331314604,
+        "elapsed_s": 0.94
+      }
+    },
+    "harpe_gse139635_suppl": {
+      "ok": true,
+      "elapsed_s": 0.56,
+      "files": [
+        "GSE139635_GM12878_SVRb_SVRc_SVRtata.bed.gz",
+        "GSE139635_HeLa_SVRb_SVRc_SVRtata.bed.gz",
+        "GSE139635_MCF7_SVRb_SVRc_SVRtata.bed.gz",
+        "GSE139635_RAW.tar",
+        "GSE139635_SVRb_DPR.model.gz",
+        "GSE139635_SVRc_DPR.model.gz",
+        "GSE139635_SVRpredict.R.gz",
+        "GSE139635_SVRtata_TATAbox.model.gz",
+        "GSE139635_TATAlong_ConversionTable.txt.gz",
+        "GSE139635_TATAshort_ConversionTable.txt.gz",
+        "filelist.txt",
+        "https://www.hhs.gov/vulnerability-disclosure-policy/index.html"
+      ]
+    },
+    "encode_encsr261kbx_procap": {
+      "ok": true,
+      "elapsed_s": 3.07,
+      "files": [
+        {
+          "accession": "ENCFF253HUA",
+          "format": "bigWig",
+          "output_type": "minus strand signal of unique reads",
+          "reps": [
+            1
+          ],
+          "size_bytes": 7198572,
+          "href": "https://www.encodeproject.org/files/ENCFF253HUA/@@download/ENCFF253HUA.bigWig"
+        },
+        {
+          "accession": "ENCFF328OOU",
+          "format": "bigWig",
+          "output_type": "minus strand signal of unique reads",
+          "reps": [
+            2
+          ],
+          "size_bytes": 16835156,
+          "href": "https://www.encodeproject.org/files/ENCFF328OOU/@@download/ENCFF328OOU.bigWig"
+        },
+        {
+          "accession": "ENCFF994CSC",
+          "format": "bigWig",
+          "output_type": "plus strand signal of unique reads",
+          "reps": [
+            1
+          ],
+          "size_bytes": 7353114,
+          "href": "https://www.encodeproject.org/files/ENCFF994CSC/@@download/ENCFF994CSC.bigWig"
+        },
+        {
+          "accession": "ENCFF636REV",
+          "format": "bed",
+          "output_type": "unidirectional peaks",
+          "reps": [
+            1,
+            2
+          ],
+          "size_bytes": 151860,
+          "href": "https://www.encodeproject.org/files/ENCFF636REV/@@download/ENCFF636REV.bed.gz"
+        },
+        {
+          "accession": "ENCFF580QEK",
+          "format": "bigWig",
+          "output_type": "plus strand signal of unique reads",
+          "reps": [
+            2
+          ],
+          "size_bytes": 17002019,
+          "href": "https://www.encodeproject.org/files/ENCFF580QEK/@@download/ENCFF580QEK.bigWig"
+        },
+        {
+          "accession": "ENCFF819CPA",
+          "format": "bed",
+          "output_type": "bidirectional peaks",
+          "reps": [
+            1,
+            2
+          ],
+          "size_bytes": 417283,
+          "href": "https://www.encodeproject.org/files/ENCFF819CPA/@@download/ENCFF819CPA.bed.gz"
+        }
+      ]
+    },
+    "encode_encsr740ipl_procapnet": {
+      "ok": true,
+      "elapsed_s": 3.95,
+      "files": [
+        {
+          "accession": "ENCFF033LJA",
+          "format": "tar",
+          "output_type": "training and test regions",
+          "size_bytes": 9661060,
+          "href": "https://www.encodeproject.org/files/ENCFF033LJA/@@download/ENCFF033LJA.tar.gz"
+        },
+        {
+          "accession": "ENCFF798GNW",
+          "format": "bigWig",
+          "output_type": "observed signal profile (plus strand)",
+          "size_bytes": 20515218,
+          "href": "https://www.encodeproject.org/files/ENCFF798GNW/@@download/ENCFF798GNW.bigWig"
+        },
+        {
+          "accession": "ENCFF662SHP",
+          "format": "bigWig",
+          "output_type": "observed signal profile (minus strand)",
+          "size_bytes": 20220374,
+          "href": "https://www.encodeproject.org/files/ENCFF662SHP/@@download/ENCFF662SHP.bigWig"
+        },
+        {
+          "accession": "ENCFF976FHE",
+          "format": "tar",
+          "output_type": "models",
+          "size_bytes": 166536801,
+          "href": "https://www.encodeproject.org/files/ENCFF976FHE/@@download/ENCFF976FHE.tar.gz"
+        },
+        {
+          "accession": "ENCFF271LOH",
+          "format": "bed",
+          "output_type": "selected regions for predicted signal and sequence contribution scores",
+          "size_bytes": 467076,
+          "href": "https://www.encodeproject.org/files/ENCFF271LOH/@@download/ENCFF271LOH.bed.gz"
+        },
+        {
+          "accession": "ENCFF810TSX",
+          "format": "bigWig",
+          "output_type": "predicted signal profile (plus strand)",
+          "size_bytes": 202827313,
+          "href": "https://www.encodeproject.org/files/ENCFF810TSX/@@download/ENCFF810TSX.bigWig"
+        },
+        {
+          "accession": "ENCFF977ZRF",
+          "format": "bigWig",
+          "output_type": "predicted signal profile (minus strand)",
+          "size_bytes": 202832322,
+          "href": "https://www.encodeproject.org/files/ENCFF977ZRF/@@download/ENCFF977ZRF.bigWig"
+        },
+        {
+          "accession": "ENCFF105JTF",
+          "format": "bigWig",
+          "output_type": "profile sequence contribution scores",
+          "size_bytes": 378339208,
+          "href": "https://www.encodeproject.org/files/ENCFF105JTF/@@download/ENCFF105JTF.bigWig"
+        },
+        {
+          "accession": "ENCFF399XSL",
+          "format": "bigWig",
+          "output_type": "counts sequence contribution scores",
+          "size_bytes": 376206550,
+          "href": "https://www.encodeproject.org/files/ENCFF399XSL/@@download/ENCFF399XSL.bigWig"
+        },
+        {
+          "accession": "ENCFF407PRC",
+          "format": "tar",
+          "output_type": "profile sequence contribution scores",
+          "size_bytes": 467196031,
+          "href": "https://www.encodeproject.org/files/ENCFF407PRC/@@download/ENCFF407PRC.tar.gz"
+        },
+        {
+          "accession": "ENCFF186EVD",
+          "format": "tar",
+          "output_type": "counts sequence contribution scores",
+          "size_bytes": 467875954,
+          "href": "https://www.encodeproject.org/files/ENCFF186EVD/@@download/ENCFF186EVD.tar.gz"
+        },
+        {
+          "accession": "ENCFF804ZPG",
+          "format": "tar",
+          "output_type": "sequence motifs",
+          "size_bytes": 139263447,
+          "href": "https://www.encodeproject.org/files/ENCFF804ZPG/@@download/ENCFF804ZPG.tar.gz"
+        },
+        {
+          "accession": "ENCFF608IHS",
+          "format": "tar",
+          "output_type": "sequence motifs report",
+          "size_bytes": 5779901,
+          "href": "https://www.encodeproject.org/files/ENCFF608IHS/@@download/ENCFF608IHS.tar.gz"
+        },
+        {
+          "accession": "ENCFF070AVM",
+          "format": "bed",
+          "output_type": "sequence motifs instances",
+          "size_bytes": 1617459,
+          "href": "https://www.encodeproject.org/files/ENCFF070AVM/@@download/ENCFF070AVM.bed.gz"
+        },
+        {
+          "accession": "ENCFF624OCH",
+          "format": "bigBed",
+          "output_type": "sequence motifs instances",
+          "size_bytes": 2823793,
+          "href": "https://www.encodeproject.org/files/ENCFF624OCH/@@download/ENCFF624OCH.bigBed"
+        }
+      ]
+    },
+    "jipingw/DNAcycP/contents": {
+      "ok": true,
+      "items": [
+        {
+          "name": "LICENSE.txt",
+          "type": "file",
+          "size": 35150
+        },
+        {
+          "name": "README.md",
+          "type": "file",
+          "size": 6458
+        },
+        {
+          "name": "data",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "dnacycp",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "figures",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "irlstm",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "requirements.txt",
+          "type": "file",
+          "size": 84
+        },
+        {
+          "name": "setup.py",
+          "type": "file",
+          "size": 411
+        },
+        {
+          "name": "training",
+          "type": "dir",
+          "size": 0
+        }
+      ]
+    },
+    "jipingw/DNAcycP2-Python/contents": {
+      "ok": true,
+      "items": [
+        {
+          "name": "LICENSE.txt",
+          "type": "file",
+          "size": 35150
+        },
+        {
+          "name": "README.md",
+          "type": "file",
+          "size": 14979
+        },
+        {
+          "name": "data",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "dnacycp2",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "figures",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "irlstm",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "irlstm_smooth",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "requirements.txt",
+          "type": "file",
+          "size": 86
+        },
+        {
+          "name": "setup.py",
+          "type": "file",
+          "size": 423
+        },
+        {
+          "name": "training",
+          "type": "dir",
+          "size": 0
+        }
+      ]
+    },
+    "jipingw/DNAcycP2/contents": {
+      "ok": true,
+      "items": [
+        {
+          "name": "DESCRIPTION",
+          "type": "file",
+          "size": 1193
+        },
+        {
+          "name": "NAMESPACE",
+          "type": "file",
+          "size": 291
+        },
+        {
+          "name": "NEWS.md",
+          "type": "file",
+          "size": 142
+        },
+        {
+          "name": "R",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "README.md",
+          "type": "file",
+          "size": 12537
+        },
+        {
+          "name": "configure",
+          "type": "file",
+          "size": 71
+        },
+        {
+          "name": "configure.win",
+          "type": "file",
+          "size": 88
+        },
+        {
+          "name": "figures",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "inst",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "man",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "tests",
+          "type": "dir",
+          "size": 0
+        },
+        {
+          "name": "vignettes",
+          "type": "dir",
+          "size": 0
+        }
+      ]
+    }
+  },
+  "local_cache": {
+    "/home/oliver/data/weft_shared/hg38.fa.gz": {
+      "exists": true,
+      "size_bytes": 983659424
+    },
+    "/home/oliver/data/weft_shared/annotations/hg38_rmsk.txt.gz": {
+      "exists": true,
+      "size_bytes": 155633856
+    },
+    "/home/oliver/code/WEFT/data/germline/1000g_30x_chr18.annotated.vcf.gz": {
+      "exists": true,
+      "size_bytes": 623812952
+    },
+    "/home/oliver/code/WEFT/data/germline/1000g_30x_chr20.annotated.vcf.gz": {
+      "exists": true,
+      "size_bytes": 531368803
+    },
+    "/home/oliver/code/WEFT/data/germline/1000g_30x_chr22.annotated.vcf.gz": {
+      "exists": true,
+      "size_bytes": 361197825
+    },
+    "/home/oliver/code/WEFT/data/germline/AdamsEA_Bayer_model_data/NFE_min_ac_2/ODD.nfe_min_ac_2.nc_accessibility_mask.summary_json_converted.csv": {
+      "exists": true,
+      "size_bytes": 48389474
+    },
+    "/home/oliver/code/WEFT/data/germline/roulette_chr22.tsv.gz": {
+      "exists": true,
+      "size_bytes": 403061852
+    },
+    "/home/oliver/code/WEFT/data/spliceai_bench/hard5chrom_5ss_scored.tsv.gz": {
+      "exists": true,
+      "size_bytes": 833149
+    },
+    "/home/oliver/code/WEFT/data/spliceai_bench/hard5chrom_3ss_scored.tsv.gz": {
+      "exists": true,
+      "size_bytes": 861994
+    },
+    "/home/oliver/code/WEFT/data/wong2018_loci/psi_9nt.txt": {
+      "exists": true,
+      "size_bytes": 3694223
+    }
+  }
+}

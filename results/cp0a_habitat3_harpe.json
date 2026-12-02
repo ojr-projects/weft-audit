@@ -1,0 +1,91 @@
+{
+  "habitat": "#3 Core Promoters (HARPE DPR Cell Primary \u2014 GSE139635)",
+  "min_dna_count_qc": 50,
+  "dev_outcomes_inspected": false,
+  "vault_outcomes_inspected": false,
+  "model_predictions_compared": false,
+  "rep1_passing_dna_qc": 335733,
+  "rep2_passing_dna_qc": 375953,
+  "intersection_total": 303520,
+  "manifests": {
+    "CAL": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_cal.tsv",
+      "n_sequences": 30277,
+      "n_clusters": 29498,
+      "m_eff_cluster_size": 1.057,
+      "max_cluster_size": 4,
+      "sha256": "048811ed64935c6d31260d1db67db4e8921b7c16da7701227f9cdbf16e9d7704"
+    },
+    "DEV": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_dev.tsv",
+      "n_sequences": 121967,
+      "n_clusters": 118965,
+      "m_eff_cluster_size": 1.054,
+      "max_cluster_size": 7,
+      "sha256": "6d27e5b032192bb71e426ffd5c8604e373a7899043ea2b5bb85881a3ebeea24e"
+    },
+    "VAL_DEV": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_val_dev.tsv",
+      "n_sequences": 60604,
+      "n_clusters": 59122,
+      "m_eff_cluster_size": 1.052,
+      "max_cluster_size": 5,
+      "sha256": "d6add6ee6f87cdc75db8d4722820b20fcf46969053a226e1dc4686d1d85f9546"
+    },
+    "VAULT_FINAL": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_vault_final.tsv",
+      "n_sequences": 90672,
+      "n_clusters": 88551,
+      "m_eff_cluster_size": 1.051,
+      "max_cluster_size": 5,
+      "sha256": "1a2b5dc71b6f5bdc787214314e143e7e1a2d382f2452e00923c2239ade80b88b"
+    }
+  },
+  "cal_outcome_diagnostics_only": {
+    "n_cal": 30277,
+    "transform": "log2(score + 1.0)",
+    "rep1_vs_rep2_pearson_r_log2": 0.30091,
+    "spearman_brown_noise_ceiling_r2": 0.46262,
+    "mean_log2_score": 0.82099,
+    "std_log2_score": 0.55119,
+    "median_replicate_se_log2": 0.40111,
+    "quantiles_log2": {
+      "0.01": 0.0,
+      "0.05": 0.01715,
+      "0.25": 0.3905,
+      "0.50": 0.74925,
+      "0.75": 1.18897,
+      "0.95": 1.81332,
+      "0.99": 2.27154
+    },
+    "cluster_icc_cal": 0.27185
+  },
+  "dev_power_projection": {
+    "n_dev_raw": 121967,
+    "n_clusters_dev": 118965,
+    "m_eff_dev": 1.054,
+    "deff_from_cal_icc": 1.0147,
+    "n_eff_dev": 120202.5,
+    "clears_n_eff_2000": true,
+    "mde_80_table": {
+      "floor2_order1_L19": {
+        "M_tests": 19,
+        "df": 3,
+        "sidak_crit_chi2": 14.159,
+        "ncp_80": 18.967,
+        "mde_80_std_units": 0.0251,
+        "mde_80_log2_units": 0.0138,
+        "mde_80_cell_delta_r2": 0.000158
+      },
+      "floor3_order2_L19_171pairs": {
+        "M_tests": 171,
+        "df": 9,
+        "sidak_crit_chi2": 30.967,
+        "ncp_80": 32.403,
+        "mde_80_std_units": 0.0657,
+        "mde_80_log2_units": 0.0362,
+        "mde_80_cell_delta_r2": 0.00027
+      }
+    }
+  }
+}
