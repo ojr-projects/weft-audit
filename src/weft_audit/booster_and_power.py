@@ -6,7 +6,7 @@ import numpy as np
 from scipy.special import gammaln
 from scipy.stats import chi2, ncf, ncx2
 
-from .glm_floors import _fit_ridge_glm_offset, _select_ridge_cv, glm_link_inv, glm_residuals_weights
+from .glm_floors import _fit_ridge_glm_offset, _select_ridge_cv, composition_basis_12df, glm_link_inv, glm_residuals_weights, order1_design
 
 
 def solve_ncp_80(df: int, crit: float, n_blocks: Optional[int] = None) -> float:
@@ -63,6 +63,82 @@ def compute_mde_80(
         "ncp_80": round(lam_req, 4),
         "mde_80_beta": round(mde_beta, 5),
     }
+
+
+def compute_power_certificate(
+    X_int: np.ndarray,
+    resid: np.ndarray,
+    blocks: np.ndarray,
+    mode: str = "order1",
+    crit_95: Optional[float] = None,
+    n_cells: Optional[int] = None,
+    block_local_center: bool = False,
+    target_indicator: Optional[np.ndarray] = None,
+) -> dict:
+    """Committed Check-8 Power-Certificate Recipe (Steer 30 item 5).
+    Projects a representative cell indicator orthogonal to the exact nuisance space
+    ([1, C_12df] for order1; [1, order1, C_12df] for order2), computes empirical block DEFF
+    and Kish effective cluster count c_eff, and returns MDE_80% in both raw residual units
+    and standardized residual SD units (mde_80_std = mde_80_beta / sd_resid).
+    """
+    X_int = np.asarray(X_int, dtype=np.int8)
+    resid = np.asarray(resid, dtype=np.float64)
+    N, L = X_int.shape
+    _, inv_b = np.unique(blocks, return_inverse=True)
+    C = int(inv_b.max()) + 1
+    var_r = max(float(np.var(resid, ddof=1)), 1e-12)
+    sd_r = math.sqrt(var_r)
+
+    if target_indicator is None:
+        if mode == "order1":
+            pos = L // 2
+            ind = (X_int[:, pos] == 0).astype(np.float64)
+        else:
+            p1, p2 = max(0, L // 2 - 2), min(L - 1, L // 2 + 2)
+            ind = ((X_int[:, p1] == 0) & (X_int[:, p2] == 2)).astype(np.float64)
+    else:
+        ind = np.asarray(target_indicator, dtype=np.float64)
+
+    if mode == "order1":
+        if block_local_center:
+            bm = np.bincount(inv_b, weights=ind, minlength=C) / np.maximum(np.bincount(inv_b, minlength=C), 1)
+            ind_o = ind - bm[inv_b]
+        else:
+            Z_1a = np.column_stack([np.ones(N), composition_basis_12df(X_int)[0]])
+            Q_1a, _ = np.linalg.qr(Z_1a, mode="reduced")
+            ind_o = ind - Q_1a @ (Q_1a.T @ ind)
+        df = 3
+        m_cells = L if n_cells is None else int(n_cells)
+    else:
+        Z_n = np.column_stack([np.ones(N), order1_design(X_int), composition_basis_12df(X_int)[0]])
+        ind_loc = ind
+        if block_local_center:
+            bm = np.bincount(inv_b, weights=ind, minlength=C) / np.maximum(np.bincount(inv_b, minlength=C), 1)
+            ind_loc = ind - bm[inv_b]
+        Q_n, _ = np.linalg.qr(Z_n, mode="reduced")
+        ind_o = ind_loc - Q_n @ (Q_n.T @ ind_loc)
+        df = 9
+        m_cells = (L * (L - 1)) // 2 if n_cells is None else int(n_cells)
+
+    sc = ind_o * ((resid - resid.mean()) / var_r)
+    v_iid = float(np.sum(sc ** 2))
+    bs = np.bincount(inv_b, weights=sc, minlength=C)
+    deff_emp = max(float(np.sum(bs ** 2)) / max(v_iid, 1e-12), 1.0)
+
+    mc = np.bincount(inv_b, minlength=C).astype(np.float64)
+    c_eff = float((mc.sum() ** 2) / max(float(np.sum(mc ** 2)), 1.0))
+    n_eff = float(N / deff_emp)
+    w_eff_cell = float(np.sum(ind_o ** 2)) / (var_r * deff_emp)
+    mde = compute_mde_80(
+        w_eff_cell, df=df, n_cells=m_cells, crit_override=crit_95, n_blocks=C, c_eff=c_eff
+    )
+    mde["n_sites"] = N
+    mde["n_blocks"] = C
+    mde["c_eff"] = round(c_eff, 2)
+    mde["empirical_block_deff"] = round(deff_emp, 4)
+    mde["n_eff"] = round(n_eff, 1)
+    mde["mde_80_std"] = round(mde["mde_80_beta"] / sd_r, 5)
+    return mde
 
 
 def _nb_loglik_bits(y: np.ndarray, mu: np.ndarray, alpha_nb: float) -> float:

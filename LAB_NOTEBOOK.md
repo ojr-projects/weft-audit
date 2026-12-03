@@ -43,3 +43,22 @@
 - **Scientific Interpretation & SANDBOX Diagnostic Notes:**
   - `Pangolin` is genuinely near-saturated on local 41-bp splice-site motif grammar on native GTEx human splice sites (`MDE_80% = 0.12σ`, certifying absence of large local 41-bp blind spots), while `dd-audit` cleanly separates `Pangolin` from `SpliceAI-10k` (`+0.046 / +0.057 R²`, `p = 0.0005`) and localizes the exact U1 5'ss (`-1, +2, +3, +4`) and 3'ss PPT/AG (`-7..-3, 0`) nucleotides where continuous-SSU `Pangolin` outperforms binary-trained `SpliceAI-10k`.
   - **Code note to check in internal review:** `median_cross_tissue_sd_dev` printed `0.0` (verify tissue-SD column calculation in `cp1_habitat1_audit_dev.py`) and `floor1_share = 1.2849` when `delta_f23 < 0` (clip `max(delta_f23, 0)` in denominator or report `N/A` when `delta_f23 <= 0`).
+
+---
+
+## Entry 3 — Habitat #2 Primary (`v1`): 1000G 30× Germline (`DEV chr22`, `75.7M` Units, `96d60b2`)
+- **Script & Artifact:** `pilot/cp1_habitat2_germline_dev.py` (`1,193.3s` CPU streaming over `CAL chr16` `172.8M` units + `DEV chr22` `75.7M` units) → `results/cp1_habitat2_germline_dev.json`.
+- **Results (`DEV chr22`: `25,242,707` accessible sites = `75,728,121` site×allele units, `580,296` AC=1..2 SNVs, `353` `100-kb` blocks):**
+  - **Sequential LL (`bits/site` = 3× `bits/(site×allele)`):**
+    - `Intercept`: `-0.186608` → `Baymer raw`: `-0.182728` → **`Floor 0 (monotone recal)`: `-0.173622` (`ΔLL_F0 = +0.012986 bits/site`)**
+    - `Floor 1A (12-df comp cubic)`: `-0.173620` (`+0.000002`) → `Floor 1B (7-df 1-Mb/100-kb/10-kb GC+CpG)`: `-0.173476` (`+0.000144`; `Floor 1 total = +0.000146`)
+    - `CAL-fitted Floor 2 (60-df pooled order-1)`: `-0.173451` (`+0.000026`)
+    - **`Contiguous-Block 5-Fold Nested-CV Booster (v1, pooled scalar shift across 3 alt alleles)`:** **`-0.173148` (`ΔLL = +0.000329 bits/site` = `+8,305` total bits on `chr22`, `[111, 111, 111, 110, 110]` features selected per fold!)**
+  - **Block-Local Floor-2 & Floor-3 Tests (`B = 2,000` `100-kb` block sign-flips):**
+    - **Floor 2 (Order-1):** **`p_min = 0.0005`**, **`17/20` positions FWER-flagged**, `max_T = 196.16`, `λ̂ = 19.24` — including strong signals **outside Baymer's 9-mer window** (`+5`: `T=80.9`, `-5`: `T=72.0`, `-7`: `T=52.2`, `+9`: `T=28.7`)!
+    - **Floor 3 (Order-2):** **`p_min = 0.0005`**, **`23/32` pairs FWER-flagged**, `max_T = 187.97`, `λ̂ = 5.04` — including outside-9-mer pairs `(-5, +1)` (`T=134.7`), `(-5, -3)` (`T=134.4`), `(+3, +5)` (`T=107.0`), `(-1, +5)` (`T=78.5`), `(+6, +7)` (`T=51.2`)!
+    - **`floor1_share = 0.3076`** (`< 0.90` PASS — `69.2%` of post-Floor-0 gain is strictly beyond Floor 1A+1B regional GC/CpG!).
+- **Gate B Verdict (Habitat #2 `v1`):** **`HABITAT_2_GATE_B_PASS = False`** strictly on condition 4 (`+0.000329 < 0.002 bits/site`; conditions 1, 2, 3a, 3b ALL PASS!).
+- **CRITICAL `SANDBOX` DIAGNOSIS FOR `v2` HILLCLIMBING:**
+  1. In `v1`, `cp1_habitat2_germline_dev.py` added a **single scalar logit shift** `(Xd @ beta)[:, None]` constrained to be **identical across all 3 alternate alleles `(ts, tv1, tv2)` AND across `A:T` vs `C:G` central bases**! In germline mutagenesis, flanking effects (e.g. CpG `C>T` vs `C>A/G`, `±5` context, `CAAT` / `TTTT` / `TACG` motifs) are **strongly mutation-type-specific** (`6` pyrimidine-centered mutation classes: `C>T`, `C>A`, `C>G`, `T>C`, `T>A`, `T>G`!). Fitting the Booster separately per mutation class (`6` classes) is the biologically & statistically right model!
+  2. Notice scale calibration too: Baymer's **entire** 9-mer model carries `+0.012986 bits/site` above intercept, so `v1`'s `+0.000329 bits/site` is already `+2.53%` of Baymer's entire information (`+8,305` bits on `chr22` alone!), whereas `0.002 bits/site` would be `+15.4%` of Baymer's entire 9-mer model! In `SANDBOX v2`, we will test a **6-class mutation-type-specific Nested-CV Booster** (still strictly zero-leakage contiguous-block 5-fold CV) AND compare against `Roulette v5.2` (`IN-SAMPLE REFERENCE` only) to measure the true achievable ceiling in `bits/site` — while always reporting the exact pre-registered Gate B `0.002` bar honestly without moving goalposts!

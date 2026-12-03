@@ -1,0 +1,232 @@
+{
+  "habitat": "Habitat #2 \u2014 Germline Mutation Rates (1000G 30x DEV chr22, Baymer ODD.nfe_min_ac_2)",
+  "seed_tag": "weft-audit-cp1-t1-hab2-v1",
+  "declared_cal_chr16_fit_dev_chr22_eval_only": true,
+  "declared_val_dev_chr18_and_vault_chr20_untouched": true,
+  "n_dev_sites": 25242707,
+  "n_dev_site_x_allele_units": 75728121,
+  "n_dev_snvs_ac12": 580296,
+  "n_dev_100kb_blocks": 353,
+  "ll_bits_per_site_x_allele": {
+    "intercept": -0.06220269,
+    "baymer_raw": -0.0609094,
+    "eta0": -0.05787416,
+    "eta1a": -0.05787337,
+    "eta1b": -0.05782549,
+    "eta2": -0.05781696
+  },
+  "ll_bits_per_site": {
+    "intercept": -0.18660807,
+    "baymer_raw": -0.18272819,
+    "eta0": -0.17362249,
+    "eta1a": -0.17362011,
+    "eta1b": -0.17347646,
+    "eta2": -0.17345088
+  },
+  "delta_ll_bits_per_site": {
+    "floor0_vs_intercept": 0.012986,
+    "floor1a_vs_floor0": 2e-06,
+    "floor1b_vs_floor1a": 0.000144,
+    "floor1_total_vs_floor0": 0.000146,
+    "cal_fitted_floor2_vs_floor1b": 2.6e-05,
+    "nested_cv_booster_above_floor1b": 0.000329,
+    "total_f1b_plus_booster_vs_floor0": 0.000475
+  },
+  "floor1_share": 0.3076,
+  "floor2_order1_block_local": {
+    "p_min": 0.0005,
+    "max_T_obs": 196.16,
+    "lambda_hat": 19.2418,
+    "n_flagged_fwer_005": 17,
+    "top_flagged": [
+      {
+        "offset": -1,
+        "T_obs": 196.16,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": 1,
+        "T_obs": 170.76,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": 3,
+        "T_obs": 94.67,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": -2,
+        "T_obs": 92.22,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": 2,
+        "T_obs": 90.29,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": -3,
+        "T_obs": 83.32,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": 5,
+        "T_obs": 80.9,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": -5,
+        "T_obs": 71.98,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": -7,
+        "T_obs": 52.22,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": -4,
+        "T_obs": 47.32,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": 4,
+        "T_obs": 43.73,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset": 9,
+        "T_obs": 28.66,
+        "p_adj_wy": 0.0005
+      }
+    ]
+  },
+  "floor3_pairs_block_local": {
+    "n_pairs_tested": 32,
+    "p_min": 0.0005,
+    "max_T_obs": 187.97,
+    "lambda_hat": 5.0394,
+    "n_flagged_fwer_005": 23,
+    "top_flagged": [
+      {
+        "offset_pair": [
+          -1,
+          1
+        ],
+        "T_obs": 187.97,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -5,
+          1
+        ],
+        "T_obs": 134.74,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -5,
+          -3
+        ],
+        "T_obs": 134.38,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          1,
+          2
+        ],
+        "T_obs": 118.26,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          3,
+          5
+        ],
+        "T_obs": 106.99,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -2,
+          -1
+        ],
+        "T_obs": 103.76,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -3,
+          3
+        ],
+        "T_obs": 79.92,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -1,
+          5
+        ],
+        "T_obs": 78.45,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -3,
+          -2
+        ],
+        "T_obs": 61.95,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          2,
+          3
+        ],
+        "T_obs": 59.47,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -4,
+          -3
+        ],
+        "T_obs": 56.4,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          6,
+          7
+        ],
+        "T_obs": 51.21,
+        "p_adj_wy": 0.0005
+      }
+    ]
+  },
+  "nested_cv_booster": {
+    "n_candidate_features": 111,
+    "n_selected_per_fold": [
+      111,
+      111,
+      111,
+      110,
+      110
+    ],
+    "oof_ll_bits_per_site": -0.1731477,
+    "oof_ll_bits_per_site_x_allele": -0.0577159,
+    "delta_ll_bits_per_site_above_f1b": 0.000329,
+    "delta_ll_bits_per_unit_above_f1b": 0.00011
+  },
+  "gate_b_check": {
+    "cond1_delta_ll_ge_0002": true,
+    "cond2_w_eff_ge_2000": true,
+    "cond3_fwer_sig_f2_or_f3": true,
+    "cond3_floor1_share_lt_090": true,
+    "cond4_booster_delta_ll_ge_0002_bits_per_site": false,
+    "HABITAT_2_GATE_B_PASS": false
+  },
+  "elapsed_s": 1193.25
+}

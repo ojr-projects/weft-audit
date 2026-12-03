@@ -6,13 +6,11 @@ STRICT TWO-VAULT GUARD:
   - Opens ONLY basu_random_cal.tsv and basu_random_dev.tsv.
   - First statement in parser loop skips any seq_id not in (CAL U DEV), physically excluding VAL_DEV & VAULT_FINAL.
   - Runs verbatim official TensorFlow SavedModels from jipingw/DNAcycP2-Python (irlstm = DNAcycP, irlstm_smooth = DNAcycP2).
-  - Tests Floor-2 order-1, Floor-3 order-2 (central 25 bp + 10-bp helical lag spectrum), paired dd-audit (DNAcycP2 vs DNAcycP),
-    Nested-CV Sparse Residual Booster, and explicit Steer-8 biotin-tether assay-bias diagnostics (correlation with C26-C31 & Amplitude,
-    and 10-bp rotational Fourier periodicity of positional residual statistics).
+  - Uses src/weft_audit/cluster_test.py FROZEN at 4ea8151, SequentialFloorModel, and nested_cv_sparse_booster.
 """
 import csv
+import hashlib
 import json
-import math
 import os
 import sys
 import time
@@ -22,19 +20,22 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 os.environ.setdefault("OMP_NUM_THREADS", "4")
 
 import numpy as np
-from sklearn.isotonic import IsotonicRegression
 import tensorflow as tf
 
 ROOT = Path("/home/oliver/code/weft-audit")
 sys.path.insert(0, str(ROOT / "src"))
 
 from weft_audit import (
-    cluster_group_score_test,
+    SequentialFloorModel,
+    cluster_wild_bootstrap_order1,
+    cluster_wild_bootstrap_order2,
+    dd_loss_wild_bootstrap,
+    dd_resid_wild_bootstrap,
     encode_seqs,
-    floor1a_composition_features,
+    glm_residuals_weights,
+    make_quantile_strata,
     nested_cv_sparse_booster,
     order1_design,
-    order2_design,
 )
 
 BASU_RAW = ROOT / "data/raw/basu/basu2021_random_library_MOESM6.txt"
@@ -54,6 +55,22 @@ NORM_MEAN_SMOOTH = -0.011196041799376931
 NORM_STD_SMOOTH = 0.651684644408004
 
 
+def tuple_seed(*parts) -> int:
+    h = hashlib.sha256("|".join(str(p) for p in parts).encode("utf-8")).digest()
+    return int.from_bytes(h[:8], "little") % (2 ** 31 - 1)
+
+
+def map_clusters_to_superblocks(cluster_ids: np.ndarray, n_super: int = 200) -> np.ndarray:
+    uniq, inv = np.unique(cluster_ids, return_inverse=True)
+    if len(uniq) <= n_super:
+        return inv.astype(np.int32)
+    sb_map = np.empty(len(uniq), dtype=np.int32)
+    for i, cid in enumerate(uniq):
+        h = hashlib.sha256(str(cid).encode("ascii")).digest()
+        sb_map[i] = int.from_bytes(h[:4], "little") % n_super
+    return sb_map[inv]
+
+
 def load_cal_dev_manifests():
     def read_man(fname):
         rows = []
@@ -68,7 +85,7 @@ def load_cal_dev_manifests():
 
     raw_map = {}
     with BASU_RAW.open("r", encoding="utf-8") as f:
-        header = next(f).strip().split("\t")
+        next(f)
         for line in f:
             parts = line.rstrip("\n").split("\t")
             if len(parts) < 8:
@@ -78,9 +95,8 @@ def load_cal_dev_manifests():
             if sid not in allowed_ids:
                 continue
             seq100 = parts[1].strip().upper()
-            seq50 = seq100[25:75]
             raw_map[sid] = {
-                "seq50": seq50,
+                "seq50": seq100[25:75],
                 "c26": float(parts[2]),
                 "c29": float(parts[3]),
                 "c31": float(parts[4]),
@@ -150,142 +166,109 @@ def r2_score(y, yhat):
     return float(1.0 - np.sum((y - yhat) ** 2) / np.sum((y - y.mean()) ** 2))
 
 
-def ridge_fit_pred(X_tr, y_tr, X_te, lam=1.0):
-    p = X_tr.shape[1]
-    A = X_tr.T @ X_tr + lam * np.eye(p)
-    A[0, 0] -= lam  # unpenalized intercept
-    beta = np.linalg.solve(A, X_tr.T @ y_tr)
-    return X_tr @ beta, X_te @ beta
-
-
 def helical_10bp_ratio(pos_T: np.ndarray) -> dict:
-    """Compute DFT power of positional T_obs[0..49] at the ~10.4 bp DNA helical repeat (k=5 cycles / 50 bp = 10.0 bp)."""
+    """DFT power of positional T_obs[0..49] at the ~10.4 bp DNA helical repeat (k=5 cycles / 50 bp = 10.0 bp)."""
     x = pos_T - pos_T.mean()
     fft_pow = np.abs(np.fft.rfft(x)) ** 2
-    # Frequencies k=1..25; k=5 corresponds to period 10.0 bp (k=4..6 covers 8.3-12.5 bp helical band)
     p_10bp = float(fft_pow[5])
     p_helical_band = float(fft_pow[4] + fft_pow[5] + fft_pow[6])
     p_total = float(np.sum(fft_pow[1:])) + 1e-12
+    dom_k = int(1 + np.argmax(fft_pow[1:]))
     return {
         "k5_10bp_power_frac": round(p_10bp / p_total, 4),
         "k4_6_helical_band_frac": round(p_helical_band / p_total, 4),
-        "dominant_freq_k": int(1 + np.argmax(fft_pow[1:])),
-        "dominant_period_bp": round(50.0 / float(1 + np.argmax(fft_pow[1:])), 2),
+        "dominant_freq_k": dom_k,
+        "dominant_period_bp": round(50.0 / float(dom_k), 2),
     }
 
 
-def audit_single_model(name, p_cal, p_dev, y_cal, y_dev, S_cal, S_dev, blk_dev, c26_dev, c31_dev, amp_dev, seed):
-    # Floor 0: monotone isotonic recalibration strictly on CAL
-    iso = IsotonicRegression(out_of_bounds="clip").fit(p_cal, y_cal)
-    eta0_cal = iso.predict(p_cal)
-    eta0_dev = iso.predict(p_dev)
+def audit_single_model(name, p_cal, p_dev, y_cal, y_dev, S_cal, S_dev, sb_cal, sb_dev, c26_dev, c31_dev, amp_dev, seed_tag):
+    m = SequentialFloorModel(family="gaussian", include_floor1b=False)
+    m.fit(p_cal, S_cal, y_cal, blocks=sb_cal)
+    fl_cal = m.predict_floors(p_cal, S_cal)
+    fl_dev = m.predict_floors(p_dev, S_dev)
+    strata_dev = make_quantile_strata(fl_dev["eta0"], n_bins=8)
 
-    # Floor 1A: 12-df composition cubic strictly on CAL
-    F1_cal = floor1a_composition_features(S_cal)
-    F1_dev = floor1a_composition_features(S_dev)
-    mu1, sd1 = F1_cal.mean(0), F1_cal.std(0) + 1e-8
-    Z1_cal = np.column_stack([np.ones(len(y_cal)), (F1_cal - mu1) / sd1])
-    Z1_dev = np.column_stack([np.ones(len(y_dev)), (F1_dev - mu1) / sd1])
-    d1_cal, d1_dev = ridge_fit_pred(Z1_cal, y_cal - eta0_cal, Z1_dev, lam=1.0)
-    eta1_cal = eta0_cal + d1_cal
-    eta1_dev = eta0_dev + d1_dev
-
-    # Floor 2: order-1 (50 positions, 150 df) fit on CAL
-    X1_cal = order1_design(S_cal)
-    X1_dev = order1_design(S_dev)
-    Z2_cal = np.column_stack([np.ones(len(y_cal)), X1_cal])
-    Z2_dev = np.column_stack([np.ones(len(y_dev)), X1_dev])
-    d2_cal, d2_dev = ridge_fit_pred(Z2_cal, y_cal - eta1_cal, Z2_dev, lam=10.0)
-    eta2_cal = eta1_cal + d2_cal
-    eta2_dev = eta1_dev + d2_dev
-
-    # Floor-2 Order-1 Cluster Test on DEV (residuals after Floor 1A)
-    r1_dev = y_dev - eta1_dev
-    g_o1 = np.repeat(np.arange(50, dtype=np.int32), 3)
-    res_f2 = cluster_group_score_test(X1_dev, r1_dev, blk_dev, g_o1, B=2000, seed=seed + 1)
+    _, u1a, w1a = glm_residuals_weights(y_dev, fl_dev["eta1a"], "gaussian", sigma2=m.sigma2_)
+    res_f2 = cluster_wild_bootstrap_order1(S_dev, u1a, w1a, sb_dev, strata=strata_dev, B=2000, seed=tuple_seed(seed_tag, name, "f2"))
     top_f2 = sorted(
-        [(i, float(res_f2["T_obs"][i]), float(res_f2["p_adj"][i])) for i in range(50) if res_f2["p_adj"][i] <= 0.05],
-        key=lambda t: -t[1],
+        [{"pos": k, "T_obs": round(float(res_f2["T_obs"][k]), 2), "p_adj_wy": round(float(res_f2["p_adj_wy"][k]), 4)}
+         for k in range(50) if res_f2["p_adj_wy"][k] <= 0.05],
+        key=lambda d: -d["T_obs"],
     )
 
-    # Floor-3 Order-2 Cluster Test on central 25 bp (positions 12..36, 300 pairs) after Floor 2
-    S_dev_c25 = S_dev[:, 12:37]
-    X2_dev, pairs_c25 = order2_design(S_dev_c25, min_sep=1)
-    g_o2 = np.repeat(np.arange(len(pairs_c25), dtype=np.int32), 9)
-    r2_dev = y_dev - eta2_dev
-    res_f3 = cluster_group_score_test(X2_dev, r2_dev, blk_dev, g_o2, B=2000, seed=seed + 2)
+    # Floor-3 order-2 on central 25 bp (positions 12..36, 300 pairs)
+    S_c25 = S_dev[:, 12:37]
+    pairs_c25 = [(i, j) for i in range(25) for j in range(i + 1, 25)]
+    _, u2, w2 = glm_residuals_weights(y_dev, fl_dev["eta2"], "gaussian", sigma2=m.sigma2_)
+    res_f3 = cluster_wild_bootstrap_order2(
+        S_c25, u2, w2, sb_dev, strata=strata_dev, pairs=pairs_c25, B=2000,
+        seed=tuple_seed(seed_tag, name, "f3"), project_full_order1=True,
+    )
     top_f3 = sorted(
-        [(int(pairs_c25[i][0] + 12), int(pairs_c25[i][1] + 12), float(res_f3["T_obs"][i]), float(res_f3["p_adj"][i]))
-         for i in range(len(pairs_c25)) if res_f3["p_adj"][i] <= 0.05],
-        key=lambda t: -t[2],
+        [{"pos_i": 12 + i, "pos_j": 12 + j, "lag": j - i, "T_obs": round(float(res_f3["T_obs"][idx]), 2), "p_adj_wy": round(float(res_f3["p_adj_wy"][idx]), 4)}
+         for idx, (i, j) in enumerate(pairs_c25) if res_f3["p_adj_wy"][idx] <= 0.05],
+        key=lambda d: -d["T_obs"],
     )
-    # Check lag-10 enrichment in Floor-3 T_obs
-    lags = np.array([b - a for a, b in pairs_c25])
+    lags = np.array([j - i for i, j in pairs_c25])
     t_f3 = np.asarray(res_f3["T_obs"])
-    lag10_mask = (lags >= 9) & (lags <= 11)
-    off_mask = (lags >= 4) & (lags <= 7)
 
-    # Nested-CV Booster above Floor 1A (order-1 pool + central-25 order-2 pool)
-    sig2 = float(np.var(r1_dev, ddof=1))
-    boost_o1 = nested_cv_sparse_booster(X1_dev, y_dev, eta1_dev, blk_dev, family="gaussian", n_folds=5, sigma2=sig2, alpha_screen=0.05)
+    X1_dev = order1_design(S_dev)
+    boost_o1 = nested_cv_sparse_booster(X1_dev, y_dev, fl_dev["eta1a"], sb_dev, family="gaussian", n_folds=5, sigma2=m.sigma2_, alpha_screen=0.05)
 
-    # Biotin-tether correlation diagnostics
-    r0_dev = y_dev - eta0_dev
+    r0_dev = y_dev - fl_dev["eta0"]
+    r1_dev = y_dev - fl_dev["eta1a"]
     tether_diff = c26_dev - c31_dev
     return {
         "model": name,
         "r2_cal": {
             "raw_corr_r": round(float(np.corrcoef(p_cal, y_cal)[0, 1]), 5),
-            "eta0": round(r2_score(y_cal, eta0_cal), 5),
-            "eta1a": round(r2_score(y_cal, eta1_cal), 5),
-            "eta2": round(r2_score(y_cal, eta2_cal), 5),
+            "eta0": round(r2_score(y_cal, fl_cal["eta0"]), 5),
+            "eta1a": round(r2_score(y_cal, fl_cal["eta1a"]), 5),
+            "eta2": round(r2_score(y_cal, fl_cal["eta2"]), 5),
         },
         "r2_dev": {
             "raw_corr_r": round(float(np.corrcoef(p_dev, y_dev)[0, 1]), 5),
-            "eta0": round(r2_score(y_dev, eta0_dev), 5),
-            "eta1a": round(r2_score(y_dev, eta1_dev), 5),
-            "eta2": round(r2_score(y_dev, eta2_dev), 5),
+            "eta0": round(r2_score(y_dev, fl_dev["eta0"]), 5),
+            "eta1a": round(r2_score(y_dev, fl_dev["eta1a"]), 5),
+            "eta2": round(r2_score(y_dev, fl_dev["eta2"]), 5),
         },
         "floor2_order1": {
             "p_min": round(float(res_f2["p_min"]), 5),
-            "max_T_obs": round(float(np.max(res_f2["T_obs"])), 2),
+            "max_T_obs": round(float(res_f2["max_T_obs"]), 2),
             "lambda_hat": round(float(res_f2["lambda_hat"]), 4),
             "n_flagged_fwer_005": len(top_f2),
-            "top_flagged": [{"pos": p, "T_obs": round(t, 2), "p_adj": round(pa, 4)} for p, t, pa in top_f2[:10]],
+            "top_flagged": top_f2[:10],
             "helical_10bp_spectrum": helical_10bp_ratio(np.asarray(res_f2["T_obs"])),
         },
         "floor3_order2_c25": {
             "n_pairs": len(pairs_c25),
             "p_min": round(float(res_f3["p_min"]), 5),
-            "max_T_obs": round(float(np.max(res_f3["T_obs"])), 2),
+            "max_T_obs": round(float(res_f3["max_T_obs"]), 2),
             "lambda_hat": round(float(res_f3["lambda_hat"]), 4),
             "n_flagged_fwer_005": len(top_f3),
-            "top_flagged": [{"pos_i": a, "pos_j": b, "lag": b - a, "T_obs": round(t, 2), "p_adj": round(pa, 4)} for a, b, t, pa in top_f3[:10]],
-            "mean_T_lag9_11": round(float(t_f3[lag10_mask].mean()), 3),
-            "mean_T_lag4_7": round(float(t_f3[off_mask].mean()), 3),
+            "top_flagged": top_f3[:10],
+            "mean_T_lag9_11": round(float(t_f3[(lags >= 9) & (lags <= 11)].mean()), 3),
+            "mean_T_lag4_7": round(float(t_f3[(lags >= 4) & (lags <= 7)].mean()), 3),
         },
-        "nested_cv_booster_o1": {
-            "base": round(float(boost_o1["base"]), 6),
-            "boosted": round(float(boost_o1["boosted"]), 6),
-            "delta_r2": round(float(boost_o1["delta"]), 6),
-            "n_selected_per_fold": boost_o1["n_selected_per_fold"],
-        },
+        "nested_cv_booster_o1": boost_o1,
         "biotin_tether_residual_corr": {
             "corr_resid0_with_C26_minus_C31": round(float(np.corrcoef(r0_dev, tether_diff)[0, 1]), 5),
             "corr_resid0_with_Amplitude": round(float(np.corrcoef(r0_dev, amp_dev)[0, 1]), 5),
             "corr_resid1a_with_C26_minus_C31": round(float(np.corrcoef(r1_dev, tether_diff)[0, 1]), 5),
         },
-        "_eta0_dev": eta0_dev,
-        "_r0_dev": r0_dev,
-        "_r1_dev": r1_dev,
+        "_eta0_dev": fl_dev["eta0"],
     }
 
 
 def main():
     t0 = time.time()
+    seed_tag = "weft-audit-cp1-t1-ctrl5b-v1"
     print("Loading Basu 2021 Loop-seq Random Library CAL & DEV (VAL_DEV & VAULT_FINAL sealed)...", flush=True)
     cal, dev = load_cal_dev_manifests()
-    print(f"  CAL N={len(cal['seqs'])}, DEV N={len(dev['seqs'])} (unique clusters={len(np.unique(dev['blk']))})", flush=True)
+    sb_cal = map_clusters_to_superblocks(cal["blk"], n_super=100)
+    sb_dev = map_clusters_to_superblocks(dev["blk"], n_super=200)
+    print(f"  CAL N={len(cal['seqs'])}, DEV N={len(dev['seqs'])} (macroblocks={len(np.unique(sb_dev))})", flush=True)
 
     X_cal_oh = one_hot_50(cal["seqs"])
     X_dev_oh = one_hot_50(dev["seqs"])
@@ -298,35 +281,31 @@ def main():
 
     S_cal = encode_seqs(cal["seqs"])
     S_dev = encode_seqs(dev["seqs"])
-    X1_dev = order1_design(S_dev)
-    g_o1 = np.repeat(np.arange(50, dtype=np.int32), 3)
 
-    # Audit both models on C0 (primary target) AND C26 (explicit biotin-tether biased target!)
-    card_m1_c0 = audit_single_model("DNAcycP", p1_cal, p1_dev, cal["c0"], dev["c0"], S_cal, S_dev, dev["blk"], dev["c26"], dev["c31"], dev["amp"], seed=5101)
-    card_m2_c0 = audit_single_model("DNAcycP2", p2_cal, p2_dev, cal["c0"], dev["c0"], S_cal, S_dev, dev["blk"], dev["c26"], dev["c31"], dev["amp"], seed=5201)
-    card_m2_c26 = audit_single_model("DNAcycP2_vs_rawC26", p2_cal, p2_dev, cal["c26"], dev["c26"], S_cal, S_dev, dev["blk"], dev["c26"], dev["c31"], dev["amp"], seed=5301)
+    card_m1_c0 = audit_single_model("DNAcycP", p1_cal, p1_dev, cal["c0"], dev["c0"], S_cal, S_dev, sb_cal, sb_dev, dev["c26"], dev["c31"], dev["amp"], seed_tag)
+    card_m2_c0 = audit_single_model("DNAcycP2", p2_cal, p2_dev, cal["c0"], dev["c0"], S_cal, S_dev, sb_cal, sb_dev, dev["c26"], dev["c31"], dev["amp"], seed_tag)
+    card_m2_c26 = audit_single_model("DNAcycP2_vs_rawC26", p2_cal, p2_dev, cal["c26"], dev["c26"], S_cal, S_dev, sb_cal, sb_dev, dev["c26"], dev["c31"], dev["amp"], seed_tag)
 
-    # Paired dd-audit: DNAcycP2 vs DNAcycP on C0
-    e1 = (dev["c0"] - card_m1_c0["_eta0_dev"]) ** 2
-    e2 = (dev["c0"] - card_m2_c0["_eta0_dev"]) ** 2
-    d_loss = e2 - e1  # negative means DNAcycP2 has lower MSE on raw C0
-    res_dd_loss = cluster_group_score_test(np.ones((len(d_loss), 1)), d_loss, dev["blk"], np.array([0], dtype=np.int32), B=2000, seed=5401)
-    # dd-resid: difference between DNAcycP2 and DNAcycP recalibrated predictions (exposes exactly what DNAcycP2 removed!)
-    diff_pred = card_m2_c0["_eta0_dev"] - card_m1_c0["_eta0_dev"]
-    res_dd_resid = cluster_group_score_test(X1_dev, diff_pred, dev["blk"], g_o1, B=2000, seed=5402)
+    f0_1 = card_m1_c0["_eta0_dev"]
+    f0_2 = card_m2_c0["_eta0_dev"]
+    loss_1 = (dev["c0"] - f0_1) ** 2
+    loss_2 = (dev["c0"] - f0_2) ** 2
+    res_ddl = dd_loss_wild_bootstrap(loss_2, loss_1, sb_dev, B=2000, seed=tuple_seed(seed_tag, "ddl"))
+    w1 = np.ones(len(dev["c0"]), dtype=np.float64)
+    res_ddr = dd_resid_wild_bootstrap(S_dev, dev["c0"] - f0_2, w1, dev["c0"] - f0_1, w1, sb_dev, order=1, B=2000, seed=tuple_seed(seed_tag, "ddr"))
     top_dd = sorted(
-        [(i, float(res_dd_resid["T_obs"][i]), float(res_dd_resid["p_adj"][i])) for i in range(50) if res_dd_resid["p_adj"][i] <= 0.05],
-        key=lambda t: -t[1],
+        [{"pos": k, "T_obs": round(float(res_ddr["T_obs"][k]), 2), "p_adj_wy": round(float(res_ddr["p_adj_wy"][k]), 4)}
+         for k in range(50) if res_ddr["p_adj_wy"][k] <= 0.05],
+        key=lambda d: -d["T_obs"],
     )
-    dd_spectrum = helical_10bp_ratio(np.asarray(res_dd_resid["T_obs"]))
+    diff_pred = f0_2 - f0_1
 
     for c in (card_m1_c0, card_m2_c0, card_m2_c26):
         c.pop("_eta0_dev", None)
-        c.pop("_r0_dev", None)
-        c.pop("_r1_dev", None)
 
     out = {
         "arm": "Control_5B_Basu2021_LoopSeq_Random",
+        "seed_tag": seed_tag,
         "gating": False,
         "split": "DEV_ONLY (CAL for Floors 0-2; VAL_DEV & VAULT_FINAL sealed)",
         "n_cal": len(cal["seqs"]),
@@ -338,18 +317,19 @@ def main():
         },
         "paired_dd_DNAcycP2_vs_DNAcycP": {
             "dd_loss_on_C0": {
-                "mse_DNAcycP": round(float(e1.mean()), 6),
-                "mse_DNAcycP2": round(float(e2.mean()), 6),
+                "mse_DNAcycP": round(float(loss_1.mean()), 6),
+                "mse_DNAcycP2": round(float(loss_2.mean()), 6),
                 "delta_r2_P2_minus_P1": round(card_m2_c0["r2_dev"]["eta0"] - card_m1_c0["r2_dev"]["eta0"], 5),
-                "T_obs": round(float(res_dd_loss["T_obs"][0]), 2),
-                "p_val": round(float(res_dd_loss["p_min"]), 5),
+                "T_obs": round(float(res_ddl["T_obs"][0]), 2),
+                "p_val": round(float(res_ddl["p_min"]), 5),
             },
-            "dd_resid_pred_diff_order1": {
-                "p_min": round(float(res_dd_resid["p_min"]), 5),
-                "max_T_obs": round(float(np.max(res_dd_resid["T_obs"])), 2),
+            "dd_resid_order1": {
+                "p_min": round(float(res_ddr["p_min"]), 5),
+                "max_T_obs": round(float(res_ddr["max_T_obs"]), 2),
+                "lambda_hat": round(float(res_ddr["lambda_hat"]), 4),
                 "n_flagged_fwer_005": len(top_dd),
-                "top_flagged": [{"pos": p, "T_obs": round(t, 2), "p_adj": round(pa, 4)} for p, t, pa in top_dd[:12]],
-                "helical_10bp_spectrum": dd_spectrum,
+                "top_flagged": top_dd[:12],
+                "helical_10bp_spectrum": helical_10bp_ratio(np.asarray(res_ddr["T_obs"])),
                 "corr_pred_diff_with_C26_minus_C31": round(float(np.corrcoef(diff_pred, dev["c26"] - dev["c31"])[0, 1]), 5),
                 "corr_pred_diff_with_Amplitude": round(float(np.corrcoef(diff_pred, dev["amp"])[0, 1]), 5),
             },

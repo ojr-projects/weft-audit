@@ -22,6 +22,7 @@ from .cluster_test import (
 )
 from .booster_and_power import (
     compute_mde_80,
+    compute_power_certificate,
     nested_cv_sparse_booster,
 )
 
@@ -38,5 +39,6 @@ __all__ = [
     "naive_iid_oracle_order1",
     "homoscedastic_oracle_order2",
     "compute_mde_80",
+    "compute_power_certificate",
     "nested_cv_sparse_booster",
 ]

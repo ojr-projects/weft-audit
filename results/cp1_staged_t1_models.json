@@ -1,0 +1,49 @@
+{
+  "repos": [
+    {
+      "name": "procapnet",
+      "status": "cached",
+      "git_commit": "045ca24a1fc0a73ce39f3d8ec94f4fa948479af8"
+    },
+    {
+      "name": "puffin",
+      "status": "cached",
+      "git_commit": "9bc81eb922f44556879d1d2afd4c757a1d6c291e"
+    },
+    {
+      "name": "dnacycp",
+      "status": "cached",
+      "git_commit": "bc1d72adec86fd45f4f326c328e90e08961edc2c"
+    },
+    {
+      "name": "dnacycp2",
+      "status": "cached",
+      "git_commit": "f41afa22a3355a3565a61c9141bc7e2ed0d8b83a"
+    }
+  ],
+  "procapnet_weights": {
+    "file": "data/raw/models/procapnet_weights/ENCFF976FHE.tar.gz",
+    "status": "downloaded",
+    "size_bytes": 166536801,
+    "sha256": "1bf39bc939dd659faed992c1dde3423654c6fabd92989ed50e369879b6f45831",
+    "elapsed_s": 556.17,
+    "n_extracted_files": 15,
+    "sample_files": [
+      "README.txt",
+      "fold_0/ENCSR261KBX.procapnet_model.fold0.state_dict.torch",
+      "fold_0/logs.models.fold_0.ENCSR261KBX/ENCSR261KBX.logfile.procapnet_model_training.fold0.txt",
+      "fold_1/ENCSR261KBX.procapnet_model.fold1.state_dict.torch",
+      "fold_1/logs.models.fold_1.ENCSR261KBX/ENCSR261KBX.logfile.procapnet_model_training.fold1.txt",
+      "fold_2/ENCSR261KBX.procapnet_model.fold2.state_dict.torch",
+      "fold_2/logs.models.fold_2.ENCSR261KBX/ENCSR261KBX.logfile.procapnet_model_training.fold2.txt",
+      "fold_3/ENCSR261KBX.procapnet_model.fold3.state_dict.torch",
+      "fold_3/logs.models.fold_3.ENCSR261KBX/ENCSR261KBX.logfile.procapnet_model_training.fold3.txt",
+      "fold_4/ENCSR261KBX.procapnet_model.fold4.state_dict.torch",
+      "fold_4/logs.models.fold_4.ENCSR261KBX/ENCSR261KBX.logfile.procapnet_model_training.fold4.txt",
+      "fold_5/ENCSR261KBX.procapnet_model.fold5.state_dict.torch",
+      "fold_5/logs.models.fold_5.ENCSR261KBX/ENCSR261KBX.logfile.procapnet_model_training.fold5.txt",
+      "fold_6/ENCSR261KBX.procapnet_model.fold6.state_dict.torch",
+      "fold_6/logs.models.fold_6.ENCSR261KBX/ENCSR261KBX.logfile.procapnet_model_training.fold6.txt"
+    ]
+  }
+}
