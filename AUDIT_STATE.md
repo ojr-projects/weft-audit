@@ -14,14 +14,14 @@
 - **Compute Target:** Stage 1 (`CP1-T1`) **100% Local WSL2 (`<= 12T / 1h`, `< 10 GB` VRAM, `< 15 GB` scratch)**; Tier-2 AWS GPU (`CP0a-T2` / `CP1-T2`) **LOCKED until `AUDIT 1` clears**!
 - **VAULT_FINAL & VAL_DEV Status:** **`SEALED`** *(Must remain completely untouched throughout `SANDBOX`! Every parser puts the vault exclusion guard as its very first statement; zero uncommitted scripts open held-out files.)*
 
-## Quantitative Debt Counters (Reset to 0 Only After Named Audit Clears)
-| Trigger | Current | Hard Cap (`RED` Halt) |
-|---|---:|---:|
-| New statistical estimators / modes since Pass 5 (`6564426`) *(in-fold nested-CV Booster + NB `ΔLL`, Floor-2 `C_12df` QR projection, `c_eff` `MDE_80%`, block-grouped ridge CV)* | `1` *(remediation)* | `2` |
-| Core statistical / evaluation LOC added since Pass 5 (`6564426`) *(`src/weft_audit/*.py`: `942` total lines, `+165` LOC since `6564426`)* | `165` | `500` |
-| Distinct real-data discovery / benchmark tables since last audit *(ZERO `DEV` positive discovery runs!)* | `0` | `3` |
-| Unresolved `[BLOCKING]` / `[WORDING]` steers *(Pass 5 Steers `23–27` fixed, pending Fable Pass 6 verification)* | `5` *(HALT)* | `1` |
-| Unaudited claim upgrades in `ROADMAP.md` | `0` | `1` |
+## Two-Speed Governance Trackers (Superseding Mechanical Debt Caps per `AGENTS.md` §3)
+| Tracker | Current State | Governance Rule |
+|---|---|---|
+| Active Mode | **`SANDBOX (DEV ONLY)`** | Open methodological hillclimbing on `DEV`; `VAL_DEV` & `VAULT_FINAL` physically sealed |
+| Frozen Null Engine (`src/weft_audit/cluster_test.py`) | **Frozen at `4ea8151`** | Unchanged through `CP1-T1` per Pass 6 ruling (rank-9 Floor-2 QR deferred to `CP2`) |
+| External Confirmatory Steers (Pass 6) | **28(i) CLOSED; 28(ii) & 29 IMPLEMENTED; 30 IN PROGRESS** | Verified by Claude Fable at builder-submitted `AUDIT 1` (`HANDOFF_CP1_T1.md`) |
+| `CP1-T1` Habitats & Controls Completed (`DEV` only) | **Habitat #1 (done), Habitat #2 `v1` (done), Control #5B (done), Habitat #3 (scoring)** | Logged chronologically in `LAB_NOTEBOOK.md` |
+| Spontaneous Fresh Internal Code/Data Review | **Scheduled post-Habitat #3** | Clean-context subagent inspects all `pilot/cp1_*.py` & `results/cp1_*.json` |
 
 ## Checkpoint Progress
 | Checkpoint | Gate | Status | Audited Commit | Handoff Doc |
@@ -65,6 +65,6 @@
 | 25 | 5 | `[BLOCKING]` | Removed hard-coded oracle branch; circular-shift SpliceMap; unadjusted Suite 7a; Suite 2 both modes; Floor-3 unprojected Suite 4 oracle. | `VERIFIED_CLOSED (Fable)` | `1c7053d` |
 | 26 | 5 | `[BLOCKING]` | In-fold nested-CV Booster + NB `ΔLL`, `1.69e-14` `block_local` parity, Suite 4c continuous `Pangolin` Floor-0 + `1-Mb` GC Floor-1B *(Booster null oracle carried in Steer 29)*. | `VERIFIED_CLOSED (Fable)` | `1c7053d` |
 | 27 | 5 | `[WORDING]` | All 10 wording/metadata items addressed *(residue carried in Steer 30)*. | `VERIFIED_CLOSED (Fable)` | `1c7053d` |
-| 28 | 6 | `[BLOCKING]` | (i) O.J.R. recorded approval of Option A + §1.4 wording (`AUDIT_LOG.md:745–750` — settled!); (ii) Rewrite `NULL_SUITES_SPEC.md` §§1.3–1.4 to the actual operating rule (3 repairs; any kill-level cell halts, commits verbatim, O.J.R. decides) due with next handoff. | `IN_PROGRESS (28(i) closed; 28(ii) due at handoff)` | — |
-| 29 | 6 | `[BLOCKING]` | **(Scoped — blocks Booster gain figures from `DEV`):** Switch `nested_cv_sparse_booster` CV folds to contiguous runs of blocks; commit `R=50` Booster null check with a leaky full-data-screen broken oracle proving the oracle fails while in-fold passes. | `IN_PROGRESS (fixing first in CP1-T1)` | — |
-| 30 | 6 | `[WORDING]` | 12 small documentation/cleanup items due with `HANDOFF_CP1_T1.md` (Suite 7a adjusted-primary note; rank-9 Floor-2 QR deferred to `CP2`; Check 8 #2/#3 labels; power-certificate helper in `src/`; Suite 1 Bernoulli `0.06` note; ledger/commit-order notes). | `OPEN (due at handoff)` | — |
+| 28 | 6 | `[BLOCKING]` | (i) O.J.R. recorded approval of Option A + §1.4 wording (`AUDIT_LOG.md:745–750` — settled!); (ii) Rewrote `NULL_SUITES_SPEC.md` §§1.3–1.4 to the actual operating rule (3 repairs; any kill-level cell halts, commits verbatim, O.J.R. decides) at `e7caf42`. | `IMPLEMENTED — PENDING AUDIT 1` | `e7caf42` |
+| 29 | 6 | `[BLOCKING]` | **(Scoped — blocks Booster gain figures from `DEV`):** Upgraded `nested_cv_sparse_booster` to contiguous-block CV folds; committed & ran `R=50` Booster null check with leaky full-data-screen broken oracle (`results/cp1_steer29_booster_null_oracle.json`, `STEER_29_PASS: true`: Gaussian `-0.00051` vs `+0.00010` `t=+4.13`; NB `-0.00126` vs `+0.00049` `t=+4.23`). | `IMPLEMENTED — PENDING AUDIT 1` | `4c5122e` |
+| 30 | 6 | `[WORDING]` | 12 documentation/cleanup items addressed in `e7caf42` & `AUDIT_STATE.md` (Suite 7a adjusted-primary note; rank-9 Floor-2 QR deferred to `CP2`; Check 8 #2/#3 labels; `compute_power_certificate` in `src/`; Suite 1 Bernoulli `0.06` note; ledger/commit-order notes). | `IMPLEMENTED — PENDING AUDIT 1` | `e7caf42` |
