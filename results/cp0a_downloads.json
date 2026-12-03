@@ -1,9 +1,9 @@
 {
-  "timestamp_utc": "2026-12-02T23:46:12Z",
-  "n_files_on_disk": 14,
-  "total_bytes": 945556911,
-  "total_mib": 901.75,
-  "total_gb": 0.881,
+  "timestamp_utc": "2026-12-03T00:35:09Z",
+  "n_files_on_disk": 23,
+  "total_bytes": 1063680511,
+  "total_mib": 1014.4,
+  "total_gb": 0.991,
   "local_ceiling_gb": 15.0,
   "gse296340_files_on_disk_count": 0,
   "deferred_to_cp0b_start": [
@@ -94,6 +94,60 @@
       "size_bytes": 7353114,
       "size_mb": 7.012,
       "sha256": "3c597808ea020bb0d0800c182b1638f9a7f1b701d2dcadea6daa2b68da0c256b"
+    },
+    {
+      "path": "data/raw/splicemap/Brain_Cortex_splicemap_psi3.csv.gz",
+      "size_bytes": 13089886,
+      "size_mb": 12.483,
+      "sha256": "83ad41e76d3f043b5e950892dce5ae2375f40cdd46840626214e9679cd4b9450"
+    },
+    {
+      "path": "data/raw/splicemap/Brain_Cortex_splicemap_psi5.csv.gz",
+      "size_bytes": 13290159,
+      "size_mb": 12.674,
+      "sha256": "d37f9ee28a51a6433d8e137ee93cbfc2af4c439315daa33cbcfd68842e74520b"
+    },
+    {
+      "path": "data/raw/splicemap/Heart_Left_Ventricle_splicemap_psi3.csv.gz",
+      "size_bytes": 11232114,
+      "size_mb": 10.712,
+      "sha256": "1d5da5ab723c471de0d5914e65e31da49a01efbda21d964bfa779669d242e383"
+    },
+    {
+      "path": "data/raw/splicemap/Heart_Left_Ventricle_splicemap_psi5.csv.gz",
+      "size_bytes": 11414872,
+      "size_mb": 10.886,
+      "sha256": "3e4e304434032fcedebf027896d65f9311a71e63acb07fb60ce10acc540ce09b"
+    },
+    {
+      "path": "data/raw/splicemap/Liver_splicemap_psi3.csv.gz",
+      "size_bytes": 10849965,
+      "size_mb": 10.347,
+      "sha256": "c729d4130cafb9d26735df1bbd130f7f839377961aa4ec682eef1509e2933694"
+    },
+    {
+      "path": "data/raw/splicemap/Liver_splicemap_psi5.csv.gz",
+      "size_bytes": 11043562,
+      "size_mb": 10.532,
+      "sha256": "3f67941866168640cf3b2daa010052b50013f200a8c86cc7db4c3b137bdd913d"
+    },
+    {
+      "path": "data/raw/splicemap/Testis_splicemap_psi3.csv.gz",
+      "size_bytes": 23185137,
+      "size_mb": 22.111,
+      "sha256": "7337b19dfb5910c4054b959cda4d7835c3b7ad3768b2599fa4037b22b0f483ca"
+    },
+    {
+      "path": "data/raw/splicemap/Testis_splicemap_psi5.csv.gz",
+      "size_bytes": 23803597,
+      "size_mb": 22.701,
+      "sha256": "1da539b6dc87aea49d39fc5f310a4ba85ef5084f77dd862a75094af301290b8f"
+    },
+    {
+      "path": "data/raw/splicemap/ensembl_chr13579_protein_coding_paralogs.tsv",
+      "size_bytes": 214308,
+      "size_mb": 0.204,
+      "sha256": "3558b8c26ae06778d0e982c6a1b58ac359f5a19dbd04ff8ccf5dbc16a98043fe"
     }
   ]
 }

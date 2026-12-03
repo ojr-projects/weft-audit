@@ -1,0 +1,41 @@
+{
+  "source": "Ensembl BioMart hsapiens_gene_ensembl (GRCh38 protein_coding)",
+  "test_chroms": [
+    "chr1",
+    "chr3",
+    "chr5",
+    "chr7",
+    "chr9"
+  ],
+  "total_protein_coding_genes": 5756,
+  "strict_paralog_free_genes": 1792,
+  "excluded_train_paralog_genes": 3964,
+  "by_chrom": {
+    "chr1": {
+      "total_pc_genes": 2066,
+      "paralog_free_genes": 634,
+      "excluded_paralog_genes": 1432
+    },
+    "chr3": {
+      "total_pc_genes": 1084,
+      "paralog_free_genes": 329,
+      "excluded_paralog_genes": 755
+    },
+    "chr7": {
+      "total_pc_genes": 935,
+      "paralog_free_genes": 273,
+      "excluded_paralog_genes": 662
+    },
+    "chr9": {
+      "total_pc_genes": 776,
+      "paralog_free_genes": 303,
+      "excluded_paralog_genes": 473
+    },
+    "chr5": {
+      "total_pc_genes": 895,
+      "paralog_free_genes": 253,
+      "excluded_paralog_genes": 642
+    }
+  },
+  "output_tsv": "/home/oliver/code/weft-audit/data/raw/splicemap/ensembl_chr13579_protein_coding_paralogs.tsv"
+}

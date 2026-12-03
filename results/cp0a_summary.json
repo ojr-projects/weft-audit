@@ -2,13 +2,34 @@
   "gse296340_files_on_disk_count": 0,
   "declared_dev_outcomes_not_read": true,
   "declared_vault_outcomes_not_read": true,
-  "n_manifests_locked": 20,
+  "n_manifests_locked": 24,
   "coarse_10mb_superblock_counts_steer16": {
     "procap_k562_cal_10mb_superblocks": 14,
     "procap_k562_dev_10mb_superblocks": 15,
+    "gtex_splicemap_cal_10mb_superblocks": 24,
     "mfass_cal_10mb_superblocks": 14
   },
   "manifests": [
+    {
+      "path": "splits/manifests/habitat1_gtex_splicemap/gtex_splicemap_cal.tsv",
+      "size_bytes": 1903064,
+      "sha256": "209ef0f4c0e63cbae1f3c7f1502fe94576b94ff27506b5d9c1db95bf9c28ad59"
+    },
+    {
+      "path": "splits/manifests/habitat1_gtex_splicemap/gtex_splicemap_dev.tsv",
+      "size_bytes": 1800866,
+      "sha256": "b0b382815bf92a6e1785de8ec0a2c0b020c7c8d752eb129255c5992d176026b0"
+    },
+    {
+      "path": "splits/manifests/habitat1_gtex_splicemap/gtex_splicemap_val_dev.tsv",
+      "size_bytes": 901368,
+      "sha256": "8d68814490f670a5593161f1115f30d8d739d086023d40b359de80ded5f7ab10"
+    },
+    {
+      "path": "splits/manifests/habitat1_gtex_splicemap/gtex_splicemap_vault_final.tsv",
+      "size_bytes": 906791,
+      "sha256": "481bb8b0f72f2fbc5b48ef254460b07b6b6919c5998dad8df83752511ff871c0"
+    },
     {
       "path": "splits/manifests/habitat1_mfass/mfass_cal.tsv",
       "size_bytes": 31839,
@@ -112,12 +133,15 @@
   ],
   "results_present": [
     "results/cp0a_downloads.json",
+    "results/cp0a_habitat1_gtex_splicemap.json",
     "results/cp0a_habitat1_mfass.json",
     "results/cp0a_habitat2_germline.json",
     "results/cp0a_habitat3_harpe.json",
     "results/cp0a_habitat5b_basu.json",
     "results/cp0a_mfass_paralog_audit.json",
     "results/cp0a_procapnet_folds.json",
-    "results/cp0a_secondary_procap_and_decoys.json"
+    "results/cp0a_secondary_procap_and_decoys.json",
+    "results/cp0a_splicemap_downloads.json",
+    "results/cp0a_splicemap_paralog_audit.json"
   ]
 }

@@ -1,0 +1,349 @@
+{
+  "habitat": "#1 RNA Splicing Primary (GTEx v8 4-Tissue SpliceMap \u2014 Strict Ensembl Paralog-Free chr1,3,5,7,9)",
+  "source_doi": "10.5281/zenodo.6408906 (Wagner et al., Nat. Genet. 2023)",
+  "tissues_matched_to_pangolin": [
+    "Brain_Cortex",
+    "Heart_Left_Ventricle",
+    "Liver",
+    "Testis"
+  ],
+  "min_median_n_qc": 10.0,
+  "declared_dev_outcomes_not_read": true,
+  "declared_vault_outcomes_not_read": true,
+  "filter_counts": {
+    "strict_paralog_free_genes_chr13579": 1792,
+    "excluded_insample_chrom_rows": 2254380,
+    "excluded_paralog_or_non_pc_rows": 606267
+  },
+  "manifests": {
+    "CAL": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat1_gtex_splicemap/gtex_splicemap_cal.tsv",
+      "n_sites_total": 18038,
+      "n_5ss_donor": 8750,
+      "n_3ss_acceptor": 9288,
+      "n_genes_total": 501,
+      "n_genes_5ss": 485,
+      "n_genes_3ss": 492,
+      "m_eff_gene_total": 66.24,
+      "m_eff_gene_5ss": 30.69,
+      "m_eff_gene_3ss": 36.82,
+      "n_10mb_superblocks": 24,
+      "sha256": "209ef0f4c0e63cbae1f3c7f1502fe94576b94ff27506b5d9c1db95bf9c28ad59"
+    },
+    "DEV": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat1_gtex_splicemap/gtex_splicemap_dev.tsv",
+      "n_sites_total": 17103,
+      "n_5ss_donor": 8511,
+      "n_3ss_acceptor": 8592,
+      "n_genes_total": 502,
+      "n_genes_5ss": 493,
+      "n_genes_3ss": 487,
+      "m_eff_gene_total": 57.46,
+      "m_eff_gene_5ss": 27.59,
+      "m_eff_gene_3ss": 31.03,
+      "n_10mb_superblocks": 38,
+      "sha256": "b0b382815bf92a6e1785de8ec0a2c0b020c7c8d752eb129255c5992d176026b0"
+    },
+    "VAL_DEV": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat1_gtex_splicemap/gtex_splicemap_val_dev.tsv",
+      "n_sites_total": 8576,
+      "n_5ss_donor": 4284,
+      "n_3ss_acceptor": 4292,
+      "n_genes_total": 236,
+      "n_genes_5ss": 232,
+      "n_genes_3ss": 229,
+      "m_eff_gene_total": 55.98,
+      "m_eff_gene_5ss": 27.96,
+      "m_eff_gene_3ss": 29.38,
+      "n_10mb_superblocks": 16,
+      "sha256": "8d68814490f670a5593161f1115f30d8d739d086023d40b359de80ded5f7ab10"
+    },
+    "VAULT_FINAL": {
+      "path": "/home/oliver/code/weft-audit/splits/manifests/habitat1_gtex_splicemap/gtex_splicemap_vault_final.tsv",
+      "n_sites_total": 8568,
+      "n_5ss_donor": 4154,
+      "n_3ss_acceptor": 4414,
+      "n_genes_total": 252,
+      "n_genes_5ss": 247,
+      "n_genes_3ss": 245,
+      "m_eff_gene_total": 55.54,
+      "m_eff_gene_5ss": 27.27,
+      "m_eff_gene_3ss": 29.75,
+      "n_10mb_superblocks": 12,
+      "sha256": "481bb8b0f72f2fbc5b48ef254460b07b6b6919c5998dad8df83752511ff871c0"
+    }
+  },
+  "cal_diagnostics_chr1_only": {
+    "views": {
+      "all": {
+        "n_cal": 18038,
+        "n_genes_cal": 501,
+        "mean_psi": 0.27146,
+        "std_psi": 0.40743,
+        "frac_0_05_to_0_95": 0.186,
+        "quantiles": {
+          "0.05": 0.0008,
+          "0.25": 0.004,
+          "0.50": 0.0159,
+          "0.75": 0.7123,
+          "0.95": 0.9965
+        },
+        "gene_icc_cal": 0.01878
+      },
+      "5ss_donor": {
+        "n_cal": 8750,
+        "n_genes_cal": 485,
+        "mean_psi": 0.24923,
+        "std_psi": 0.39532,
+        "frac_0_05_to_0_95": 0.1833,
+        "quantiles": {
+          "0.05": 0.0009,
+          "0.25": 0.0041,
+          "0.50": 0.0152,
+          "0.75": 0.3688,
+          "0.95": 0.9955
+        },
+        "gene_icc_cal": 0.01238
+      },
+      "3ss_acceptor": {
+        "n_cal": 9288,
+        "n_genes_cal": 492,
+        "mean_psi": 0.2924,
+        "std_psi": 0.41746,
+        "frac_0_05_to_0_95": 0.1885,
+        "quantiles": {
+          "0.05": 0.0007,
+          "0.25": 0.0039,
+          "0.50": 0.0167,
+          "0.75": 0.8441,
+          "0.95": 0.9971
+        },
+        "gene_icc_cal": 0.00378
+      }
+    },
+    "median_cross_tissue_sd_cal": 0.00449,
+    "cal_5ss_dinuc_top5": [
+      [
+        "GT",
+        8674
+      ],
+      [
+        "GC",
+        72
+      ],
+      [
+        "TT",
+        2
+      ],
+      [
+        "GA",
+        1
+      ],
+      [
+        "AG",
+        1
+      ]
+    ],
+    "cal_3ss_dinuc_top5": [
+      [
+        "AG",
+        9282
+      ],
+      [
+        "AA",
+        2
+      ],
+      [
+        "AC",
+        2
+      ],
+      [
+        "GG",
+        1
+      ],
+      [
+        "TG",
+        1
+      ]
+    ]
+  },
+  "dev_power_projection_chr3_chr5": {
+    "5ss_donor": {
+      "observed_cal_icc": {
+        "n_dev_sites": 8511,
+        "n_genes_dev": 493,
+        "m_eff_gene_dev": 27.59,
+        "icc_used": 0.01238,
+        "deff": 1.3292,
+        "n_eff_dev": 6403.2,
+        "clears_n_eff_2000": true,
+        "floor2_order1_L41": {
+          "mde_80_std_units": 0.1145,
+          "mde_80_psi_units": 0.0452,
+          "mde_80_cell_delta_r2": 0.00327
+        },
+        "floor3_order2_L41_820pairs": {
+          "mde_80_std_units": 0.3038,
+          "mde_80_psi_units": 0.1201,
+          "mde_80_cell_delta_r2": 0.00577
+        }
+      },
+      "conservative_sensitivity_icc_0_05": {
+        "n_dev_sites": 8511,
+        "n_genes_dev": 493,
+        "m_eff_gene_dev": 27.59,
+        "icc_used": 0.05,
+        "deff": 2.3295,
+        "n_eff_dev": 3653.6,
+        "clears_n_eff_2000": true,
+        "floor2_order1_L41": {
+          "mde_80_std_units": 0.1515,
+          "mde_80_psi_units": 0.0599,
+          "mde_80_cell_delta_r2": 0.00574
+        },
+        "floor3_order2_L41_820pairs": {
+          "mde_80_std_units": 0.4022,
+          "mde_80_psi_units": 0.159,
+          "mde_80_cell_delta_r2": 0.01011
+        }
+      },
+      "conservative_sensitivity_icc_0_10": {
+        "n_dev_sites": 8511,
+        "n_genes_dev": 493,
+        "m_eff_gene_dev": 27.59,
+        "icc_used": 0.1,
+        "deff": 3.659,
+        "n_eff_dev": 2326.0,
+        "clears_n_eff_2000": true,
+        "floor2_order1_L41": {
+          "mde_80_std_units": 0.1899,
+          "mde_80_psi_units": 0.0751,
+          "mde_80_cell_delta_r2": 0.00901
+        },
+        "floor3_order2_L41_820pairs": {
+          "mde_80_std_units": 0.504,
+          "mde_80_psi_units": 0.1992,
+          "mde_80_cell_delta_r2": 0.01588
+        }
+      }
+    },
+    "3ss_acceptor": {
+      "observed_cal_icc": {
+        "n_dev_sites": 8592,
+        "n_genes_dev": 487,
+        "m_eff_gene_dev": 31.03,
+        "icc_used": 0.00378,
+        "deff": 1.1135,
+        "n_eff_dev": 7716.1,
+        "clears_n_eff_2000": true,
+        "floor2_order1_L41": {
+          "mde_80_std_units": 0.1043,
+          "mde_80_psi_units": 0.0435,
+          "mde_80_cell_delta_r2": 0.00272
+        },
+        "floor3_order2_L41_820pairs": {
+          "mde_80_std_units": 0.2767,
+          "mde_80_psi_units": 0.1155,
+          "mde_80_cell_delta_r2": 0.00479
+        }
+      },
+      "conservative_sensitivity_icc_0_05": {
+        "n_dev_sites": 8592,
+        "n_genes_dev": 487,
+        "m_eff_gene_dev": 31.03,
+        "icc_used": 0.05,
+        "deff": 2.5015,
+        "n_eff_dev": 3434.7,
+        "clears_n_eff_2000": true,
+        "floor2_order1_L41": {
+          "mde_80_std_units": 0.1563,
+          "mde_80_psi_units": 0.0652,
+          "mde_80_cell_delta_r2": 0.0061
+        },
+        "floor3_order2_L41_820pairs": {
+          "mde_80_std_units": 0.4148,
+          "mde_80_psi_units": 0.1731,
+          "mde_80_cell_delta_r2": 0.01075
+        }
+      },
+      "conservative_sensitivity_icc_0_10": {
+        "n_dev_sites": 8592,
+        "n_genes_dev": 487,
+        "m_eff_gene_dev": 31.03,
+        "icc_used": 0.1,
+        "deff": 4.003,
+        "n_eff_dev": 2146.4,
+        "clears_n_eff_2000": true,
+        "floor2_order1_L41": {
+          "mde_80_std_units": 0.1977,
+          "mde_80_psi_units": 0.0825,
+          "mde_80_cell_delta_r2": 0.00977
+        },
+        "floor3_order2_L41_820pairs": {
+          "mde_80_std_units": 0.5247,
+          "mde_80_psi_units": 0.219,
+          "mde_80_cell_delta_r2": 0.01721
+        }
+      }
+    },
+    "combined_all": {
+      "observed_cal_icc": {
+        "n_dev_sites": 17103,
+        "n_genes_dev": 502,
+        "m_eff_gene_dev": 57.46,
+        "icc_used": 0.01878,
+        "deff": 2.0603,
+        "n_eff_dev": 8301.1,
+        "clears_n_eff_2000": true,
+        "floor2_order1_L41": {
+          "mde_80_std_units": 0.1005,
+          "mde_80_psi_units": 0.041,
+          "mde_80_cell_delta_r2": 0.00253
+        },
+        "floor3_order2_L41_820pairs": {
+          "mde_80_std_units": 0.2668,
+          "mde_80_psi_units": 0.1087,
+          "mde_80_cell_delta_r2": 0.00445
+        }
+      },
+      "conservative_sensitivity_icc_0_05": {
+        "n_dev_sites": 17103,
+        "n_genes_dev": 502,
+        "m_eff_gene_dev": 57.46,
+        "icc_used": 0.05,
+        "deff": 3.823,
+        "n_eff_dev": 4473.7,
+        "clears_n_eff_2000": true,
+        "floor2_order1_L41": {
+          "mde_80_std_units": 0.1369,
+          "mde_80_psi_units": 0.0558,
+          "mde_80_cell_delta_r2": 0.00469
+        },
+        "floor3_order2_L41_820pairs": {
+          "mde_80_std_units": 0.3634,
+          "mde_80_psi_units": 0.1481,
+          "mde_80_cell_delta_r2": 0.00825
+        }
+      },
+      "conservative_sensitivity_icc_0_10": {
+        "n_dev_sites": 17103,
+        "n_genes_dev": 502,
+        "m_eff_gene_dev": 57.46,
+        "icc_used": 0.1,
+        "deff": 6.646,
+        "n_eff_dev": 2573.4,
+        "clears_n_eff_2000": true,
+        "floor2_order1_L41": {
+          "mde_80_std_units": 0.1805,
+          "mde_80_psi_units": 0.0736,
+          "mde_80_cell_delta_r2": 0.00815
+        },
+        "floor3_order2_L41_820pairs": {
+          "mde_80_std_units": 0.4792,
+          "mde_80_psi_units": 0.1952,
+          "mde_80_cell_delta_r2": 0.01435
+        }
+      }
+    }
+  }
+}

@@ -22,7 +22,7 @@ Every `weft-audit` Audit Card fits Floors 0–2 strictly on a disjoint `CAL` spl
 *All dataset splits are defined solely in [`splits/SPLIT_PROTOCOL.md`](splits/SPLIT_PROTOCOL.md); training/held-out provenance and estimands are locked in [`docs/PROVENANCE_AND_ESTIMANDS.md`](docs/PROVENANCE_AND_ESTIMANDS.md).*
 
 - **Tier-1 Primary (Gating, 100% Local — Zero AWS Spend):**
-  1. **Habitat #1 — RNA Splicing:** `SpliceAI-10k` vs `Pangolin` on held-out MFASS (`ΔPSI`, primary) + non-gating secondary/control arms (GENCODE hard decoys, Wong 2018, `MaxEntScan` [in-sample], Ishigami 2024 drug positive control).
+  1. **Habitat #1 — RNA Splicing:** `Pangolin` + paired `Pangolin` vs `SpliceAI-10k` on held-out, strict Ensembl paralog-free **GTEx v8 4-Tissue SpliceMap** (`5'ss`/`3'ss` competitive usage, primary) + non-gating secondary/control arms (MFASS strict paralog-free, GENCODE hard decoys, Wong 2018, `MaxEntScan` [in-sample], Ishigami 2024 drug positive control).
   2. **Habitat #2 — Germline Mutation Rates:** Strictly held-out `Baymer (ODD.nfe_min_ac_2)` on 1000G 30× rare non-coding SNVs (`Roulette v5.2` stamped `IN-SAMPLE REFERENCE`, non-gating).
   3. **Habitat #3 — 1-bp Core Promoters:** `Puffin` vs `ProCapNet` on synthetic HARPE DPR (primary) + held-out ENCODE K562 PRO-cap (secondary endogenous arm).
 - **Tier-1 Secondary (Non-Gating Control, 100% Local):**

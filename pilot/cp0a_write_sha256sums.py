@@ -52,6 +52,9 @@ def main():
 
     part_files = [
         "results/cp0a_downloads.json",
+        "results/cp0a_splicemap_downloads.json",
+        "results/cp0a_splicemap_paralog_audit.json",
+        "results/cp0a_habitat1_gtex_splicemap.json",
         "results/cp0a_habitat1_mfass.json",
         "results/cp0a_mfass_paralog_audit.json",
         "results/cp0a_habitat2_germline.json",
@@ -73,6 +76,9 @@ def main():
         ),
         "procap_k562_dev_10mb_superblocks": count_10mb_superblocks(
             MAN_ROOT / "habitat3_procap_secondary/procap_k562_dev.tsv", "chr", "start"
+        ),
+        "gtex_splicemap_cal_10mb_superblocks": count_10mb_superblocks(
+            MAN_ROOT / "habitat1_gtex_splicemap/gtex_splicemap_cal.tsv", "chr", "site_pos0"
         ),
         "mfass_cal_10mb_superblocks": count_10mb_superblocks(
             MAN_ROOT / "habitat1_mfass/mfass_cal.tsv", "chr", "pos_hg38_1based"
