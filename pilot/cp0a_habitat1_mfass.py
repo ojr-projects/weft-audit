@@ -3,10 +3,12 @@
 and valid-outcome availability recount (Steers 18 & 19) + CAL-only outcome/ICC/MDE_80%.
 
 Strict guards enforced:
-1. First-line VAULT_FINAL exclusion guard inside every parser loop (chr9 sealed; manifest holds IDs/coords only, NEVER numeric outcomes).
+1. First-line VAULT_FINAL exclusion guard inside every parser loop (chr9 sealed; Pass 1 checks ONLY boolean presence
+   `v2_dpsi not in ('', 'NA')` on every split including VAULT_FINAL so manifests contain valid-outcome rows only, and
+   NEVER parses or inspects any numeric `v2_dpsi` value on DEV, VAL_DEV, or VAULT_FINAL; manifests hold IDs/coords only).
 2. Steer 15 & 18 DEV-outcome guard: on DEV (chr3, chr5), reads ONLY boolean availability (v2_dpsi not in ('', 'NA')),
    counts, exon block structure, and coordinates -- NEVER parses or inspects numeric v2_dpsi values!
-3. Ensembl BioMart paralog exclusion (Steer 19): excludes all exons whose overlapping GRCh38 gene has any Ensembl
+3. Ensembl release 116 BioMart paralog exclusion (Steers 19 & 22): excludes all exons whose overlapping GRCh38 gene has any Ensembl
    human paralog on a SpliceAI/Pangolin training chromosome (chr2,4,6,8,10-22,X,Y), matching Jaganathan 2019 & Zeng 2022.
    Also reports unfiltered-paralog valid-outcome counts for full transparency (Steer 18).
 4. ZERO estimator or null-suite code.

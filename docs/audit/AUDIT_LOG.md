@@ -397,3 +397,101 @@ In mitigation: no `DEV` outcome had been seen, dropping the 820-pair scan is wha
 | 18 | `[BLOCKING]` | `OPEN` (new) | `CP0b`; O.J.R. decision if recount `N_eff < 1,000` |
 | 19 | `[BLOCKING]` | `OPEN` (new) | `CP0b` |
 | 20 | `[WORDING]` | `OPEN` (new) | due with the Steer 16–19 remediation |
+
+---
+
+## Pass 4 — `CP0a` Remediation + Habitat #1 Replacement (2026-12-03)
+
+- **Audited commits:** `64f3ad5` (Steers 16–20) and `9db2bff` (Habitat #1 replacement), read at HEAD `34aacf7`, which changes only `docs/audit/HANDOFF_CP0A_R2.md`. Tracked tree clean; untracked content is the gitignored `data/`, `splits/manifests/` and `pilot/__pycache__/`.
+- **Verdict:** **`CP0a` clears to enter `CP0b`, on two scoped conditions (Steer 21).** Steers 16–20 are closed. The conditions concern the new Habitat #1 dataset: its real-null construction is not yet written, and its power figure rests on a proxy. Neither stops estimator code being written; each must be met before the named `CP0b` step. `AGENTS.md` §3 keeps `AUDIT_DEBT = RED` while any steer is open, so this entry needs O.J.R.'s scoped decision recorded in `AUDIT_STATE.md`, as after Pass 2.
+- **Habitat #1 replacement:** recorded in `AUDIT_STATE.md` as O.J.R.'s decision of 2026-12-03 (Option 2A). I audited its execution, not the choice.
+- **Steer 2:** waived by O.J.R.; not re-examined.
+- **Correction to Pass 3:** I estimated that MFASS `DEV` would lose about 7.5% of rows to missing outcomes. It loses none; all 192 missing rows are on `CAL`. The MFASS collapse to `N_eff = 161` comes from the paralog filter alone.
+
+### Execution checks
+
+| Check | Result | Basis |
+|---|---|---|
+| Zero estimator / null code | **Pass** | No fit, permutation or bootstrap call in any `pilot/*.py`. `scipy` is imported for χ² quantiles only. The Pass 3 `lstsq` call is gone. |
+| Zero `GSE296340` files | **Pass** | 23 files, 1,015 MB under `data/`; none match. |
+| 24/24 manifest SHA256 | **Pass** | `sha256sum -c splits/SHA256SUMS.txt`: 24 of 24 `OK`; 24 files on disk. The four Habitat #2 hashes are unchanged from Pass 3. |
+| Zero `DEV` / `VAULT_FINAL` outcome values read | **Pass** | SpliceMap: `ref_psi` is parsed only after `if chrom != "chr1": continue`; the manifest pass reads gene, structure, coverage (`median_n`) and sequence only. Germline: only the chr16 VCF is opened. HARPE: guard now precedes the score parse. MFASS reads whether `v2_dpsi` is present on every split, including the vault, and never its value. |
+| `VAULT_FINAL` sealed | **Sealed** | No vault outcome value in any manifest or result. |
+
+### Files read in full this pass
+`docs/audit/HANDOFF_CP0A_R2.md`, `AUDIT_STATE.md`, `pilot/cp0a_habitat1_gtex_splicemap.py`, `pilot/cp0a_fetch_gtex_splicemap_paralogs.py`, `pilot/cp0a_download_splicemap.py`, `results/cp0a_habitat1_gtex_splicemap.json`, `results/cp0a_splicemap_paralog_audit.json`, `results/cp0a_mfass_paralog_audit.json`.
+
+### Read in part or as diff against `6b809b9`
+`docs/NULL_SUITES_SPEC.md`, `docs/FOUR_FLOOR_SPEC.md`, `ROADMAP.md`, `splits/SPLIT_PROTOCOL.md`, `docs/PROVENANCE_AND_ESTIMANDS.md`, `docs/PROVENANCE_SOURCE_LEDGER.md`, `README.md` (diffs). `pilot/cp0a_habitat2_germline.py` (lines 95–440). `pilot/cp0a_habitat3_harpe.py` and `pilot/cp0a_write_sha256sums.py` (diffs). `pilot/cp0a_habitat1_mfass.py` and `pilot/cp0a_inventory_downloads.py` (keyword lines). `results/cp0a_habitat1_mfass.json`, `cp0a_habitat2_germline.json`, `cp0a_summary.json`, `cp0a_downloads.json` (selected fields).
+
+### Read-only inspection I ran
+- Header and one `chr1` (`CAL`) row of `Liver_splicemap_psi5.csv.gz`, to confirm column meanings.
+- A count on the SpliceMap `CAL` and `DEV` manifests (which hold no outcomes) of distinct competing events and of sites within 20 bp of another.
+
+### Not read
+`pilot/cp0a_fetch_mfass_paralogs.py`, `cp0a_habitat5b_basu.py`, `cp0a_secondary_procap_and_decoys.py`, `cp0a_verify_*.py`, `cp0a_download_stage.py` (the last three unchanged). `results/cp0a_habitat3_harpe.json`, `cp0a_habitat5b_basu.json`, `cp0a_secondary_procap_and_decoys.json`, `cp0a_splicemap_downloads.json`. `AGENTS.md`, `CLAUDE.md`, `docs/BLUEPRINT.md`, `docs/DEV_INSIGHTS.md`, `docs/META_PLAN.md` (unchanged). Manifest contents beyond the counts above. No paper, Zenodo, Ensembl or GEO page was opened. No script was re-run, so the paralog table, the manifests and every figure are taken as committed.
+
+### Inference (from memory or reasoning, unverified)
+- That `Pangolin` was trained on tissue splice-site usage from a dataset other than GTEx, and that `SpliceAI`'s test set excluded genes with paralogs. The held-out status of the new arm rests on both.
+- That in SpliceMap `psi5` fixes the donor and varies the acceptor, and `psi3` the reverse. The script assumes this; the one row I read is consistent with it.
+- The reasoning in Steer 21 about compositional outcomes.
+
+---
+
+### Verification of Pass 3 steers
+
+| # | Tag | Pass 4 status | Basis |
+|---:|---|---|---|
+| 16 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | Suite 2 swaps replicates per 10-Mb super-block (14 `CAL` + 15 `DEV` = 29) against 1-Mb test blocks. Suite 7a `dd-loss` swaps models per 10-Mb super-block (24 on SpliceMap `CAL`) against gene-level test blocks. Both counts are computed from the manifests by `cp0a_write_sha256sums.py` and match `cp0a_summary.json`. The null symmetry is now coarser than the test's, so either suite can fail if blocks are dependent. Suite 3's shift is defined on the compressed accessible array in fixed allele-slot order, and Suites 3 and 4 name the block-local centering step. |
+| 17 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | One unit is named everywhere: 100-kb blocks, 353 on `DEV`, 785 on `CAL`. Centering uses the same block, so no block borrows from a neighbour. The unit of observation is site × allele (75.7 M on `DEV`). `FOUR_FLOOR_SPEC.md` §2 is amended for the `DEV`-side centering. The design effect is now measured on the score the test uses: median 1.14, 90th percentile 1.43, maximum 1.94 across 24 flank features on `CAL`, giving `W_eff = 458,176`. See the note below on what that figure omits. |
+| 18 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | The 1,000–2,000 band is withdrawn and `N_eff ≥ 2,000` restored. The power falsifier is back in the Habitat #1 row. The changelog records the sequence. MFASS under the strict paralog filter has 638 `DEV` variants in 50 exons, `N_eff = 161`, and is demoted to non-gating. The replacement is O.J.R.'s decision; its power figure is Steer 21. |
+| 19 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | MFASS and SpliceMap manifests exclude every gene with an Ensembl paralog on a training chromosome (1,792 of 5,756 protein-coding genes kept; 141 of 705 MFASS exons kept). HARPE clustering is exact: four disjoint blocks of 5, 5, 5 and 4 bases guarantee that any pair within Hamming distance 3 shares a block, and the packed-XOR distance is computed correctly. The HARPE guard precedes the score parse. All 24 manifests are re-hashed. |
+| 20 | `[WORDING]` | **`VERIFIED_CLOSED`** | `cp0a_downloads.json` is committed and derived from disk. Flags are renamed `declared_*`. Gate B condition 1 states that the Habitat #2 bar was not set blind. Binomial figures are corrected, the pooled pass bound is now 0.065 with no gap, and `λ̂` is defined. The four stale lines are fixed and the HARPE docstring is rewritten. The access-time explanation is recorded; see below. |
+
+**Habitat #2 power figure.** The 458,176 covers clustering within a 100-kb block. It does not cover dependence between blocks: adjacent-block score correlation on `CAL` has median 0.07 and reaches 0.58 for one feature. The builder attributes the maximum to real signal and block-size variation, which is plausible and untested. Suite 3's circular shift is the right test of it. Even the most pessimistic figure in the file (12,667) clears the bar, so the steer closes.
+
+**Access times.** The builder reports that an uncommitted helper opened the v1 chr22 VCF to read header lines, and that a recursive `grep` over `~/code/WEFT/` produced the 22:54 sweep. Both are consistent with what I saw; neither can be verified, since the helper was deleted. chr22 is `DEV`, not vault, and nothing from it appears in any result. Rule going forward, carried in Steer 22: no uncommitted script opens a held-out file.
+
+---
+
+### Audit of the Habitat #1 replacement (GTEx v8 SpliceMap, four tissues)
+
+What holds:
+- **Split and guards.** `CAL` chr1, `DEV` chr3 and chr5, `VAL_DEV` chr7, vault chr9, as for MFASS. The vault guard is the first statement in the manifest loop, and the outcome pass is `CAL`-only.
+- **Outcome-blind selection.** Sites are kept on gene membership, event structure, coverage (`median_n ≥ 10`) and a valid 41-bp window. `ref_psi` and `k` are never used to select.
+- **Counts.** `DEV` has 17,103 sites (8,511 donor, 8,592 acceptor) in 502 genes. On `CAL`, 99.95% of donor windows carry `GT`/`GC` and 99.94% of acceptor windows carry `AG` at the expected offset, so the anchoring is right.
+- **Paralog filter.** Applied before any split, from one table.
+
+What the handoff does not say:
+- **The outcome is close to binary.** On `CAL`, 81% of sites have mean usage below 0.05 or above 0.95; the median is 0.016. The arm mostly asks which of several competing sites is the dominant one.
+- **Outcomes within an event are tied.** Usage across the junctions of one event sums to one. `DEV` has 2,760 donor events and 2,949 acceptor events.
+- **Windows overlap.** 907 of 8,511 donor sites and 1,970 of 8,592 acceptor sites on `DEV` lie within 20 bp of another site of the same type.
+- **The paralog table is not versioned.** It comes from a live Ensembl query with no release recorded. Its file hash is in `cp0a_downloads.json`.
+
+### Steer 21 `[BLOCKING]` (new; scoped — does not block `CP0b` entry) — Habitat #1's real null and power certificate were not carried over to the new dataset
+- **(a) Blocks the SpliceMap arm of Suites 3 and 4.** Suite 3 now names SpliceMap as its data, but the construction, the oracle and Suite 4 still describe MFASS (`NULL_SUITES_SPEC.md:49,50,54`). The stated method pairs each block's outcomes with another block "of matched size", allowing a difference of one. SpliceMap genes hold from one to over a hundred sites, so that rule cannot be applied as written. The spec must define the gene-level null for this dataset before that arm is coded, and say how it treats the within-event tie.
+- **(b) Blocks any Habitat #1 `DEV` outcome read (`CP1-T1`).** `N_eff = 6,403 / 7,716` comes from a one-way ICC of raw usage by gene (0.012 and 0.004). With outcomes that sum to one within an event, negative within-event correlation offsets positive within-gene correlation, so a near-zero ICC does not show that sites are near-independent for the test's score. At an assumed ICC of 0.10 the margin over 2,000 is 7–16%. Habitat #2 already has the right measurement: the design effect of the actual feature score on `CAL`. **Required in `CP0b`:** compute that score-level design effect for Habitat #1 on `CAL`, after Floor 0, at gene clusters, and restate `N_eff`. If it is below 2,000, the habitat fails Gate B condition 2 and goes to O.J.R.
+
+### Steer 22 `[WORDING]` (new) — Small items, due in `HANDOFF_CP0B.md`
+- Record the Ensembl release behind both paralog tables.
+- `FOUR_FLOOR_SPEC.md:52,65` still cite `exon_id`, 1-Mb blocks and MFASS as the working examples.
+- State in the estimand sheet that the Habitat #1 outcome is near-binary on `CAL`, and that 11% of donor and 23% of acceptor windows on `DEV` overlap another.
+- Label `W_eff = 458,176` as within-block only wherever it is quoted.
+- Suite 3's germline shift makes the outcome independent of sequence context, so it does not exercise the link between a site's predicted rate and its variance. Say so; Suites 1 and 6 carry that.
+- The MFASS reader checks outcome presence on vault rows. Say so in the script header, which currently reads as if the vault outcome column is never touched.
+- The handoff calls the deleted helper's behaviour verified. Reword as reported.
+- No uncommitted script may open a held-out file, including v1 copies.
+
+### Pass 4 summary
+
+| # | Tag | Status after Pass 4 | Blocks |
+|---:|---|---|---|
+| 1, 3–15 | — | `VERIFIED_CLOSED` (Passes 2–3) | — |
+| 2 | `[WAIVED — O.J.R.]` | `WAIVED (O.J.R.)` | — |
+| 16 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 17 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 18 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 19 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 20 | `[WORDING]` | `VERIFIED_CLOSED` | — |
+| 21 | `[BLOCKING]` | `OPEN` (new, scoped) | (a) SpliceMap arm of Suites 3–4; (b) any Habitat #1 `DEV` outcome read |
+| 22 | `[WORDING]` | `OPEN` (new) | due in `HANDOFF_CP0B.md` |

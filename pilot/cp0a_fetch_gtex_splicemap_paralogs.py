@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CP0a Habitat #1 (GTEx v8 SpliceMap): Fetch Ensembl BioMart GRCh38 paralog table for ALL
+"""CP0a Habitat #1 (GTEx v8 SpliceMap): Fetch Ensembl release 116 BioMart GRCh38 paralog table for ALL
 protein-coding genes on SpliceAI/Pangolin held-out chromosomes (chr1, chr3, chr5, chr7, chr9).
 
 Strict paralog-exclusion rule matching Jaganathan et al. (2019) & Zeng & Li (2022):
