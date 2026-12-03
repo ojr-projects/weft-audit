@@ -21,6 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 
 import numpy as np
 import tensorflow as tf
+import tf_keras
 
 ROOT = Path("/home/oliver/code/weft-audit")
 sys.path.insert(0, str(ROOT / "src"))
@@ -140,21 +141,10 @@ def one_hot_50(seqs: list[str]) -> np.ndarray:
 
 
 def predict_saved_model(model_path: Path, X_oh: np.ndarray, smooth: bool) -> np.ndarray:
-    loaded = tf.saved_model.load(str(model_path))
-    infer = loaded.signatures["serving_default"]
-    in_key = list(infer.structured_input_signature[1].keys())[0]
-    out_key = list(infer.structured_outputs.keys())[0]
-
+    model = tf_keras.models.load_model(str(model_path), compile=False)
     X_rc = np.flip(X_oh, axis=(1, 2)).copy()
-    preds_f, preds_r = [], []
-    bs = 512
-    for i in range(0, len(X_oh), bs):
-        tf_f = tf.constant(X_oh[i : i + bs], dtype=tf.float32)
-        tf_r = tf.constant(X_rc[i : i + bs], dtype=tf.float32)
-        preds_f.append(infer(**{in_key: tf_f})[out_key].numpy().reshape(-1))
-        preds_r.append(infer(**{in_key: tf_r})[out_key].numpy().reshape(-1))
-    pf = np.concatenate(preds_f).astype(np.float64)
-    pr = np.concatenate(preds_r).astype(np.float64)
+    pf = model.predict(X_oh, batch_size=512, verbose=0).reshape(-1).astype(np.float64)
+    pr = model.predict(X_rc, batch_size=512, verbose=0).reshape(-1).astype(np.float64)
     if smooth:
         norm = DETREND_INT_SMOOTH + 0.5 * (pf + pr) * DETREND_SLOPE_SMOOTH
         return norm * NORM_STD_SMOOTH + NORM_MEAN_SMOOTH
