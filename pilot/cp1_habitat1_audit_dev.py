@@ -37,6 +37,7 @@ from weft_audit import (
     cluster_wild_bootstrap_order1,
     cluster_wild_bootstrap_order2,
     compute_mde_80,
+    compute_power_certificate,
     dd_loss_wild_bootstrap,
     dd_resid_wild_bootstrap,
     encode_seqs,
@@ -174,6 +175,7 @@ def load_split_predictions(pred_gz: Path, allowed: set, gene_to_blk2mb: dict, se
                 "w41": w41,
                 "y": float(row["y_psi"]),
                 "cross_sd": float(row.get("cross_tissue_sd", 0.0)),
+                "n_tissues": int(row.get("n_tissues", 1)),
                 "pangolin_raw": float(row["pangolin_raw"]),
                 "spliceai_raw": float(row["spliceai_raw"]),
                 "z_reg": [gc_1m, gc_1m ** 2, cpg_1m, gc10k, um],
@@ -196,6 +198,7 @@ def load_split_predictions(pred_gz: Path, allowed: set, gene_to_blk2mb: dict, se
             "X41": encode_seqs([d["w41"] for d in rlist]),
             "y": np.array([d["y"] for d in rlist], dtype=np.float64),
             "cross_sd": np.array([d["cross_sd"] for d in rlist], dtype=np.float64),
+            "n_tissues": np.array([d["n_tissues"] for d in rlist], dtype=np.int32),
             "pangolin_raw": np.array([d["pangolin_raw"] for d in rlist], dtype=np.float64),
             "spliceai_raw": np.array([d["spliceai_raw"] for d in rlist], dtype=np.float64),
             "z_reg": np.array([d["z_reg"] for d in rlist], dtype=np.float64),
@@ -244,13 +247,15 @@ def run_single_model_card(view: str, model_name: str, cal_v: dict, dev_v: dict, 
     # Stratified by continuous raw prediction quantile bins (12 bins)
     strata_dev = make_quantile_strata(f_dev, n_bins=12)
 
-    # Floor-2 order-1 scan on post-(0+1A+1B) residuals (L=41, frozen cluster_test.py @ 4ea8151, B=2000!)
+    # Floor-2 order-1 scan on post-(0+1A+1B) residuals strictly on 39 non-canonical positions (excluding GT/AG)!
+    keep_o1 = [k for k in range(41) if k not in skip_pos]
+    X_dev_o1 = X_dev[:, keep_o1]
     _, u1b, w1b = glm_residuals_weights(y_dev, fl_dev["eta1b"], "gaussian", sigma2=m.sigma2_)
-    res_f2 = cluster_wild_bootstrap_order1(X_dev, u1b, w1b, b_dev, strata=strata_dev, B=2000, seed=tuple_seed(seed_tag, view, model_name, "f2"))
+    res_f2 = cluster_wild_bootstrap_order1(X_dev_o1, u1b, w1b, b_dev, strata=strata_dev, B=2000, seed=tuple_seed(seed_tag, view, model_name, "f2"))
     f2_flagged = [
-        {"offset": int(k - 20), "T_obs": round(float(res_f2["T_obs"][k]), 2), "p_adj_wy": round(float(res_f2["p_adj_wy"][k]), 4)}
-        for k in range(41)
-        if (k not in skip_pos) and res_f2["p_adj_wy"][k] <= 0.05
+        {"offset": int(keep_o1[idx] - 20), "T_obs": round(float(res_f2["T_obs"][idx]), 2), "p_adj_wy": round(float(res_f2["p_adj_wy"][idx]), 4)}
+        for idx in range(len(keep_o1))
+        if res_f2["p_adj_wy"][idx] <= 0.05
     ]
     f2_flagged.sort(key=lambda d: -d["T_obs"])
 
@@ -294,10 +299,11 @@ def run_single_model_card(view: str, model_name: str, cal_v: dict, dev_v: dict, 
         sigma2=m.sigma2_, alpha_screen=0.05,
     )
 
-    # Gate B Condition 3: Floor1_share = dR2(0 -> 1A+1B) / dR2(0 -> 1A+1B + Booster_CV)
+    # Gate B Condition 3: Floor1_share = dR2(0 -> 1A+1B) / (dR2(0 -> 1A+1B) + max(0, Booster_CV delta))
     d_f1 = max(0.0, r2_dev["eta1b"] - r2_dev["eta0"])
-    d_tot = max(0.0, boost_above_f1b["boosted"] - r2_dev["eta0"])
-    floor1_share = round(d_f1 / d_tot, 4) if d_tot > 1e-8 else 1.0
+    d_boost_pos = max(0.0, float(boost_above_f1b["delta"]))
+    denom_f1 = d_f1 + d_boost_pos
+    floor1_share = round(d_f1 / denom_f1, 4) if denom_f1 > 1e-8 else None
 
     # Assay-Bias Attribution Guard: Restrict strictly to 100% uniquely mappable sites (umap k50 == 1.0)
     um_mask = dev_v["umap_k50"] == 1.0
@@ -306,32 +312,28 @@ def run_single_model_card(view: str, model_name: str, cal_v: dict, dev_v: dict, 
         family="gaussian", n_folds=5, sigma2=m.sigma2_, alpha_screen=0.05,
     )
     res_f2_umap1 = cluster_wild_bootstrap_order1(
-        X_dev[um_mask], u1b[um_mask], w1b[um_mask], b_dev[um_mask],
+        X_dev_o1[um_mask], u1b[um_mask], w1b[um_mask], b_dev[um_mask],
         strata=strata_dev[um_mask], B=1000, seed=tuple_seed(seed_tag, view, model_name, "f2_um"),
     )
 
-    # Post-Floor-2 Power Certificate on DEV
+    # Post-Floor-2 Power Certificate on DEV via committed Check-8 recipe (Steer 30 item 5 & Reviewer P2 #5)
+    # Pass explicit non-canonical target indicators (avoiding invariant canonical GT/AG at center!)
     res2_dev = y_dev - fl_dev["eta2"]
     C = dev_v["n_blk2mb"]
     mc = np.bincount(b_dev, minlength=C).astype(np.float64)
     c_eff = float((mc.sum() ** 2) / max(float(np.sum(mc ** 2)), 1.0))
-    # Empirical score DEFF on post-Floor-2 residuals
-    deffs = []
-    for k in range(41):
-        if k in skip_pos:
-            continue
-        for b in range(3):
-            ind = (X_dev[:, k] == b).astype(np.float64)
-            p = ind.mean()
-            if p < 0.01 or p > 0.99:
-                continue
-            sc = (ind - p) * (res2_dev - res2_dev.mean())
-            bs_sum = np.bincount(b_dev, weights=sc, minlength=C)
-            deffs.append(float(np.sum(bs_sum ** 2)) / max(float(np.sum(sc ** 2)), 1e-12))
-    deff_p90 = float(np.quantile(deffs, 0.90))
-    n_eff_p90 = len(y_dev) / max(deff_p90, 1.0)
-    mde_f2 = compute_mde_80(n_eff_p90 * 0.25, df=3, n_cells=41, crit_override=res_f2["crit_95"], n_blocks=C, c_eff=c_eff)
-    mde_f3 = compute_mde_80(n_eff_p90 * 0.0625, df=9, n_cells=len(pairs_c), crit_override=res_f3["crit_95"], n_blocks=C, c_eff=c_eff)
+    ind_f2_tgt = (X_dev[:, 10] == 0).astype(np.float64)  # offset -10 base A
+    ind_f3_tgt = ((X_dev_c[:, 0] == 0) & (X_dev_c[:, -1] == 2)).astype(np.float64)  # (-10, +10) (A, G)
+    pcert_f2 = compute_power_certificate(
+        X_dev_o1, res2_dev, b_dev, mode="order1", crit_95=float(res_f2["crit_95"]),
+        n_cells=len(keep_o1), target_indicator=ind_f2_tgt,
+    )
+    pcert_f3 = compute_power_certificate(
+        X_dev_c, res2_dev, b_dev, mode="order2", crit_95=float(res_f3["crit_95"]),
+        n_cells=len(pairs_c), target_indicator=ind_f3_tgt,
+    )
+    mt_mask = dev_v["n_tissues"] >= 2
+    med_sd_mt = float(np.median(dev_v["cross_sd"][mt_mask])) if np.any(mt_mask) else 0.0
 
     return {
         "model": model_name,
@@ -344,6 +346,7 @@ def run_single_model_card(view: str, model_name: str, cal_v: dict, dev_v: dict, 
         "r2_dev": r2_dev,
         "clears_r2_cal_0_15": bool(r2_cal["eta0"] >= 0.15),
         "floor2_order1": {
+            "n_positions_tested": len(keep_o1),
             "p_min": round(float(res_f2["p_min"]), 5),
             "max_T_obs": round(float(res_f2["max_T_obs"]), 2),
             "lambda_hat": round(float(res_f2["lambda_hat"]), 4),
@@ -363,21 +366,23 @@ def run_single_model_card(view: str, model_name: str, cal_v: dict, dev_v: dict, 
             "above_floor1b_o1_only": boost_o1_only,
             "above_floor2_f3_only": boost_f3_above_f2,
             "floor1_share": floor1_share,
-            "clears_floor1_share_lt_090": bool(floor1_share < 0.90),
+            "floor1_share_zero_gain_na": bool(floor1_share is None),
+            "clears_floor1_share_lt_090": bool(floor1_share is not None and floor1_share < 0.90),
             "clears_booster_0005": bool(boost_above_f1b["delta"] >= 0.005),
         },
         "assay_bias_guard": {
             "frac_umap_k50_eq_1": round(float(um_mask.mean()), 4),
             "umap1_floor2_p_min": round(float(res_f2_umap1["p_min"]), 5),
             "umap1_booster_delta_r2": boost_umap1["delta"],
-            "median_cross_tissue_sd_dev": round(float(np.median(dev_v["cross_sd"])), 5),
+            "frac_multitissue_ge2": round(float(mt_mask.mean()), 4),
+            "median_cross_tissue_sd_dev_multitissue": round(med_sd_mt, 5),
         },
         "power_certificate_dev": {
-            "post_f2_score_deff_median": round(float(np.median(deffs)), 4),
-            "post_f2_score_deff_p90": round(deff_p90, 4),
-            "n_eff_dev_p90": round(n_eff_p90, 1),
-            "mde_80_f2_std": mde_f2["mde_80_beta"],
-            "mde_80_f3_std": mde_f3["mde_80_beta"],
+            "order1": pcert_f2,
+            "order2": pcert_f3,
+            "n_eff_dev_p90": pcert_f2["n_eff"],
+            "mde_80_f2_std": pcert_f2["mde_80_std"],
+            "mde_80_f3_std": pcert_f3["mde_80_std"],
         },
         "_fl_dev": fl_dev,
         "_sigma2": m.sigma2_,
@@ -398,19 +403,17 @@ def run_paired_dd(view: str, cal_v: dict, dev_v: dict, card_pg: dict, card_sa: d
     mse_pg = float(loss_pg.mean())
     mse_sa = float(loss_sa.mean())
 
-    # 2. Paired dd-resid on post-Floor-1B residuals (order-1, L=41, synchronized blk2mb flips!)
-    _, u_pg, w_pg = glm_residuals_weights(y_dev, card_pg["_fl_dev"]["eta1b"], "gaussian", sigma2=card_pg["_sigma2"])
-    _, u_sa, w_sa = glm_residuals_weights(y_dev, card_sa["_fl_dev"]["eta1b"], "gaussian", sigma2=card_sa["_sigma2"])
-    # Standardize weights to unit scale for exact residual contrast (y - f0_pg) vs (y - f0_sa)
+    # 2. Paired dd-resid on Floor-0 recalibrated residuals strictly across 39 non-canonical positions (synchronized blk2mb flips!)
+    keep_o1 = [k for k in range(41) if k not in skip_pos]
     w1 = np.ones(len(y_dev), dtype=np.float64)
     res_ddr = dd_resid_wild_bootstrap(
-        X_dev, y_dev - f0_pg, w1, y_dev - f0_sa, w1, b_dev, order=1, B=2000,
+        X_dev[:, keep_o1], y_dev - f0_pg, w1, y_dev - f0_sa, w1, b_dev, order=1, B=2000,
         seed=tuple_seed(seed_tag, view, "ddr"),
     )
     ddr_flagged = [
-        {"offset": int(k - 20), "T_obs": round(float(res_ddr["T_obs"][k]), 2), "p_adj_wy": round(float(res_ddr["p_adj_wy"][k]), 4)}
-        for k in range(41)
-        if (k not in skip_pos) and res_ddr["p_adj_wy"][k] <= 0.05
+        {"offset": int(keep_o1[idx] - 20), "T_obs": round(float(res_ddr["T_obs"][idx]), 2), "p_adj_wy": round(float(res_ddr["p_adj_wy"][idx]), 4)}
+        for idx in range(len(keep_o1))
+        if res_ddr["p_adj_wy"][idx] <= 0.05
     ]
     ddr_flagged.sort(key=lambda d: -d["T_obs"])
 

@@ -161,10 +161,9 @@ def audit_harpe_model(
     t_f3 = np.asarray(res_f3["T_obs"])
 
     # Contiguous-block 5-fold Nested-CV Sparse Residual Boosters (Steer 29 verified!)
-    # Use adjacent + short-range (sep <= 6) + all pairs? With N=121,930 and 171*9=1539 cols, test:
     # (a) o1_only (57 cols above Floor 1A)
-    # (b) f23_short (57 o1 + sep<=4 o2 = 57 + 62*9 = 615 cols above Floor 1A)
-    # (c) f3_only_short (62*9 = 558 o2 cols strictly above Floor 2 -> pure pairwise epistasis!)
+    # (b) f23_short (57 o1 + sep<=4 o2 = 57 + 66*9 = 651 cols above Floor 1A)
+    # (c) f3_only_short (66*9 = 594 o2 cols strictly above Floor 2 -> pure pairwise epistasis!)
     short_idx = [idx for idx, (i, j) in enumerate(pairs_19) if (j - i) <= 4]
     col_mask = np.zeros(len(pairs_19) * 9, dtype=np.bool_)
     for idx in short_idx:
@@ -195,10 +194,11 @@ def audit_harpe_model(
         sigma2=float(np.var(y_dev_r2 - fl_dev["eta1a"], ddof=1)), alpha_screen=0.05,
     )
 
-    # Gate B Condition 3: Floor1_share = dR2(0 -> 1A) / dR2(0 -> 1A + Booster_CV)
+    # Gate B Condition 3: Floor1_share = dR2(0 -> 1A) / (dR2(0 -> 1A) + max(0, Booster_CV delta))
     df1 = max(0.0, r2_dev["eta1a"] - r2_dev["eta0"])
-    dtot = max(0.0, float(b_f23["boosted"]) - r2_dev["eta0"])
-    floor1_share = round(df1 / dtot, 4) if dtot > 1e-8 else 1.0
+    dboost = max(0.0, float(b_f23["delta"]))
+    denom_f1 = df1 + dboost
+    floor1_share = round(df1 / denom_f1, 4) if denom_f1 > 1e-8 else None
 
     # Committed Check-8 Power Certificate (Steer 30 item 5)
     pcert_f2 = compute_power_certificate(
@@ -241,7 +241,7 @@ def audit_harpe_model(
             "above_floor1a_f23_pool": b_f23,
             "above_floor2_f3_only_pure_epistasis": b_f3_only,
             "floor1_share": floor1_share,
-            "clears_floor1_share_lt_090": bool(floor1_share < 0.90),
+            "clears_floor1_share_lt_090": bool(floor1_share is not None and floor1_share < 0.90),
             "clears_booster_0005": bool(b_f23["delta"] >= 0.005),
             "clears_pure_epistasis_f3_0005": bool(b_f3_only["delta"] >= 0.005),
         },
@@ -449,15 +449,20 @@ def main():
         c.pop("_fl_dev", None)
         c.pop("_sigma2", None)
 
+    # Strict ROADMAP.md §3 Gate B for Habitat #3 (synthetic plasmid HARPE DPR):
+    # Condition 3 requires FWER-sig Floor 3 (strictly above Floors 0-2) AND/OR paired dd-loss/dd-resid (NOT Floor-2-only!).
+    # Condition 4 requires Booster dR2 >= 0.005 strictly above Floors 0+1A+2 (pure Floor-3 epistasis) OR above better single model (dd-Booster).
     c1 = bool(best_card["clears_r2_cal_0_15"])
     c2 = bool(best_card["power_certificate_dev"]["order1"]["n_eff"] >= 2000.0)
     c3_sig = bool(
-        best_card["floor2_order1_dpr_17_35"]["p_min"] <= 0.05
-        or best_card["floor3_order2_all_171_pairs"]["p_min"] <= 0.05
+        best_card["floor3_order2_all_171_pairs"]["p_min"] <= 0.05
         or res_ddl["p_min"] <= 0.05
+        or res_dd_o1["p_min"] <= 0.05
     )
     c3_f1 = bool(best_card["nested_cv_booster"]["clears_floor1_share_lt_090"])
-    c4 = bool(best_card["nested_cv_booster"]["clears_booster_0005"])
+    c4_pure_f3 = bool(best_card["nested_cv_booster"]["clears_pure_epistasis_f3_0005"])
+    c4_dd = bool(dd_boost["delta"] >= 0.005)
+    c4 = bool(c4_pure_f3 or c4_dd)
     hab3_pass = bool(c1 and c2 and c3_sig and c3_f1 and c4)
 
     print("Running Secondary ENCODE K562 PRO-cap chr8 DEV audit (Order-1 only)...", flush=True)
