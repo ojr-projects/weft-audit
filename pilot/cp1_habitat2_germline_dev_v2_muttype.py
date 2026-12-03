@@ -37,7 +37,6 @@ from cp1_habitat2_germline_dev import (
     CAL_VCF,
     DEV_BED,
     DEV_VCF,
-    _bern_ll_bits,
     baymer_probs_chunk,
     fit_streaming_bernoulli_stage,
     floor1a_raw4_chunk,
@@ -48,6 +47,11 @@ from cp1_habitat2_germline_dev import (
     pava_monotone_1d,
     precompute_regional_maps,
 )
+
+
+def _bern_ll_bits(y: np.ndarray, p: np.ndarray) -> float:
+    pc = np.clip(p, 1e-12, 1.0 - 1e-12)
+    return float(np.sum(y * np.log2(pc) + (1.0 - y) * np.log2(1.0 - pc)))
 
 ROULETTE_CHR22 = Path("/home/oliver/code/WEFT/data/germline/roulette_chr22.tsv.gz")
 OUT_JSON = ROOT / "results/cp1_habitat2_germline_dev_v2_muttype.json"

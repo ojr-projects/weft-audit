@@ -1,0 +1,25 @@
+{
+  "device": "cuda",
+  "declared_cal_dev_only": true,
+  "declared_val_dev_and_vault_final_untouched": true,
+  "puffin_weights_sha256": "d8a3c4a3a67d99d43606544128498c03688cac17c3f4098987f3955e26627559",
+  "procapnet_fold3_file": "data/raw/models/procapnet_weights/extracted/fold_3/ENCSR261KBX.procapnet_model.fold3.state_dict.torch",
+  "procapnet_fold3_sha256": "8badb7c9142b4163d3f13620de38a52bed537068af04eff3c104693f60ac113c",
+  "harpe_counts": {
+    "cal": 30250,
+    "dev": 121930
+  },
+  "harpe_cal_raw_r2": {
+    "puffin_tss": 0.2145,
+    "puffin_w11": 0.20119,
+    "puffin_m5": 0.20254,
+    "pcn_tss": 0.15668,
+    "pcn_w11": 0.15433,
+    "pcn_logcnt": 0.0246
+  },
+  "procap_secondary_counts": {
+    "cal_n": 1248,
+    "dev_n": 1078
+  },
+  "elapsed_s": 557.0
+}
