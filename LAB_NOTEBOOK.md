@@ -72,3 +72,28 @@
   - **Why naive `dd-loss` without the Assay-Bias Guard gets fooled:** On raw Basu `C0`, `DNAcycP` (`R²_DEV = 0.859`) beats debiased `DNAcycP2` (`R²_DEV = 0.796`, `ΔR² = -0.063`, `p = 0.0005`), while `DNAcycP2`'s residuals correlate `6.2×` more strongly with the experimental biotin-tether contrast `C26 − C31` (`+0.1327` vs `+0.0215`)!
   - **Explicit biotin-tether arm (`DNAcycP2` vs raw `C26`):** `46/50` positions FWER-flagged (`max_T = 134.9`, `λ̂ = 17.32`, nodes at `10, 20, 25, 30, 35, 40`), `7` adjacent Floor-3 dinucleotide steps around `20/25/30`, `Booster ΔR² = +0.1291`, and `corr(resid0, C26 − C31) = +0.8602`!
   - **Takeaway:** `WEFT-Audit`'s `dd-resid` + Assay-Bias Attribution Guard directly catches and localizes the exact published `10.0 bp` Kendall et al. (2025) biotin-tether phasing artifact!
+
+---
+
+## Entry 5 — Habitat #3 Primary + Secondary: HARPE DPR (`DEV 121,930`) & ENCODE K562 PRO-cap (`DEV chr8`, `17a2ec0`)
+- **Scripts & Artifacts:**
+  - `pilot/cp1_habitat3_score_dev.py` (`557.0s` RTX 4070 CUDA, `Puffin` + `ProCapNet fold_3` verified holding out `chr7,8,9` test & `chr10,11,12` val per `Fig1_model_intro_performance.ipynb:971-984`) → `results/cp1_habitat3_scoring_meta.json`.
+  - `pilot/cp1_habitat3_audit_dev.py` (`205.3s`, frozen `cluster_test.py` at `4ea8151`, `B = 2,000`, `500` cluster-respecting macro-blocks `C_eff = 498.1`, Steer-29 contiguous-block 5-fold Nested-CV Booster, committed `compute_power_certificate`) → `results/cp1_habitat3_harpe_dev.json`.
+- **Results — Primary HARPE DPR (`CAL 30,250` → `DEV 121,930`, `corr(rep1, rep2) = 0.3036` → noise-ceiling `R² ≈ 0.466`):**
+  - **`Puffin (procap_tss)` (CAL-stronger model):**
+    - `R²_CAL(η0) = 0.2213 >= 0.15` (**PASS!**), `R²_DEV: F0=0.2154 → F1A=0.2282 → F2=0.2656`.
+    - **Floor 2 (Order-1, `+17..+35`):** `19/19` positions FWER-flagged (`max_T = 1,820.1` at `+17`, `p_min = 0.0005`).
+    - **Floor 3 (Order-2, all `171` pairs, strictly above Floors `0+1A+2`):** **`78/171` pairs FWER-flagged** (`18/18` adjacent dinucleotides + **`60` non-adjacent long-range pairs**), `max_T = 2,324.2` (`[+17,+18]`), `p_min = 0.0005`, `λ̂ = 3.48`!
+    - **Nested-CV Booster (`Steer 29` zero-leakage):**
+      - **`above_floor2_f3_only_pure_epistasis`: `R² 0.26558 → 0.29983`, `ΔR² = +0.03425` (`6.85×` the `0.005` strict Habitat #3 Gate B bar!!)**
+      - `above_floor1a_f23_pool`: `R² 0.22819 → 0.31762`, `ΔR² = +0.08942` (`17.9×` bar); **`floor1_share = 0.1250`** (`<< 0.90` PASS!).
+      - Replicate concordance guard: independently positive on `rep1` (`+0.0420`) AND `rep2` (`+0.0262`).
+      - Power certificate: `N_eff = 120,027` (`Order-1`, `MDE_80% = 0.0305σ`), `115,514` (`Order-2`, `MDE_80% = 0.0902σ`).
+  - **`ProCapNet fold_3 (tss_log)`:**
+    - `R²_CAL(η0) = 0.1737 >= 0.15` (**PASS!**), `R²_DEV: F0=0.1706 → F1A=0.1913 → F2=0.2539`.
+    - **Floor 3 (Order-2):** **`86/171` pairs FWER-flagged** (`18` adjacent + `68` long-range), `max_T = 2,298.8`, `p_min = 0.0005`.
+    - **Nested-CV Booster:** **`above_floor2_f3_only_pure_epistasis` `ΔR² = +0.03874` (`7.75×` bar!)**, `above_floor1a_f23_pool` `ΔR² = +0.11022`, `floor1_share = 0.1582`.
+  - **Paired `dd-audit` (`ProCapNet fold_3` vs `Puffin`) & Cross-Assay Double Dissociation:**
+    - On **HARPE DPR `DEV`:** `Puffin` beats `ProCapNet fold_3` by **`ΔR² = +0.0448`** (`T = 952.1`, `p = 0.0005`); `dd-resid` flags `19/19` Order-1 positions (`max_T = 6,117.3` at `+35, +33, +18, +28, +32, +30` — exact DPE `+28..+34` & MTE `+18..+22`!) and **`154/171` Order-2 pairs** (`max_T = 1,573.8` at `[+28,+29]`)! `dd-Booster` above `Puffin` `η1a`: **`ΔR² = +0.09165`** (`0.22819 → 0.31985`).
+    - On **Secondary Endogenous ENCODE K562 PRO-cap (`DEV chr8`, `1,078` peaks, `118` `1-Mb` blocks, Order-1 only):** **`ProCapNet fold_3` (`R²_DEV = 0.2866`) crushes `Puffin` (`R²_DEV = 0.1871`) by `ΔR² = +0.0995` (`T = 17.13`, `p = 0.0005`)**, and both models are clean on 21-bp peak-center Order-1 residuals (`0` flagged; `p = 0.517` / `0.144`)!
+- **Gate B Verdict (Habitat #3):** **`HABITAT_3_GATE_B_PASS = True`** — **CLEARS ALL FOUR STRICT GATE B CONDITIONS BY `6.85×–18×`** (including the strict Habitat #3 Floor-3-above-Floor-2 epistasis requirement `ΔR² = +0.03425 >= 0.005` AND `dd-audit` `p = 0.0005`)!
