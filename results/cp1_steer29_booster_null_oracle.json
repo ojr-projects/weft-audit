@@ -1,0 +1,44 @@
+{
+  "purpose": "Pass 6 Steer 29: R=50 contiguous-block Nested-CV Booster null check with leaky full-data-screen broken oracle",
+  "seed_tag": "weft-audit-steer29-booster-v1",
+  "R": 50,
+  "criterion": "infold_mean_delta <= 0.0 AND leaky_oracle_mean_delta > 0.0 AND paired_t(leaky - infold) >= 3.0",
+  "arms": {
+    "gaussian_harpe_cal": {
+      "arm": "gaussian_harpe_cal",
+      "family": "gaussian",
+      "metric": "delta_R2",
+      "R": 50,
+      "alpha_screen": 0.2,
+      "infold_mean_delta": -0.000508,
+      "infold_frac_positive": 0.02,
+      "infold_mean_n_selected": 0.116,
+      "leaky_oracle_mean_delta": 0.000104,
+      "leaky_oracle_frac_positive": 0.12,
+      "leaky_oracle_mean_n_selected": 0.14,
+      "paired_t_leaky_minus_infold": 4.132,
+      "infold_pass": true,
+      "leaky_oracle_failed_as_required": true,
+      "arm_pass": true
+    },
+    "nb_procap_cal_chr10": {
+      "arm": "nb_procap_cal_chr10",
+      "family": "nb",
+      "metric": "delta_LL_bits",
+      "R": 50,
+      "alpha_screen": 0.2,
+      "infold_mean_delta": -0.001257,
+      "infold_frac_positive": 0.06,
+      "infold_mean_n_selected": 0.18,
+      "leaky_oracle_mean_delta": 0.000493,
+      "leaky_oracle_frac_positive": 0.2,
+      "leaky_oracle_mean_n_selected": 0.24,
+      "paired_t_leaky_minus_infold": 4.23,
+      "infold_pass": true,
+      "leaky_oracle_failed_as_required": true,
+      "arm_pass": true
+    }
+  },
+  "STEER_29_PASS": true,
+  "elapsed_s": 3.55
+}

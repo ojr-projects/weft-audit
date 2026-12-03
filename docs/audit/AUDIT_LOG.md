@@ -624,3 +624,127 @@ The median keeps rising to 5 Mb and then flattens, so 2-Mb blocks leave roughly 
 - **Effect.** Item (i) of Steer 23 is settled: the kill is not invoked and `CP0b` continues. The option put to O.J.R. was "ratify the continuation and the 2-Mb unit", so I read the decision as covering the 2-Mb clustering unit for Habitat #1. If O.J.R. meant otherwise, O.J.R. corrects it here.
 - **Still open under Steer 23.** Item (ii), the committed run ledger. Item (iii), the wording of §1.4 on what a kill-level result on a real null permits; the builder drafts it from this decision and O.J.R. confirms it.
 - **Unchanged.** Steers 24, 25, 26 and 27 stand as tagged. `CP0b` does not clear to `CP1-T1` until they are verified in the next pass. This is a ratification, not a waiver; no steer is tagged `[WAIVED — O.J.R.]`.
+
+---
+
+## Pass 6 — `CP0b` Pass-5 Remediation (2026-12-03)
+
+- **Audited commits:** `be1bb6d` (remediation code and specs), `822b02f` (halted run `r2-confirm-v1`), `4ea8151` (Option A), `1c7053d` (run `r2-confirm-v2` and governance), read at HEAD `fc963d4`, which adds only `docs/audit/HANDOFF_CP0B_R2.md`. Tracked tree clean before and after my inspection.
+- **Verdict:** **`CP0b` clears to `CP1-T1` (local, `DEV` only, no AWS) once O.J.R. records one line (Steer 28).** Gate A passes as recorded, and I reproduced five of its cells exactly from the committed seed. Steers 24, 25 and 27 are closed. Steer 23 is closed except for O.J.R.'s own record. Steer 26 is closed except for the Booster null check, which cannot fail; that is Steer 29, and it blocks Booster figures only. Steer 30 lists small items.
+- **Steer 2:** waived by O.J.R.; not re-examined.
+
+### Execution checks
+
+| Check | Result | Basis |
+|---|---|---|
+| Zero positive `DEV` outcome reads | **Pass** | Every outcome reader in `cp0b_run_nulls.py` skips non-`CAL` rows before parsing. `DEV` reads are: PRO-cap replicate counts on `chr8` (Suite 2, as specified, no predictions joined); sequence-only windows from the `chr22` accessibility BED (Suites 1, 5, 6, 7b); manifest coordinates on `chr3`/`chr5` in `cp0b_stage_assets.py` (block counts, no outcome column exists in that file). |
+| `VAULT_FINAL` sealed | **Sealed** | Exclusion test is the first statement in every parser loop of both changed scripts. No vault file is opened. |
+| 24/24 manifest SHA256 | **Pass** | `sha256sum -c splits/SHA256SUMS.txt` in WSL: 24 of 24 `OK`. No manifest changed since Pass 5. |
+| Zero Rust, AWS, `GSE296340` | **Pass** | No `.rs` or Cargo file; no AWS client code; the only `GSE296340` strings are statements that none is staged. |
+| Gate A as recorded | **Pass** | `results/cp0b_null_suites_final.json`: seed tag `weft-audit-cp0b-r2-confirm-v2`, 23 of 23 cells at `R=200`, no expansions, `"GATE_A_PASS": true`. One file, written by the runner; the command line is in it. |
+| Run on frozen code | **Consistent** | `4ea8151` committed 18:27:14; result file written 18:34; `1c7053d` committed 18:36:49. Stage times in the file sum to about six minutes. `1c7053d` and `822b02f` change no code. |
+
+### Files read in full this pass
+`docs/audit/HANDOFF_CP0B_R2.md`, `docs/audit/CP0B_RUN_LEDGER.md`, `AUDIT_STATE.md`, `pilot/cp0b_run_nulls.py`, `src/weft_audit/cluster_test.py`, `results/cp0b_staged_assets.json`.
+
+### Read in part or as diff
+Diff `6eb6457..fc963d4` for `docs/NULL_SUITES_SPEC.md`, `docs/FOUR_FLOOR_SPEC.md`, `src/weft_audit/booster_and_power.py`, `glm_floors.py`, `__init__.py`, `pilot/cp0b_stage_assets.py`, `splits/SPLIT_PROTOCOL.md`, `docs/PROVENANCE_AND_ESTIMANDS.md`, `README.md`, `ROADMAP.md` (long lines truncated). Diff `822b02f..4ea8151` for the runner. `results/cp0b_null_suites_final.json` at HEAD and at `822b02f`, through a script that prints every cell, the Check 8 arms, the Steer 26 block and the gate summary. `AGENTS.md` §2. Booster lines of `ROADMAP.md`. `_raw_composition_4` and `composition_basis_12df` in `glm_floors.py`.
+
+### Read-only inspection I ran (scripts kept outside the repo; nothing written to it)
+- **Reproduction from the committed seed.** I imported the committed runner and re-ran Suite 1 (three cells) and Suite 7a (two cells) on `weft-audit-cp0b-r2-confirm-v2`.
+- **Halted seed under the fixed code.** Suite 1 on `weft-audit-cp0b-r2-confirm-v1` with `4ea8151` code.
+- **Larger runs on my seeds.** Suite 1 at `R=1000` on two seed tags. Suite 7a at `R=1000` on one.
+- **Booster null check.** Synthetic nulls of the committed shape (4,000 sites, 36 features, 5 folds, screen at 0.10), 12 trials of 40 replicates each, for the committed in-fold selector and for two leaky selectors that screen on all the data.
+- **Rank of the composition basis** and the effect of the unchecked QR in the Floor-2 projection, on synthetic sequences.
+
+### Not read
+`docs/NULL_SUITES_SPEC.md` and `docs/FOUR_FLOOR_SPEC.md` outside the diff; `glm_floors.py` outside the diff and the two functions named; `pilot/cp0b_score_splicemap_cal*.py` (unchanged since Pass 5); `be1bb6d`'s version of the runner as a separate file (it differs from HEAD only by the Check 8 hunk in `4ea8151`); `docs/BLUEPRINT.md`, `DEV_INSIGHTS.md`, `META_PLAN.md`; manifests; model code. I did not re-run Suites 2, 3, 4, 5, 6, 7b, Check 8 or the Steer 26 block; those figures are taken from the committed file. No run before `confirm-v6` exists to read.
+
+### Inference (from reasoning, unverified)
+- That O.J.R. approved Option A and confirmed the §1.4 wording. Only the builder's documents say so. See Steer 28.
+- Orderings drawn from file modification times and commit times.
+- Binomial tail figures marked "about" are normal approximations.
+- That the gap between the adjusted and unadjusted Suite 7a cells comes from the null construction and not from residual megabase dependence. The mechanism is in Steer 30; I did not test it separately.
+
+---
+
+### Verification of Pass 5 steers
+
+| # | Tag | Pass 6 status | Basis |
+|---:|---|---|---|
+| 23(i) | `[BLOCKING]` | **`VERIFIED_CLOSED`** | O.J.R.'s decision is in this log. |
+| 23(ii) | `[BLOCKING]` | **`VERIFIED_CLOSED`** | `CP0B_RUN_LEDGER.md` lists nine runs with seed tags, the change before each, and per-cell results. It states plainly that runs 1–6 were deleted and are reported from session logs, so they cannot be checked. Runs 7–9 are in git. |
+| 23(iii) | `[BLOCKING]` | **Text present; O.J.R.'s confirmation not on record — carried in Steer 28** | §1.4 now has an escalation rule for real nulls that detect an under-sized clustering unit. |
+| 24 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | §3 registers `R8=200` with the same expansion step as §1.4. Check 8 now runs six arms. The Habitat #1 arm is what the steer asked for: real 2-Mb blocks, circular-shifted Pangolin residuals. The other two arms are weaker than described (Steer 30). One committed file reads `GATE_A_PASS: true`; the separate `R=250` file is deleted. |
+| 25 | `[BLOCKING]` | **`VERIFIED_CLOSED`** | `summarize_cell` has no fixed outcome; every oracle is computed. Four low-dependence arms are labelled `reference_only` and measured at 6, 13, 13 and 4 of 200. SpliceMap Suites 3a and 4a use the circular shift. Suite 7a's primary cell is unadjusted, with the adjusted figure alongside. Suite 2 reports both versions (6 and 9 of 200). Suite 4's oracle in the spec is now the one in the code, and it fails (0.61, 1.00, 0.685). |
+| 26 | `[BLOCKING]` | **`VERIFIED_CLOSED` except the Booster null check — carried in Steer 29** | Selection and ridge tuning run inside each training fold; NB returns log-likelihood in bits. The `src/` block-local path matches the Suite 3b code to `1.7e-14` on 150,000 rows, and the two paths are independent code, so this check can fail. Suite 4c refits Floors 0, 1A, 1B and 2 on a continuous Pangolin score with real 1-Mb GC: 9/200 at Floor 2, 6/200 at Floor 3. |
+| 27 | `[WORDING]` | **`VERIFIED_CLOSED`** | All ten items are addressed. Residue is in Steer 30. |
+
+### My reproduction and larger runs
+
+| Cell | Committed (`v2` seed) | My re-run, same seed | Other runs under `4ea8151` code |
+|---|---|---|---|
+| Suite 1 Gaussian | 6/200, `λ̂` 1.013 | 6/200, 1.0132 | halted seed 6/200; my seeds 46 and 44 of 1,000 |
+| Suite 1 Bernoulli | 10/200, 1.005 | 10/200, 1.0046 | halted seed 17/200; my seeds 65 and 53 of 1,000 |
+| Suite 1 NB | 6/200, 1.012 | 6/200, 1.0119 | halted seed 9/200; my seeds 60 and 40 of 1,000 |
+| Suite 7a `dd-loss` | 7/200, 0.875 | 7/200, 0.8754 | my seed 27/1,000 |
+| Suite 7a `dd-resid`, unadjusted | 12/200, 1.092 | 12/200, 1.0918 | my seed 69/1,000, `λ̂` 1.077 |
+| Suite 7a `dd-resid`, adjusted | 9/200 | 9/200 | my seed 54/1,000, `λ̂` 0.985 |
+
+- **The committed numbers are real.** Five cells and the adjusted diagnostic reproduce to the last digit.
+- **Option A does what the ledger says.** On the halted seed, Suite 1 went from 13, 21 and 14 of 200 to 6, 17 and 9 with only the projection changed. Pooled over my two seeds the rates are 0.045, 0.059 and 0.050.
+- **Suite 1 Bernoulli is still slightly high.** All runs under the fixed code give 145 of 2,400, or 0.060. That is inside the gate's tolerance and I do not treat it as a failure.
+
+### What the code gets right
+- **Option A is principled.** The projection removes exactly the column space Floor 1A fits, because the composition basis is a per-feature cubic and re-standardising on `DEV` does not change its span. It mirrors what Floor 3 already did. It uses no `DEV` outcome.
+- **The halt was handled properly.** The builder committed the failing file unchanged at `822b02f` before touching code, and the fix is a separate commit.
+- **Seeds and expansion logic** are unchanged from Pass 5 and correct. The pooled `λ̂` is now the pooled median the spec defines.
+
+### Steer 28 `[BLOCKING]` (new; O.J.R.'s record) — The second kill-level result was cleared on an approval that exists only in the builder's words
+- **What happened.** `r2-confirm-v1` put `suite1_bernoulli` at 21/200. §1.4 as amended that same day sends a kill-level cell to O.J.R. only when a real null detects an under-sized clustering unit "rather than an estimator failure". This cell is semi-synthetic and the cause was an estimator failure. By the text, it is a kill. It is also the third change to the estimator, where §1.3 allows two.
+- **What the documents claim.** The ledger, handoff, `AUDIT_STATE.md` and `ROADMAP.md` say O.J.R. approved Option A and confirmed the §1.4 wording. Nothing in O.J.R.'s words records either. O.J.R. relayed the Pass 6 prompt, which names Option A, without objection. I take that as consistent with approval and not as the record.
+- **Required.** (i) O.J.R. records, here or through me, that Option A and the §1.4 wording were approved. Clearance takes effect on that line. (ii) The builder rewrites §1.3 and §1.4 to state the rule as it now operates: any kill-level cell means halt, commit the failing run, and O.J.R. decides. The repair count should read three. Item (ii) is due with the next handoff.
+
+### Steer 29 `[BLOCKING]` (new; scoped — blocks Booster gain figures, not `CP1-T1` entry) — The Booster null check passes a leaky selector
+- **The check.** Mean out-of-fold gain over 40 null replicates must be at most 0.001 `ΔR²` (0.0005 bits for NB). No broken version is run against it.
+- **What I measured.** On synthetic nulls of the same shape, the committed in-fold selector gives a mean gain of −0.0003 and passes 12 trials of 12. A selector that screens on all the data gives +0.00016, a consistent optimistic bias, and also passes 12 of 12. A cruder one that takes the top five features unpenalised gives +0.0009 and still passes 7 of 12.
+- **Why it matters.** The check exists to prove there is no selection leak, and it cannot see one. The implementation itself is in-fold as I read it, so this is a gap in the evidence, not a known bug.
+- **Required, before any Booster gain is reported from `DEV`.** Run a full-data-screen oracle on the same replicates and register a criterion that it fails and the in-fold selector passes. The sign of the mean separates them cleanly in my runs. Use the replicate count the spec states (§4 says 50; the code runs 40). Assign folds to contiguous runs of blocks instead of alternating neighbours, since Habitat #1 dependence reaches past one 2-Mb block.
+
+### Steer 30 `[WORDING]` (new) — Small items, due with `HANDOFF_CP1_T1.md` unless marked
+- **Suite 7a's primary cell is not a clean null, and my Pass 5 view was wrong.** I said the pre-flip adjustment was unnecessary on 200 replicates. On 1,000 the unadjusted cell rejects at 0.069 and the adjusted one at 0.054. Across every run in git plus mine: 130 of 1,900 unadjusted (0.068), 92 of 1,700 adjusted (0.054). The two SpliceAI replicates differ slightly in their sequence-linear component. Flipping that fixed difference per 10-Mb super-block gives 2-Mb blocks in one super-block a shared sign, which the test rightly reads as dependence. The adjusted cell is the cleaner test of the 2-Mb unit, and it is calibrated. Record this in the spec. O.J.R. or the builder may make the adjusted cell primary; both must stay reported. Left as is, a future 200-replicate run has about a one-in-five chance of landing in the expansion band on this cell.
+- **Floor-2 projection has no rank check.** The composition basis has rank 9, not 12, because AT% is one minus GC%. The unchecked QR returns three extra directions, each concentrated on a single site (74–98% of its mass in my test), so three sites are largely removed from every Floor-2 score. Size is unaffected. Floor 3 already filters by rank; use the same filter. Do this at the next change to the test code, which needs a fresh-seed confirmation anyway, and not as a lone edit before `CP1-T1`.
+- **Check 8, Habitat #3 arm** groups clusters into 200 macro-blocks (`cl_inv % 200`). The spec and handoff call these real `seq_cluster` blocks. Correct the wording or run the real unit.
+- **Check 8, Habitat #2 arm** is 19,848 strided sites, about 28 per block, with an any-allele indicator treated as Gaussian and a measured design effect of 1.0. It does not exercise the habitat's dependence. Its null rates were 15 and 16 of 200, at the edge of the rule. Label it a subsample check. Any power figure quoted for Habitat #2 carries that limit.
+- **The power recipe lives in the runner.** Projection of the target, empirical design effect and empirical critical value are computed in `_eval_check8_arm`, not in `src/`. A power certificate printed at `CP1-T1` must come from the same recipe in committed code.
+- **Suite 1 Bernoulli** runs at about 0.06 after the fix. Record it and re-check at `CP2`.
+- **Run-to-run spread.** `r2-confirm-v1` had five of 23 cells at 17 or more; `r2-confirm-v2` has none. Two of the five are order-2 cells that Option A does not touch, and both cleared on expansion. I found no cause beyond chance; note it in the ledger.
+- **Ledger.** The Option A diagnosis quotes a synthetic check (`λ` 1.039 against 1.010) with no committed script. My halted-seed re-run above supports the diagnosis; cite a script or drop the figure.
+- **`DEV` file opened by uncommitted code.** `cp0b_staged_assets.json` was written at 17:11 and `cp0b_stage_assets.py`'s new `DEV`-manifest reader was first committed at 17:31. Coordinates only, no outcomes. The handoff's statement that every script touching a `DEV` file was committed before it ran is not true for this one; correct it.
+- **Mismatches.** Booster null: 40 replicates in code, 50 in §4. Parity check: 764 blocks in the file, "all 785" in the handoff. `AUDIT_STATE.md` counts one new estimator and names four.
+- **Suite 2 depth.** The files now show Rep 2 is 7.6 times deeper genome-wide, while the fitted scaling implies 16.7 times at peaks. The spec restates the gap without explaining it. Both versions of Suite 2 pass, so this is a note.
+- **Runner tidiness.** Line 804 contains a dead conditional. Suite 4c tests Floor 3 on a 15-bp sub-window while the nuisance floors were fitted on 21 bp.
+
+### Pass 6 summary
+
+| # | Tag | Status after Pass 6 | Blocks |
+|---:|---|---|---|
+| 1, 3–22 | — | `VERIFIED_CLOSED` (Passes 2–5) | — |
+| 2 | `[WAIVED — O.J.R.]` | `WAIVED (O.J.R.)` | — |
+| 23 | `[BLOCKING]` | `VERIFIED_CLOSED` ((iii) record carried in Steer 28) | — |
+| 24 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 25 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 26 | `[BLOCKING]` | `VERIFIED_CLOSED` (Booster null check carried in Steer 29) | — |
+| 27 | `[WORDING]` | `VERIFIED_CLOSED` | — |
+| 28 | `[BLOCKING]` | `OPEN` (new; O.J.R.'s record) | `CP1-T1` entry, until item (i) is recorded |
+| 29 | `[BLOCKING]` | `OPEN` (new, scoped) | Booster gain figures from `DEV` |
+| 30 | `[WORDING]` | `OPEN` (new) | due with `HANDOFF_CP1_T1.md` |
+
+**Ruling.** `CP0b` clears to `CP1-T1` when Steer 28(i) is recorded. `CP1-T1` stays local and `DEV`-only, with no AWS, `VAL_DEV` or `VAULT_FINAL` access, and ends at the audited halt in `HANDOFF_CP1_T1.md`. Booster gains wait for Steer 29. The test code in `src/weft_audit/cluster_test.py` stays frozen at `4ea8151` through `CP1-T1`; any change to it needs a fresh-seed confirmation first.
+
+### O.J.R. decision on Steer 28 (recorded by the auditor, 2026-12-03, after Pass 6)
+- **Question put to O.J.R.:** whether O.J.R. approved Option A (the Floor-2 projection orthogonal to the Floor-1A composition basis, commit `4ea8151`) after the halted run `r2-confirm-v1`, and confirmed the amended §1.4 kill-rule wording.
+- **Decision, in O.J.R.'s words:** "Yes I did approve both".
+- **Effect.** Item (i) of Steer 28 is settled, and with it the record owed under Steer 23(iii). **`CP0b` clears to `CP1-T1`** on the terms of the Pass 6 ruling: local, `DEV` only, no AWS, no `VAL_DEV` or `VAULT_FINAL` access, ending at the audited halt in `HANDOFF_CP1_T1.md`, with `src/weft_audit/cluster_test.py` frozen at `4ea8151`.
+- **Still open.** Steer 28(ii): the builder rewrites §1.3 and §1.4 to the rule as it now operates, due with the next handoff. Steer 29 `[BLOCKING]`, scoped: no Booster gain figure from `DEV` until the null check has an oracle that fails. Steer 30 `[WORDING]`: due with `HANDOFF_CP1_T1.md`.
+- **Unchanged.** This is a confirmation of an approval, not a waiver; no steer is tagged `[WAIVED — O.J.R.]` by it.

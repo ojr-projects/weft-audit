@@ -133,7 +133,10 @@ def nested_cv_sparse_booster(
     eta_base = np.asarray(eta_base, dtype=np.float64)
     X_cand = np.asarray(X_cand, dtype=np.float64)
     uniq_b, inv_b = np.unique(blocks, return_inverse=True)
-    fold_of_block = np.arange(len(uniq_b)) % n_folds
+    # Steer 29: Assign folds to CONTIGUOUS runs of sorted blocks (not alternating neighbors!) so
+    # multi-block spatial dependence (e.g. Habitat #1 2-5 Mb) cannot leak across adjacent fold boundaries!
+    n_b = len(uniq_b)
+    fold_of_block = np.minimum((np.arange(n_b) * n_folds) // max(n_b, 1), n_folds - 1)
     folds = fold_of_block[inv_b]
     eta_oof = eta_base.copy()
     n_selected_per_fold = []
