@@ -1,0 +1,78 @@
+{
+  "sandbox_diagnostic": "Habitat #1 +/-100bp Extended Context & SpliceAI vs Pangolin Contrast",
+  "views": {
+    "5ss_donor": {
+      "pangolin": {
+        "r2_dev_eta0": 0.4319,
+        "r2_dev_eta1b": 0.43109,
+        "extended_201bp_booster_above_f1b": {
+          "metric": "delta_R2",
+          "base": 0.431091,
+          "boosted": 0.430813,
+          "delta": -0.000278,
+          "n_selected_per_fold": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "spliceai": {
+        "r2_dev_eta0": 0.38624,
+        "r2_dev_eta1b": 0.38527,
+        "extended_201bp_booster_above_f1b": {
+          "metric": "delta_R2",
+          "base": 0.385268,
+          "boosted": 0.385163,
+          "delta": -0.000105,
+          "n_selected_per_fold": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    "3ss_acceptor": {
+      "pangolin": {
+        "r2_dev_eta0": 0.51621,
+        "r2_dev_eta1b": 0.51644,
+        "extended_201bp_booster_above_f1b": {
+          "metric": "delta_R2",
+          "base": 0.516442,
+          "boosted": 0.516281,
+          "delta": -0.000161,
+          "n_selected_per_fold": [
+            1,
+            0,
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "spliceai": {
+        "r2_dev_eta0": 0.45935,
+        "r2_dev_eta1b": 0.45798,
+        "extended_201bp_booster_above_f1b": {
+          "metric": "delta_R2",
+          "base": 0.457983,
+          "boosted": 0.45801,
+          "delta": 2.8e-05,
+          "n_selected_per_fold": [
+            1,
+            0,
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "elapsed_s": 19.58
+}
