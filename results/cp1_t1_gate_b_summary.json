@@ -1,0 +1,103 @@
+{
+  "checkpoint": "CP1-T1",
+  "split_scope": "DEV_ONLY (CAL for Floors 0-2; VAL_DEV & VAULT_FINAL physically sealed)",
+  "frozen_cluster_test_commit": "4ea8151",
+  "steer_29_booster_null_oracle": {
+    "STEER_29_PASS": true,
+    "gaussian_infold_mean_dR2": -0.000508,
+    "gaussian_leaky_oracle_mean_dR2": 0.000104,
+    "gaussian_paired_t": 4.132,
+    "nb_infold_mean_dLL": -0.001257,
+    "nb_leaky_oracle_mean_dLL": 0.000493,
+    "nb_paired_t": 4.23
+  },
+  "primary_gating_habitats": {
+    "habitat_1_gtex_splicemap": {
+      "GATE_B_PASS": false,
+      "5ss_pangolin_r2_cal": 0.40664,
+      "5ss_pangolin_r2_dev": 0.4319,
+      "5ss_pangolin_f2_p": 0.18791,
+      "5ss_pangolin_f3_p": 0.0065,
+      "5ss_pangolin_f3_n_flagged": 1,
+      "5ss_pangolin_booster_dR2": 0.0,
+      "5ss_dd_loss_dR2_pg_minus_sa": 0.04566,
+      "5ss_dd_resid_n_flagged": 4,
+      "3ss_pangolin_r2_cal": 0.53847,
+      "3ss_pangolin_r2_dev": 0.51621,
+      "3ss_pangolin_booster_dR2": -5.4e-05,
+      "3ss_dd_loss_dR2_pg_minus_sa": 0.05686,
+      "3ss_dd_resid_n_flagged": 7,
+      "sandbox_ext_201bp_pangolin_5ss_dR2": -0.000278,
+      "sandbox_ext_201bp_pangolin_3ss_dR2": -0.000161,
+      "failing_condition": "cond4_booster_delta_r2_ge_0005 (Pangolin locally saturated on +/-100 bp native GTEx sites; dd-audit strongly detects Pangolin > SpliceAI)"
+    },
+    "habitat_2_1000g_germline": {
+      "GATE_B_PASS": false,
+      "cal_floor0_dLL_bits_per_site": 0.012786,
+      "dev_floor0_dLL_bits_per_site": 0.012986,
+      "f2_order1_block_local_p": 0.0005,
+      "f2_order1_n_flagged": 17,
+      "f3_hoeffding_orth_p": 0.0005,
+      "f3_hoeffding_orth_n_flagged": 16,
+      "v1_pooled_booster_dLL_bits_per_site": 0.000329,
+      "v2_centered_6class_booster_dLL_bits_per_site": 0.000557,
+      "v2_total_bits_gained_chr22": 14057.8,
+      "v2_floor1_share": 0.2077,
+      "roulette_v5_2_insample_ref_common_site_dLL": 0.00124,
+      "gate_b_check": {
+        "cond1_cal_delta_ll_ge_0002": true,
+        "cond2_w_eff_ge_2000": true,
+        "cond3_fwer_sig_f2_or_orth_f3": true,
+        "cond3_floor1_share_lt_090": true,
+        "cond4_booster_delta_ll_ge_0002_bits_per_site": false,
+        "HABITAT_2_GATE_B_PASS": false
+      }
+    },
+    "habitat_3_harpe_dpr": {
+      "GATE_B_PASS": true,
+      "puffin_r2_cal": 0.22133,
+      "puffin_r2_dev": 0.21542,
+      "puffin_f3_n_flagged_of_171": 78,
+      "puffin_pure_f3_epistasis_booster_dR2": 0.03425,
+      "puffin_f23_booster_dR2": 0.089424,
+      "puffin_floor1_share": 0.125,
+      "procapnet_r2_cal": 0.17371,
+      "procapnet_r2_dev": 0.17059,
+      "procapnet_f3_n_flagged_of_171": 86,
+      "procapnet_pure_f3_epistasis_booster_dR2": 0.038735,
+      "dd_loss_dR2_pcn_minus_puffin": -0.04483,
+      "dd_resid_o1_n_flagged": 19,
+      "dd_resid_o2_n_flagged": 154,
+      "dd_booster_above_better_single_dR2": 0.091654,
+      "gate_b_check": {
+        "cond1_r2_cal_ge_015": true,
+        "cond2_n_eff_ge_2000": true,
+        "cond3_fwer_sig": true,
+        "cond3_floor1_share_lt_090": true,
+        "cond4_booster_delta_r2_ge_0005": true,
+        "HABITAT_3_GATE_B_PASS": true
+      }
+    }
+  },
+  "non_gating_secondary_and_controls": {
+    "secondary_encode_k562_procap_chr8": {
+      "puffin_r2_dev": 0.18708,
+      "procapnet_fold3_r2_dev": 0.28655,
+      "dd_loss_dR2_pcn_minus_puffin": 0.09947,
+      "dd_loss_p_val": 0.0005
+    },
+    "control_5b_basu_loopseq_assay_bias": {
+      "DNAcycP_r2_dev_C0": 0.85929,
+      "DNAcycP2_r2_dev_C0": 0.79629,
+      "dd_resid_p_min": 0.0005,
+      "dd_resid_n_flagged": 10,
+      "dd_resid_dominant_period_bp": 10.0,
+      "dd_resid_k5_10bp_power_frac": 0.1658,
+      "corr_P2_minus_P1_with_C26_minus_C31": -0.19476,
+      "DNAcycP2_vs_C26_f2_n_flagged": 46,
+      "DNAcycP2_vs_C26_corr_resid0_tether": 0.86015
+    }
+  },
+  "n_primary_habitats_passed": 1,
+  "TIER1_GATE_B_VERDICT": "NARROW_OR_PIVOT_HALT_AWS_CONSULT_OJR"
+}

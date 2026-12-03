@@ -1,0 +1,246 @@
+{
+  "habitat": "Habitat #2 Canonical v2 \u2014 1000G 30x DEV chr22 (Hoeffding+Orth Floor-3 & Centered 6-Class MutType Booster)",
+  "seed_tag": "weft-audit-cp1-t1-hab2-v2",
+  "declared_cal_chr16_fit_dev_chr22_eval_only": true,
+  "declared_val_dev_chr18_and_vault_chr20_untouched": true,
+  "n_cal_sites": 57614966,
+  "n_dev_sites": 25242707,
+  "n_dev_100kb_blocks": 353,
+  "cal_floor0_delta_ll_vs_intercept_bits_per_site": 0.012786,
+  "dev_total_fisher_weight_w2": 635322.2,
+  "ll_bits_per_site": {
+    "floor0_baymer_recal": -0.173622,
+    "floor1b_baymer_plus_reg": -0.173476,
+    "cal_fitted_floor2": -0.173451,
+    "v2_centered_6class_booster_oof": -0.17292
+  },
+  "delta_ll_bits_per_site": {
+    "v1_pooled_scalar_booster_above_f1b": 0.000329,
+    "v2_centered_6class_booster_above_f1b": 0.000557,
+    "v2_total_bits_gained_on_chr22": 14057.8,
+    "v2_vs_v1_ratio": 1.69
+  },
+  "floor1_share": 0.2077,
+  "floor3_hoeffding_order1_orth_block_local": {
+    "n_pairs_tested": 32,
+    "p_min": 0.0005,
+    "max_T_obs": 80.02,
+    "lambda_hat": 3.4282,
+    "n_flagged_fwer_005": 16,
+    "top_flagged": [
+      {
+        "offset_pair": [
+          -5,
+          -3
+        ],
+        "T_obs": 80.02,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          3,
+          5
+        ],
+        "T_obs": 76.96,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -1,
+          1
+        ],
+        "T_obs": 68.84,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          4,
+          5
+        ],
+        "T_obs": 57.9,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          7,
+          8
+        ],
+        "T_obs": 49.36,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -5,
+          -4
+        ],
+        "T_obs": 48.46,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          1,
+          2
+        ],
+        "T_obs": 47.03,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -6,
+          -5
+        ],
+        "T_obs": 42.57,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          3,
+          4
+        ],
+        "T_obs": 39.29,
+        "p_adj_wy": 0.0005
+      },
+      {
+        "offset_pair": [
+          -7,
+          -6
+        ],
+        "T_obs": 36.83,
+        "p_adj_wy": 0.0015
+      },
+      {
+        "offset_pair": [
+          -4,
+          -3
+        ],
+        "T_obs": 36.35,
+        "p_adj_wy": 0.0025
+      },
+      {
+        "offset_pair": [
+          -5,
+          1
+        ],
+        "T_obs": 35.8,
+        "p_adj_wy": 0.0025
+      },
+      {
+        "offset_pair": [
+          -9,
+          -8
+        ],
+        "T_obs": 35.23,
+        "p_adj_wy": 0.0025
+      },
+      {
+        "offset_pair": [
+          6,
+          7
+        ],
+        "T_obs": 34.45,
+        "p_adj_wy": 0.0045
+      },
+      {
+        "offset_pair": [
+          -1,
+          5
+        ],
+        "T_obs": 32.06,
+        "p_adj_wy": 0.01
+      }
+    ]
+  },
+  "per_mutation_class_oof": {
+    "C>T": {
+      "n_units": 11976927,
+      "n_selected_per_fold": [
+        46,
+        45,
+        45,
+        38,
+        23
+      ],
+      "delta_ll_total_bits_chr22": 1031.1,
+      "delta_ll_bits_per_unit": 8.61e-05
+    },
+    "C>A": {
+      "n_units": 11976927,
+      "n_selected_per_fold": [
+        54,
+        51,
+        53,
+        46,
+        40
+      ],
+      "delta_ll_total_bits_chr22": 5260.1,
+      "delta_ll_bits_per_unit": 0.0004392
+    },
+    "C>G": {
+      "n_units": 11976927,
+      "n_selected_per_fold": [
+        52,
+        49,
+        48,
+        49,
+        44
+      ],
+      "delta_ll_total_bits_chr22": 3012.4,
+      "delta_ll_bits_per_unit": 0.0002515
+    },
+    "T>C": {
+      "n_units": 13265780,
+      "n_selected_per_fold": [
+        33,
+        35,
+        34,
+        32,
+        28
+      ],
+      "delta_ll_total_bits_chr22": 1232.0,
+      "delta_ll_bits_per_unit": 9.29e-05
+    },
+    "T>A": {
+      "n_units": 13265780,
+      "n_selected_per_fold": [
+        8,
+        11,
+        9,
+        10,
+        9
+      ],
+      "delta_ll_total_bits_chr22": 2120.8,
+      "delta_ll_bits_per_unit": 0.0001599
+    },
+    "T>G": {
+      "n_units": 13265780,
+      "n_selected_per_fold": [
+        5,
+        6,
+        6,
+        4,
+        8
+      ],
+      "delta_ll_total_bits_chr22": 1401.3,
+      "delta_ll_bits_per_unit": 0.0001056
+    }
+  },
+  "gate_b_check": {
+    "cond1_cal_delta_ll_ge_0002": true,
+    "cond2_w_eff_ge_2000": true,
+    "cond3_fwer_sig_f2_or_orth_f3": true,
+    "cond3_floor1_share_lt_090": true,
+    "cond4_booster_delta_ll_ge_0002_bits_per_site": false,
+    "HABITAT_2_GATE_B_PASS": false
+  },
+  "roulette_v5_2_insample_reference": {
+    "NON_GATING_IN_SAMPLE_REFERENCE_ONLY": true,
+    "warning": "Roulette v5.2 was trained on gnomAD overlapping 1000G chr22; reported strictly as empirical ceiling reference on the EXACT same valid_site subset.",
+    "n_covered_dev_sites": 25240010,
+    "coverage_frac": 0.9999,
+    "baymer_f0_ll_bits_per_site_on_common_sites": -0.17337,
+    "roulette_oof_recal_ll_bits_per_site_on_common_sites": -0.17213,
+    "delta_ll_roulette_minus_baymer_f0_on_common_sites": 0.00124,
+    "elapsed_s": 81.54
+  },
+  "elapsed_s": 1327.88
+}

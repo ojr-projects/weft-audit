@@ -55,11 +55,11 @@ def main():
         "frozen_cluster_test_commit": "4ea8151",
         "steer_29_booster_null_oracle": {
             "STEER_29_PASS": bool(s29["STEER_29_PASS"]),
-            "gaussian_infold_mean_dR2": s29["arms"]["gaussian_harpe_cal"]["mean_delta_infold"],
-            "gaussian_leaky_oracle_mean_dR2": s29["arms"]["gaussian_harpe_cal"]["mean_delta_leaky_oracle"],
+            "gaussian_infold_mean_dR2": s29["arms"]["gaussian_harpe_cal"]["infold_mean_delta"],
+            "gaussian_leaky_oracle_mean_dR2": s29["arms"]["gaussian_harpe_cal"]["leaky_oracle_mean_delta"],
             "gaussian_paired_t": s29["arms"]["gaussian_harpe_cal"]["paired_t_leaky_minus_infold"],
-            "nb_infold_mean_dLL": s29["arms"]["nb_procap_cal_chr10"]["mean_delta_infold"],
-            "nb_leaky_oracle_mean_dLL": s29["arms"]["nb_procap_cal_chr10"]["mean_delta_leaky_oracle"],
+            "nb_infold_mean_dLL": s29["arms"]["nb_procap_cal_chr10"]["infold_mean_delta"],
+            "nb_leaky_oracle_mean_dLL": s29["arms"]["nb_procap_cal_chr10"]["leaky_oracle_mean_delta"],
             "nb_paired_t": s29["arms"]["nb_procap_cal_chr10"]["paired_t_leaky_minus_infold"],
         },
         "primary_gating_habitats": {

@@ -7,21 +7,21 @@
 
 ## Current Status
 - **Track:** `weft-audit` (`WEFT-Audit` — Calibrated Sequential 4-Floor Residual Auditor & Audit Card Registry for DNA/RNA Sequence Models)
-- **Governance Mode:** **`SANDBOX — CP1-T1 ACTIVE ON DEV ONLY`** *(Two-Speed Governance adopted 2026-12-03 in `AGENTS.md` §3: open methodological hillclimbing on `DEV` logged in `LAB_NOTEBOOK.md`, spontaneous fresh internal code/data integrity review subagents, "Stone's Throw" pause, and builder-triggered freeze into `CONFIRMATORY — AUDIT 1`. `VAL_DEV` & `VAULT_FINAL` remain strictly **SEALED**; zero AWS spend before `AUDIT 1` clears; `src/weft_audit/cluster_test.py` stays frozen at `4ea8151` through `CP1-T1` per Pass 6 ruling.)*
-- **Current Checkpoint:** **`CP1-T1` Active** *(Pass 6 + O.J.R. Steer 28(i) cleared `CP0b → CP1-T1` on 2026-12-03! Steer 29 [contiguous-block Booster CV + leaky-oracle null proof] executed FIRST before any `DEV` Booster figure; Steers 28(ii) & 30 due at `HANDOFF_CP1_T1.md` / `HANDOFF_AUDIT_1.md`.)*
-- **AUDIT_DEBT:** **`GREEN — SANDBOX (`DEV` ONLY)`** *(Pass 6 verified Steers 23–27 closed; O.J.R. recorded Steer 28(i) approval in `docs/audit/AUDIT_LOG.md:745–750`.)*
+- **Governance Mode:** **`CONFIRMATORY — AWAITING AUDIT 1 (`HANDOFF_CP1_T1.md`)`** *(Builder-submitted frozen `CP1-T1` candidate per `AGENTS.md` §3 Mode B. **FORBIDDEN while awaiting/resolving `AUDIT 1`:** touching `VAL_DEV` or `VAULT_FINAL`, or launching ANY paid Tier-2 AWS sweeps!)*
+- **Current Checkpoint:** **`CP1-T1` Complete — HALTED FOR `AUDIT 1` & O.J.R. DECISION** *(Strict pre-registered Tier-1 Gate B verdict: **`1 of 3` Primary Habitats passed** → `NARROW_OR_PIVOT_HALT_AWS_CONSULT_OJR`; see `results/cp1_t1_gate_b_summary.json` and `docs/audit/HANDOFF_CP1_T1.md`.)*
+- **AUDIT_DEBT:** **`RED — CONFIRMATORY HALT (AUDIT 1)`** *(Awaiting Claude Fable `AUDIT 1` verification of `CP1-T1` + Steers 28(ii), 29, 30, and O.J.R. scope decision.)*
 - **Last Audited Commit:** `1c7053d` *(Pass 6, `CP0b` Pass-5 remediation audit, 2026-12-03; read at `fc963d4`; see `docs/audit/AUDIT_LOG.md`)*
-- **Compute Target:** Stage 1 (`CP1-T1`) **100% Local WSL2 (`<= 12T / 1h`, `< 10 GB` VRAM, `< 15 GB` scratch)**; Tier-2 AWS GPU (`CP0a-T2` / `CP1-T2`) **LOCKED until `AUDIT 1` clears**!
-- **VAULT_FINAL & VAL_DEV Status:** **`SEALED`** *(Must remain completely untouched throughout `SANDBOX`! Every parser puts the vault exclusion guard as its very first statement; zero uncommitted scripts open held-out files.)*
+- **Compute Target:** Stage 1 (`CP1-T1`) **100% Local WSL2 (ZERO AWS spend!)**; Tier-2 AWS GPU (`CP0a-T2` / `CP1-T2`) **STRICTLY LOCKED**!
+- **VAULT_FINAL & VAL_DEV Status:** **`SEALED`** *(Completely untouched; 24/24 SHA256 manifests verified `OK`; first-line exclusion guard confirmed in every parser loop by independent review subagent `487c6fb7`.)*
 
 ## Two-Speed Governance Trackers (Superseding Mechanical Debt Caps per `AGENTS.md` §3)
 | Tracker | Current State | Governance Rule |
 |---|---|---|
-| Active Mode | **`SANDBOX (DEV ONLY)`** | Open methodological hillclimbing on `DEV`; `VAL_DEV` & `VAULT_FINAL` physically sealed |
-| Frozen Null Engine (`src/weft_audit/cluster_test.py`) | **Frozen at `4ea8151`** | Unchanged through `CP1-T1` per Pass 6 ruling (rank-9 Floor-2 QR deferred to `CP2`) |
-| External Confirmatory Steers (Pass 6) | **28(i) CLOSED; 28(ii) & 29 IMPLEMENTED; 30 IN PROGRESS** | Verified by Claude Fable at builder-submitted `AUDIT 1` (`HANDOFF_CP1_T1.md`) |
-| `CP1-T1` Habitats & Controls Completed (`DEV` only) | **Habitat #1 (done), Habitat #2 `v1` (done), Control #5B (done), Habitat #3 (scoring)** | Logged chronologically in `LAB_NOTEBOOK.md` |
-| Spontaneous Fresh Internal Code/Data Review | **Scheduled post-Habitat #3** | Clean-context subagent inspects all `pilot/cp1_*.py` & `results/cp1_*.json` |
+| Active Mode | **`CONFIRMATORY — AWAITING AUDIT 1`** | Frozen `CP1-T1` candidate on `DEV` only; `VAL_DEV` & `VAULT_FINAL` physically sealed; zero AWS spend |
+| Frozen Null Engine (`src/weft_audit/cluster_test.py`) | **Frozen at `4ea8151`** (`0` lines diff!) | Unchanged through `CP1-T1` per Pass 6 ruling (rank-9 Floor-2 QR deferred to `CP2`) |
+| External Confirmatory Steers (Pass 6) | **28(i) CLOSED; 28(ii), 29, 30 READY FOR AUDIT 1** | Verified by Claude Fable at `AUDIT 1` (`docs/audit/HANDOFF_CP1_T1.md`) |
+| `CP1-T1` Habitats & Controls Completed (`DEV` only) | **ALL COMPLETE:** #1 SpliceMap, #2 Germline `v1`+`v2`, #3 HARPE + PRO-cap, Control #5B | Programmatically aggregated in `results/cp1_t1_gate_b_summary.json`; logged in `LAB_NOTEBOOK.md` |
+| Spontaneous Fresh Internal Code/Data Review | **COMPLETED (`487c6fb7`) — ALL P1/P2/P3 FIXED & RE-RUN** | Clean-context review fixed 3 P1 bugs (Hab2) & 4 P2 items (Hab1) before freeze (`5c03fae`, `4a25c28`, `8605b51`) |
 
 ## Checkpoint Progress
 | Checkpoint | Gate | Status | Audited Commit | Handoff Doc |
@@ -29,7 +29,7 @@
 | **`Pre-CP0`** | Scope, Splits, Provenance, Estimands, Formal 4-Floor & Null Specs, Gates | `CLEARED TO CP0a (Pass 2 + O.J.R.)` | `d8c32a3` *(Pass 2)* | `docs/audit/HANDOFF_PRE_CP0.md` |
 | **`CP0a`** | Live downloads, 24 SHA256 split manifests, `CAL`-only ACF/ICC & `MDE_80%` + Steers 16–20 + Option 2A | `CLEARED TO CP0b (Pass 4 + O.J.R.)` | `9db2bff` *(Pass 4)* | `docs/audit/HANDOFF_CP0A_R2.md` |
 | **`CP0b`** | Stage-1 Python prototype (`Gaussian`/`Bernoulli`/`NB`), 7+1 hostile null suites, Steer 21(b) `CAL` DEFF, & Steers 23–27 remediation | **`CLEARED TO CP1-T1 (Pass 6 + O.J.R.)`** | `1c7053d` *(Pass 6)* | `docs/audit/HANDOFF_CP0B_R2.md` |
-| **`CP1-T1`** | Tier-1 100%-Local Smoke (`DEV` only: active Primary + #5B Control) → **Builder-Submitted `AUDIT 1` Before AWS** | **`IN PROGRESS (SANDBOX)`** | — | `docs/audit/HANDOFF_CP1_T1.md` *(upcoming)* |
+| **`CP1-T1`** | Tier-1 100%-Local Smoke (`DEV` only: Primary #1, #2, #3 + Secondary PRO-cap + Control #5B) → **Builder-Submitted `AUDIT 1` Before AWS** | **`HALTED — AWAITING AUDIT 1`** | *(frozen HEAD)* | `docs/audit/HANDOFF_CP1_T1.md` |
 | **`CP0a-T2` / `CP1-T2`** | Tier-2 provenance/split lock (before Tier-2 data) + AWS GPU Smoke (#4, #6) | `LOCKED (needs CP1-T1)` | — | — |
 | **`CP2`** | Shared `weft-core` + PyO3 `pip install weft-audit` package, sibling parity (`< 1e-8`), E6 nulls | `LOCKED (needs CP1-T2)` | — | — |
 | **`CP3`** | Full `DEV`/`VAL_DEV` Audit Card Registry, `dd-audit` contrasts & Booster gains | `LOCKED (needs CP2)` | — | — |

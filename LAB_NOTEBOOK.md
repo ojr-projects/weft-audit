@@ -98,3 +98,35 @@
     - On **HARPE DPR `DEV`:** `Puffin` beats `ProCapNet fold_3` by **`ΔR² = +0.0448`** (`T = 952.1`, `p = 0.0005`); `dd-resid` flags `19/19` Order-1 positions (`max_T = 6,117.3` at `+35, +33, +18, +28, +32, +30` — exact DPE `+28..+34` & MTE `+18..+22`!) and **`154/171` Order-2 pairs** (`max_T = 1,573.8` at `[+28,+29]`)! `dd-Booster` above `Puffin` `η1a`: **`ΔR² = +0.09165`** (`0.22819 → 0.31985`).
     - On **Secondary Endogenous ENCODE K562 PRO-cap (`DEV chr8`, `1,078` peaks, `118` `1-Mb` blocks, Order-1 only):** **`ProCapNet fold_3` (`R²_DEV = 0.2866`) crushes `Puffin` (`R²_DEV = 0.1871`) by `ΔR² = +0.0995` (`T = 17.13`, `p = 0.0005`)**, and both models are clean on 21-bp peak-center Order-1 residuals (`0` flagged; `p = 0.517` / `0.144`)!
 - **Gate B Verdict (Habitat #3):** **`HABITAT_3_GATE_B_PASS = True`** — **CLEARS ALL FOUR STRICT GATE B CONDITIONS BY `6.85×–18×`** (including the strict Habitat #3 Floor-3-above-Floor-2 epistasis requirement `ΔR² = +0.03425 >= 0.005` AND `dd-audit` `p = 0.0005`)!
+
+---
+
+## Entry 6 — Spontaneous Fresh Internal Code & Data Integrity Review (`5c03fae`, `4a25c28`, `8605b51`)
+- **Governance Action (`AGENTS.md` §3 Mode A.3):** Spawned a clean-context read-only `research` subagent (`CP1-T1 Code and Data Integrity Reviewer`, conv `487c6fb7`) across all 10 `pilot/cp1_*.py` scripts and `src/weft_audit/booster_and_power.py`.
+- **Verified Clean:** `src/weft_audit/cluster_test.py` unmodified vs `4ea8151`; first-line `VAL_DEV`/`VAULT_FINAL` exclusion guards in every parser loop; all coordinates, strand folds, model heads, HARPE `SCP1m` `A+1` alignment (`Puffin` & `ProCapNet` single-base peak at index 0/500), Basu `[25:75]` & `DNAcycP`/`DNAcycP2` constants, Steer 29, Habitat #3, and Control #5B.
+- **Bugs Caught & Fixed Pre-Freeze:**
+  - **P1 #1 (Habitat #2 Floor-3):** `v1` passed uncentered joint indicators to `_hotelling_wild_bootstrap`; fixed in canonical `v2` (`pilot/cp1_habitat2_germline_dev_v2_muttype.py`) to exact block-local Hoeffding-centered interactions `(Phi_i - mu_{c,i})(Phi_j - mu_{c,j}) * u2_c` projected strictly orthogonal to the order-1 Gram span.
+  - **P1 #2 (Habitat #2 In-Fold Booster Screening):** `v1` accumulated uncentered `X.T @ u1b`, causing global `chr22` drift to select `111/111` features; fixed in canonical `v2` via exact per-block sufficient statistics `(W_blk, U_blk, XW_blk, XU_blk)` reproducing `_default_infold_cluster_screen` inside every contiguous-block training fold.
+  - **P1 #3 (Habitat #2 `Roulette` Comparison):** `v2` initial draft compared `Roulette` on its covered subset against `Baymer` on all sites; fixed to evaluate `Baymer Floor-0` on the identical `valid_site` mask (`25,240,010 / 25,242,707 = 99.99%`).
+  - **P2 #4–#7 (Habitat #1 Polish, re-run in `4a25c28`):** Clamped `floor1_share` denominator (`None` on zero gain, `1.0` max); wired committed `compute_power_certificate` with non-canonical `target_indicator` (`MDE_80% = 0.124σ` F2 / `0.395σ` F3); computed `median_cross_tissue_sd_dev_multitissue` strictly over `n_tissues >= 2` (`0.00411`); excluded canonical `GT`/`AG` positions from Floor-2/`dd-resid` `max_T` and removed dead lines 402–403.
+  - **P3 #8–#9 (Hygiene & Strict Habitat #3 Gate B):** Replaced dead `is_cpg_left` with `is_tpc_left` (`TpC`), removed hard-coded literals in `v2`, and tightened `cp1_habitat3_audit_dev.py` `gate_b_check` to explicitly enforce strict Floor-3-above-Floor-2 / `dd` Condition 3 & 4 (`8605b51`, unchanged `HABITAT_3_GATE_B_PASS: true`).
+
+---
+
+## Entry 7 — Habitat #2 Canonical `v2` & Final `CP1-T1` Tier-1 Gate B Verdict (`5c03fae`, `ec6df35`)
+- **Script & Artifact:** `pilot/cp1_habitat2_germline_dev_v2_muttype.py` (`1,327.9s` CPU streaming over `CAL chr16` `172.8M` units + `DEV chr22` `75.7M` units) → `results/cp1_habitat2_germline_dev_v2_muttype.json`.
+- **Canonical `v2` Results (`DEV chr22`: `25,242,707` sites, `353` `100-kb` blocks):**
+  - **Exact Hoeffding + Order-1-Orthogonalized Floor-3 (`32` pairs, `B = 2,000`):** **`p_min = 0.0005`**, **`16/32` pairs FWER-flagged**, `max_T = 80.02`, `λ̂ = 3.428` — exhibiting near-perfect palindromic strand symmetry strictly at/outside `Baymer`'s `±4` 9-mer boundary: **`[-5, -3]` (`T=80.02`), `[+3, +5]` (`T=76.96`), `[-1, +1]` (`T=68.84`), `[+4, +5]` (`T=57.90`), `[+7, +8]` (`T=49.36`), `[-5, -4]` (`T=48.46`), `[-6, -5]` (`T=42.57`), `[-7, -6]` (`T=36.83`)**!
+  - **Centered 6-Class Mutation-Type Contiguous-Block 5-Fold Nested-CV Booster:**
+    - Clean sparse in-fold selection (`Bonf` over `864`): `C>T` `23–46`, `C>A` `40–54`, `C>G` `44–52`, `T>C` `28–35`, `T>A` `8–11`, `T>G` `4–8`.
+    - **`ΔLL` strictly above `Baymer + Floor 1A + Floor 1B`:** **`+0.000557 bits/site`** (`1.69×` higher than `v1`'s `+0.000329`, **`+14,057.8` total OOF bits gained on `chr22` alone**, led by `C>A` `+5,260 bits`, `C>G` `+3,012 bits`, `T>A` `+2,121 bits`!).
+    - **`floor1_share = 0.2077`** (`<< 0.90` PASS — `79.2%` strictly beyond regional `1-Mb/100-kb/10-kb` GC/CpG!).
+  - **Crucial Ceiling Context — Non-Gating `Roulette v5.2` (`IN-SAMPLE REFERENCE` on `99.99%` common `25,240,010` sites):**
+    - `Baymer Floor-0`: `-0.173370 bits/site` vs **`Roulette v5.2` (trained on gnomAD overlapping `chr22`!)**: `-0.172130 bits/site` → **`ΔLL = +0.001240 bits/site`!!**
+    - **Finding:** Even full epigenomic IN-SAMPLE `Roulette v5.2` sits **below** our pre-registered `0.002 bits/site` absolute threshold (`+0.00124 < 0.002`), while our zero-leakage sequence-only `WEFT-Audit v2` Booster captures **`45%` of the IN-SAMPLE `Roulette − Baymer` gap strictly above Floor 1B (`+0.000557 / +0.001240`) and `56.7%` total above Floor 0 (`+0.000703 / +0.001240`)**!
+- **Programmatic Tier-1 Gate B Verdict (`pilot/cp1_gate_b_summary.py` → `results/cp1_t1_gate_b_summary.json`):**
+  - **Habitat #1 (GTEx v8 SpliceMap):** `FAIL` (Cond 4: `Pangolin` locally saturated even at `±100 bp`; strong `dd-audit` `+0.046/+0.057 R²`).
+  - **Habitat #2 (1000G Germline):** `FAIL` (Cond 4 strictly against pre-registered `0.002 bits/site`, at `+0.000557` vs IN-SAMPLE `Roulette` ceiling `+0.001240`; Cond 1, 2, 3a, 3b ALL PASS!).
+  - **Habitat #3 (HARPE DPR):** **`PASS`** (ALL 4 strict Gate B conditions cleared by `6.85×–18×`: pure Floor-3 epistasis `+0.03425` / `+0.03874`, `dd-audit` double dissociation vs endogenous PRO-cap).
+  - **Control #5B (Basu Loop-seq, non-gating):** **`PASS`** (exact `10.0 bp` helical `dd-resid` biotin-tether attribution).
+  - **Strict Pre-Registered Tier-1 Verdict (`1 of 3` Primary Habitats Passed):** **`NARROW_OR_PIVOT_HALT_AWS_CONSULT_OJR`** — **ZERO AWS spend; freezing candidate and submitting `HANDOFF_CP1_T1.md` for `AUDIT 1` + O.J.R. decision!**
