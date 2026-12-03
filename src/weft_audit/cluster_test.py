@@ -332,3 +332,26 @@ def homoscedastic_oracle_order2(X_int: np.ndarray, u: np.ndarray, w: np.ndarray,
     p_cells = chi2.sf(T_max_pair, 1)
     p_min = float(min(1.0, n_cells_tot * float(p_cells.min())))
     return {"T_obs": T_max_pair, "p_min": p_min, "lambda_hat": float(np.median(T_max_pair) / chi2.ppf(0.5, 1))}
+
+
+def naive_order2_no_reproj_oracle(X_int: np.ndarray, u: np.ndarray, w: np.ndarray, pairs: list):
+    """Broken oracle (Suite 4, Steer 25): naive plug-in Floor-3 order-2 Wald test WITHOUT weighted order-1
+    re-centering/re-projection on DEV_r, exposing CAL Floor-2 refit-variance leakage into order-2 interactions.
+    """
+    N, L = X_int.shape
+    strata = np.zeros(N, dtype=np.int32)
+    u_c = _weighted_stratum_center_residuals(u, w, strata)
+    T_vals = np.zeros(len(pairs), dtype=np.float64)
+    for m_idx, (i, j) in enumerate(pairs):
+        # Raw 9-df joint dinucleotide indicators centered ONLY for global mean (skipping order-1 re-projection!)
+        Phi2 = np.column_stack([
+            ((X_int[:, i] == a) & (X_int[:, j] == b)).astype(np.float64)
+            for a in range(3) for b in range(3)
+        ])
+        Phi2_c = _weighted_stratum_center_features(Phi2, w, strata)
+        g = Phi2_c.T @ u_c
+        I_mat = (Phi2_c.T * w) @ Phi2_c + 1e-8 * np.eye(9)
+        T_vals[m_idx] = float(g @ np.linalg.solve(I_mat, g))
+    p_cells = chi2.sf(T_vals, 9)
+    p_min = float(min(1.0, len(pairs) * float(p_cells.min())))
+    return {"T_obs": T_vals, "p_min": p_min, "lambda_hat": float(np.median(T_vals) / chi2.ppf(0.5, 9))}

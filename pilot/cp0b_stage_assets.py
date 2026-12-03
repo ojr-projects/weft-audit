@@ -57,10 +57,21 @@ def download_bigwig(item):
     return {"file": str(dest.relative_to(ROOT)), "status": "downloaded", "size_bytes": sz, "elapsed_s": round(dt, 2), "sha256": sha256_file(dest)}
 
 
+def _pangolin_commit() -> str:
+    return subprocess.check_output(
+        ["git", "-C", str(PANGOLIN_DIR), "rev-parse", "HEAD"], text=True
+    ).strip()
+
+
 def stage_pangolin():
     if (PANGOLIN_DIR / "pangolin/models").exists() and any((PANGOLIN_DIR / "pangolin/models").glob("final.*")):
         models = sorted((PANGOLIN_DIR / "pangolin/models").glob("final.*"))
-        return {"status": "cached", "n_weights": len(models), "total_bytes": sum(p.stat().st_size for p in models)}
+        return {
+            "status": "cached",
+            "git_commit": _pangolin_commit(),
+            "n_weights": len(models),
+            "total_bytes": sum(p.stat().st_size for p in models),
+        }
     t0 = time.time()
     if PANGOLIN_DIR.exists():
         subprocess.run(["rm", "-rf", str(PANGOLIN_DIR)], check=True)
@@ -72,7 +83,66 @@ def stage_pangolin():
     models = sorted((PANGOLIN_DIR / "pangolin/models").glob("final.*"))
     tot = sum(p.stat().st_size for p in models)
     print(f"  Cloned Pangolin: {len(models)} weight files ({tot/1e6:.2f} MB) in {time.time()-t0:.1f}s", flush=True)
-    return {"status": "cloned", "n_weights": len(models), "total_bytes": tot, "elapsed_s": round(time.time() - t0, 2)}
+    return {
+        "status": "cloned",
+        "git_commit": _pangolin_commit(),
+        "n_weights": len(models),
+        "total_bytes": tot,
+        "elapsed_s": round(time.time() - t0, 2),
+    }
+
+
+def inspect_procap_bigwigs_and_blk2mb():
+    """Steer 27 metadata: (a) ENCODE K562 PRO-cap Rep 1 vs Rep 2 bigWig header units & depth ratio;
+    (b) Habitat #1 unified gene-wide 2-Mb block counts on CAL and DEV manifests (coordinates ONLY, zero DEV outcomes).
+    """
+    import csv
+    from collections import defaultdict
+    import pyBigWig
+
+    bw_stats = {}
+    for label, fn in [
+        ("rep1_plus", "ENCFF994CSC.bigWig"),
+        ("rep1_minus", "ENCFF253HUA.bigWig"),
+        ("rep2_plus", "ENCFF580QEK.bigWig"),
+        ("rep2_minus", "ENCFF328OOU.bigWig"),
+    ]:
+        bw = pyBigWig.open(str(PROCAP_DIR / fn))
+        h = bw.header()
+        bw.close()
+        bw_stats[label] = {
+            "file": fn,
+            "nBasesCovered": int(h["nBasesCovered"]),
+            "sumData": round(float(h["sumData"]), 2),
+            "minVal": round(float(h["minVal"]), 4),
+            "maxVal": round(float(h["maxVal"]), 4),
+        }
+    rep1_tot = abs(bw_stats["rep1_plus"]["sumData"]) + abs(bw_stats["rep1_minus"]["sumData"])
+    rep2_tot = abs(bw_stats["rep2_plus"]["sumData"]) + abs(bw_stats["rep2_minus"]["sumData"])
+    bw_stats["genome_wide_abs_sum_ratio_rep1_over_rep2"] = round(rep1_tot / max(rep2_tot, 1e-8), 5)
+
+    blk2mb_counts = {}
+    for sp, allowed_chroms in [("CAL", {"chr1"}), ("DEV", {"chr3", "chr5"})]:
+        man = ROOT / f"splits/manifests/habitat1_gtex_splicemap/gtex_splicemap_{sp.lower()}.tsv"
+        gpos = defaultdict(list)
+        rows = []
+        with man.open("r", encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                chrom = r["chr"].strip()
+                # FIRST STATEMENT: VAULT_FINAL exclusion guard
+                if chrom == "chr9" or chrom not in allowed_chroms:
+                    continue
+                gpos[(chrom, r["gene_id"])].append(int(r["site_pos0"]))
+                rows.append((chrom, r["gene_id"], r["site_type"].strip()))
+        # Unified definition: gene median across ALL sites of that gene in the split manifest
+        g2b = {k: (k[0], int(sorted(v)[len(v) // 2]) // 2_000_000) for k, v in gpos.items()}
+        blk2mb_counts[sp] = {
+            "n_genes": len(g2b),
+            "n_blk2mb_all": len(set(g2b.values())),
+            "n_blk2mb_5ss": len({g2b[(c, g)] for c, g, t in rows if t == "5ss_donor"}),
+            "n_blk2mb_3ss": len({g2b[(c, g)] for c, g, t in rows if t == "3ss_acceptor"}),
+        }
+    return bw_stats, blk2mb_counts
 
 
 def main():
@@ -82,7 +152,13 @@ def main():
         f_pg = ex.submit(stage_pangolin)
         bw_res = [f.result() for f in f_bw]
         pg_res = f_pg.result()
-    out = {"encode_procap_rep2": bw_res, "pangolin": pg_res}
+    bw_stats, blk2mb_counts = inspect_procap_bigwigs_and_blk2mb()
+    out = {
+        "encode_procap_rep2": bw_res,
+        "encode_procap_bigwig_headers": bw_stats,
+        "pangolin": pg_res,
+        "habitat1_unified_blk2mb_counts": blk2mb_counts,
+    }
     OUT_JSON.write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(out, indent=2))
 

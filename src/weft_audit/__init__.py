@@ -18,6 +18,7 @@ from .cluster_test import (
     dd_resid_wild_bootstrap,
     naive_iid_oracle_order1,
     homoscedastic_oracle_order2,
+    naive_order2_no_reproj_oracle,
 )
 from .booster_and_power import (
     compute_mde_80,

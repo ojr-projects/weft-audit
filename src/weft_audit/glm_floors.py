@@ -158,8 +158,8 @@ def make_quantile_strata(f_raw: np.ndarray, n_bins: int = 10) -> np.ndarray:
     return np.digitize(f_raw, edges).astype(np.int32)
 
 
-def _select_ridge_cv(X, y, offset, family, sigma2, alpha_nb, se, min_n_eff_ratio=0.02):
-    """Choose ridge penalty via fast 3-fold CV on CAL while enforcing p_eff / N_cal < 0.02."""
+def _select_ridge_cv(X, y, offset, family, sigma2, alpha_nb, se, min_n_eff_ratio=0.02, blocks: Optional[np.ndarray] = None):
+    """Choose ridge penalty via fast 3-fold block-grouped CV on CAL while enforcing p_eff / N_cal < 0.02."""
     N, P = X.shape
     if P == 0:
         return 1.0
@@ -171,7 +171,15 @@ def _select_ridge_cv(X, y, offset, family, sigma2, alpha_nb, se, min_n_eff_ratio
         valid_grid = [max(5000.0, float(s2.max()) * 5.0)]
     if len(valid_grid) == 1 or N < 60:
         return valid_grid[0]
-    folds = np.arange(N) % 3
+    if blocks is not None:
+        _, inv_b = np.unique(blocks, return_inverse=True)
+        n_b = int(inv_b.max()) + 1
+        if n_b >= 3:
+            folds = (np.arange(n_b) % 3)[inv_b]
+        else:
+            folds = np.arange(N) % 3
+    else:
+        folds = np.arange(N) % 3
     best_lam, best_loss = valid_grid[0], float("inf")
     for lam in valid_grid:
         loss = 0.0
@@ -238,6 +246,7 @@ class SequentialFloorModel:
         z_reg_cal: Optional[np.ndarray] = None,
         se_cal: Optional[np.ndarray] = None,
         fixed_alpha_nb: Optional[float] = None,
+        blocks_cal: Optional[np.ndarray] = None,
     ):
         f_raw_cal = np.asarray(f_raw_cal, dtype=np.float64)
         y_cal = np.asarray(y_cal, dtype=np.float64)
@@ -269,7 +278,7 @@ class SequentialFloorModel:
         eta1a = eta0
         if self.enable_floor1a:
             C_cal, self.comp_stats_ = composition_basis_12df(X_int_cal)
-            lam1a = _select_ridge_cv(C_cal, y_cal, eta0, self.family, self.sigma2_, self.alpha_nb_, se_cal, min_n_eff_ratio=0.02)
+            lam1a = _select_ridge_cv(C_cal, y_cal, eta0, self.family, self.sigma2_, self.alpha_nb_, se_cal, min_n_eff_ratio=0.02, blocks=blocks_cal)
             self.beta_1a_ = _fit_ridge_glm_offset(C_cal, y_cal, eta0, self.family, lam1a, self.sigma2_, self.alpha_nb_, se_cal)
             eta1a = eta0 + self.beta_1a_[0] + C_cal @ self.beta_1a_[1:]
 
@@ -281,14 +290,14 @@ class SequentialFloorModel:
             sd_r = np.maximum(z_reg_cal.std(axis=0), 1e-6)
             self.reg_stats_ = (mu_r, sd_r)
             Zr = (z_reg_cal - mu_r) / sd_r
-            lam1b = _select_ridge_cv(Zr, y_cal, eta1a, self.family, self.sigma2_, self.alpha_nb_, se_cal, min_n_eff_ratio=0.02)
+            lam1b = _select_ridge_cv(Zr, y_cal, eta1a, self.family, self.sigma2_, self.alpha_nb_, se_cal, min_n_eff_ratio=0.02, blocks=blocks_cal)
             self.beta_1b_ = _fit_ridge_glm_offset(Zr, y_cal, eta1a, self.family, lam1b, self.sigma2_, self.alpha_nb_, se_cal)
             eta1b = eta1a + self.beta_1b_[0] + Zr @ self.beta_1b_[1:]
 
         # Floor 2: Link-additive 3L-df local sequence main effects
         if self.enable_floor2:
             X1 = order1_design(X_int_cal)
-            self.ridge_2_ = _select_ridge_cv(X1, y_cal, eta1b, self.family, self.sigma2_, self.alpha_nb_, se_cal, min_n_eff_ratio=0.02)
+            self.ridge_2_ = _select_ridge_cv(X1, y_cal, eta1b, self.family, self.sigma2_, self.alpha_nb_, se_cal, min_n_eff_ratio=0.02, blocks=blocks_cal)
             self.beta_2_ = _fit_ridge_glm_offset(X1, y_cal, eta1b, self.family, self.ridge_2_, self.sigma2_, self.alpha_nb_, se_cal)
         return self
 

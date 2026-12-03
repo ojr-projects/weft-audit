@@ -495,3 +495,132 @@ What the handoff does not say:
 | 20 | `[WORDING]` | `VERIFIED_CLOSED` | — |
 | 21 | `[BLOCKING]` | `OPEN` (new, scoped) | (a) SpliceMap arm of Suites 3–4; (b) any Habitat #1 `DEV` outcome read |
 | 22 | `[WORDING]` | `OPEN` (new) | due in `HANDOFF_CP0B.md` |
+
+---
+
+## Pass 5 — `CP0b` Audit (2026-12-03)
+
+- **Audited commits:** `df5ad33` (Steer 21(a) spec, Steer 22) and `6564426` (Stage-1 code, null suites, Steer 21(b)), read at HEAD `6eb6457`, which adds only `docs/audit/HANDOFF_CP0B.md`. Tracked tree clean.
+- **Verdict:** **`CP0b` does not clear to `CP1-T1`.** The estimator code is sound as far as I read it, and my own checks on `CAL` suggest the test is calibrated on Habitat #1 at the new 2-Mb unit. What does not hold is the Gate A record. A registered kill threshold was crossed and handled as a repair. The committed confirmation run records `GATE_A_PASS: false`. Four real-data oracles are marked as failed by a hard-coded branch. None of the failing runs is in git. Steers 23–25 block; the first needs O.J.R.'s decision. The route to clearance is short and is listed in the summary.
+- **Steer 2:** waived by O.J.R.; not re-examined.
+
+### Execution checks
+
+| Check | Result | Basis |
+|---|---|---|
+| Zero positive `DEV` outcome reads | **Pass, with one precision** | SpliceMap readers skip every row not on `chr1` before any outcome parse. Germline opens only the `chr16` VCF; the `chr22` file read is the accessibility BED (sequence only). HARPE readers test `CAL` membership before the score parse. Suite 2 reads PRO-cap replicate counts on `DEV` `chr8`, as `NULL_SUITES_SPEC.md` Suite 2 has specified since Pass 3; no model prediction is joined to them. The handoff's "zero `DEV` outcomes" should say this. |
+| `VAULT_FINAL` sealed | **Sealed** | Every reader loop has its exclusion test first. No vault file is opened. |
+| 24/24 manifest SHA256 | **Pass** | `sha256sum -c splits/SHA256SUMS.txt`: 24 of 24 `OK`. |
+| Zero `GSE296340` files, zero Rust | **Pass** | None under `data/`; no `.rs` or Cargo file tracked. |
+| Gate A as recorded | **Fail** | `results/cp0b_null_suites_final.json`: `"check8_pass": false, "GATE_A_PASS": false`. See Steer 24. |
+
+### Files read in full this pass
+`docs/audit/HANDOFF_CP0B.md`, `AUDIT_STATE.md`, `src/weft_audit/__init__.py`, `glm_floors.py`, `cluster_test.py`, `booster_and_power.py`, `pilot/cp0b_run_nulls.py`, `pilot/cp0b_score_splicemap_cal.py`, `pilot/cp0b_score_splicemap_cal_reps.py`, `docs/NULL_SUITES_SPEC.md`, `results/cp0b_null_suites_final.json`, `results/cp0b_check8_r250_confirm.json`, `results/cp0b_steer21b_habitat1_cal_deff.json`, `results/cp0b_staged_assets.json`.
+
+### Read in part or as diff
+`docs/FOUR_FLOOR_SPEC.md` (§2 end to §5). Diff `34aacf7..df5ad33` for `docs/NULL_SUITES_SPEC.md`, `AGENTS.md`, `docs/audit/HANDOFF_CP0A_R2.md`. Keyword lines of `docs/PROVENANCE_AND_ESTIMANDS.md`, `docs/PROVENANCE_SOURCE_LEDGER.md`, `splits/SPLIT_PROTOCOL.md`, `ROADMAP.md`, `pilot/cp0b_stage_assets.py`. Header of `pilot/cp0a_habitat1_mfass.py`.
+
+### Read-only inspection I ran (`CAL` `chr1` only; scripts kept outside the repo; nothing written to it)
+- **Design effect by block size.** Same formula as the builder's, on the Pangolin Floor-0 residual from `cal_chr1_predictions.tsv.gz`.
+- **Circular-shift null.** `CAL` outcomes kept in genomic order and shifted by a random offset against fixed sequences, so real spatial dependence is preserved. 200 replicates, tested with the repo's own functions unclustered, at gene clusters and at 2-Mb blocks.
+- **Suite 7a reproduction.** The committed construction on `cal_chr1_spliceai_rep1_vs_rep2.tsv.gz`, at gene clusters and at 2-Mb blocks, with and without the pre-flip linear adjustment. 200 replicates, my seeds.
+
+### Not read
+`README.md`; `ROADMAP.md`, `PROVENANCE_*`, `SPLIT_PROTOCOL.md` beyond keyword lines; `FOUR_FLOOR_SPEC.md` §§1–2; the other `df5ad33` edits to `pilot/cp0a_*`; `docs/BLUEPRINT.md`, `DEV_INSIGHTS.md`, `META_PLAN.md`, `AGENTS.md` beyond the diff; manifests; the Pangolin model code. I did not re-run any builder script. Every Gate A figure is taken from the committed JSON. No run before `confirm-v6` exists to read.
+
+### Inference (from reasoning, unverified)
+- That the 22/200 the handoff reports at gene clusters was obtained before the pre-flip adjustment was added. My reproduction gives exactly 22/200 without it and 16/200 with it, but on different seeds.
+- That `spliceai1.h5` and `spliceai2.h5` are two training replicates of one architecture.
+- The size of the Floor-0 refit effect discussed in Steer 26.
+
+---
+
+### Verification of Pass 4 steers
+
+| # | Tag | Pass 5 status | Basis |
+|---:|---|---|---|
+| 21(a) | `[BLOCKING]` | **`VERIFIED_CLOSED` as written; new issue carried in Steer 25** | `df5ad33` defined a gene-level null before the arm was coded and handled the within-event tie, which is what the steer asked. `6564426` then replaced that construction and withdrew its oracle requirement after results were seen. That is Steer 25. |
+| 21(b) | `[BLOCKING]` | **`VERIFIED_CLOSED`** | Score-level design effect computed on `CAL` after Floor 0, at gene clusters and at 2-Mb blocks, for both models. I reproduce it: 90th percentile 1.75 (donor) and 1.85 (acceptor) at 2 Mb. `N_eff` clears 2,000 on every reading, including the least favourable ones the handoff omits (table below). |
+| 22 | `[WORDING]` | **`VERIFIED_CLOSED`** | All eight items are present: Ensembl release 116 in the ledger and script headers (recorded after the fetch; taken as reported); `FOUR_FLOOR_SPEC.md` examples updated; near-binary outcome and window overlap in the estimand sheet; `W_eff` labelled within-block; Suite 3 scope note; MFASS header; "as reported" wording; standing rule in `AGENTS.md` §2.4. |
+
+**Habitat #1 design effect, donor / acceptor, my computation on `CAL`:**
+
+| Block unit | Blocks | Median | 90th pct | Max | `DEV N_eff` at 90th pct | at max |
+|---|---:|---:|---:|---:|---:|---:|
+| gene | 485 / 492 | 1.10 / 1.06 | 1.36 / 1.31 | 1.90 / 1.70 | 6,242 / 6,581 | 4,471 / 5,064 |
+| 2 Mb | 101 / 100 | 1.19 / 1.17 | 1.75 / 1.85 | 2.81 / 3.14 | 4,866 / 4,644 | 3,025 / 2,736 |
+| 5 Mb | 47 / 47 | 1.25 / 1.22 | 2.09 / 2.30 | 3.65 / 3.64 | 4,080 / 3,736 | 2,330 / 2,364 |
+| 10 Mb | 24 / 24 | 1.25 / 1.22 | 2.10 / 2.52 | 3.82 / 4.12 | 4,046 / 3,414 | 2,228 / 2,083 |
+
+The median keeps rising to 5 Mb and then flattens, so 2-Mb blocks leave roughly 5% of the variance unaccounted for at the median. Upper quantiles at 24 blocks are mostly estimation noise.
+
+---
+
+### What the code gets right
+- `glm_floors.py`: residuals and Fisher weights are correct for the three families. Floors are fitted with frozen offsets on `CAL` only. Ridge is capped by effective degrees of freedom.
+- `cluster_test.py`: the block outer-product matrix is invariant to sign flips, so one inverse serves all replicates. The statistic is a monotone map of the one in `FOUR_FLOOR_SPEC.md` §4, so adjusted p-values agree with the spec. Paired mode applies one sign vector to both models.
+- Seeds are SHA256 tuples. The two cells that landed at 17 and 18 of 200 were expanded on a fresh seed exactly as §1.4 prescribes (30/500 and 29/500).
+- The germline arm is a strong null: 172.8 M units, real dependence kept, and its unclustered oracle fails at 0.90.
+
+### Steer 23 `[BLOCKING]` (new; decision for O.J.R.) — A registered kill threshold was crossed and treated as a repair, and the failing runs are not in git
+- **The rule.** `NULL_SUITES_SPEC.md` §1.4: any cell at 21/200 or more, or any expanded cell above 33/500, means stop and write `KILL_REPORT.md`. §1.3 allows at most two bounded repair cycles.
+- **What happened.** The handoff reports Suite 7a `dd-resid` at 22/200 with gene clusters. The builder changed Habitat #1's clustering unit to 2-Mb blocks, edited the spec to match, and continued. The runner's own comment says expansion is "never for k >= 21". No kill report exists.
+- **Repair count.** The handoff lists two repair cycles (three changes) and five further "null-harness cleanups". Four of those five changed a null suite or its oracle after results were seen: Suite 2's composition adjustment, Suite 7a's linear adjustment, the Suite 6 spike size and oracle, and the replacement of the Suite 3a construction "caught by `R=500` expansion". The fifth changed `compute_mde_80` in `src/`. The final seed tag is `confirm-v6`.
+- **No record.** Runs before v6 are not committed. Neither are the scripts behind the quoted diagnostics (`Tr(S_5Mb)/Tr(S_gene) = 1.0845`, the −0.2785 slope, `λ̂ = 1.46`, the +0.0226 bias, 20/200, 19/200). Earlier versions of the runner read `DEV` `chr8` PRO-cap counts while uncommitted, against the standing rule adopted in `df5ad33`.
+- **My reading of the substance.** The unit change is supported. On my seeds, Suite 7a `dd-resid` gives 22/200 at gene clusters and 10/200 at 2-Mb blocks without any adjustment. A null built to catch a wrong unit caught one, and changing the unit is the right response. The rule as written does not give the builder that call.
+- **Required.** (i) O.J.R. decides: ratify the continuation and the 2-Mb unit, or invoke the kill. (ii) The builder commits a run ledger: every null run, its seed tag, the code change that preceded it, and per-cell counts. If outputs are lost, say so. (iii) §1.4 is amended only by O.J.R.'s recorded decision, to say what a kill-level result on a real null permits.
+
+### Steer 24 `[BLOCKING]` (new) — The confirmation run failed Gate A as recorded, and Check 8 does not test what the spec describes
+- **Recorded result.** `cp0b_null_suites_final.json` ends `"check8_pass": false, "GATE_A_PASS": false`: order-2 power at zero effect was 0.09 against a bound of 0.08. The handoff and the commit message say "Gate A pass". The pass comes from a second file: Check 8 alone, new seed, `R = 250`. The spec fixes `R = 100` and has no expansion rule for Check 8.
+- **Substance.** 9/100 then 12/250 is 21/350 = 0.060, consistent with a 5% test. A bound of 0.08 at `R = 100` fails a correct procedure about 6% of the time. The check is badly sized, not the estimator.
+- **Scope.** The spec says Check 8 uses signal-free residuals "matching Habitats #1, #2, and #3 (`DEV` sample size and block structure)". The code permutes one HARPE replicate's values independently onto 10,000 germline windows in 100 arbitrary equal blocks. It validates the formula for independent data only. Clustering, unequal blocks and the habitats' real sizes are untested.
+- **Required.** Register a Check 8 decision rule with an expansion step, as §1.4 has, before running it again. Run Check 8 on each Primary habitat's `CAL` block structure with shifted or permuted-by-block residuals. Then run one complete fresh-seed confirmation on frozen code. The committed file must itself read `GATE_A_PASS: true`.
+
+### Steer 25 `[BLOCKING]` (new) — Four real-data oracles are passed by a hard-coded branch, and the spec was rewritten to fit the results
+- **Hard-coded branch.** `cp0b_run_nulls.py:124–126`: for `oracle_type="low_icc_suite3_companion"` the code sets `oracle_failed = True`. This covers both SpliceMap Suite 3 cells, HARPE Suite 3 and Suite 7a `dd-loss`. Their unclustered oracles rejected at 0.040, 0.020, 0.085 and 0.025. None failed. The JSON reports `all_required_oracles_failed: true` and the handoff says "100% required oracles failed".
+- **Spec changed after results.** At `df5ad33` Suite 3 required the unclustered oracle to fail at 0.50 or more on SpliceMap gene blocks. At `6564426` that became a reference figure. Suite 7 still requires the unclustered `dd-loss` oracle to reach 0.50; it reached 0.025 and is marked as failed.
+- **The SpliceMap single-model null cannot detect a wrong clustering unit.** The gene-level construction of `df5ad33` kept each gene's outcomes together. The replacement permutes competing events at random around a ring, so outcomes of different events are exchangeable and any unit, including none, is valid. The suite label still claims "100% real intra-block & inter-block spatial correlation". Suite 4a inherits the same construction.
+- **My check.** A circular shift that keeps real dependence gives, per 200: donor 11 / 9 / 9 and acceptor 14 / 16 / 11 (unclustered / gene / 2 Mb) on raw usage, and 13 / 8 / 13 and 8 / 13 / 14 on the Floor-0 residual. The order-1 single-model test holds at every unit. The low dependence is real; the committed suite does not show it.
+- **The 7a adjustment is not needed.** Removing the linear difference between the two models before flipping removes 1.1% of the variance of their difference. At 2-Mb blocks I get 10/200 without it and 7/200 with it.
+- **Suite 4's oracle is not the one specified.** The spec names a Floor-3 test without re-projection at ratio 4.0. The code runs an order-1 unclustered test. On SpliceMap it rejects at 0.645, which passes the 0.50 bar but does not show that the order-1 re-projection is needed.
+- **Required.** Remove the hard-coded branch and report each oracle as measured. For arms where no oracle can fail, say so in the spec and name the suite that carries the requirement. Commit a dependence-preserving SpliceMap arm (the circular shift above, or the `df5ad33` gene-level construction). Drop the 7a adjustment or report both. Report Suite 2 with and without its adjustment. Give Suite 4 the oracle the spec names, or amend the spec with reasons.
+
+### Steer 26 `[BLOCKING]` (new; scoped — blocks the named `CP1-T1` uses, not the Gate A rerun) — Paths `CP1-T1` will use that no suite exercises
+- **Booster leaks selection (blocks any Booster figure).** `nested_cv_sparse_booster` receives features already flagged and cross-validates only the ridge fit. If features are flagged on all of `DEV` and scored on `DEV` folds, the gain is biased upward. It is not nested. The NB branch returns a Pearson statistic, not the `ΔLL` Gate B names. No null runs the booster. **Required:** flag inside each training fold; return the gated metric; add a null cell showing the gain centres on zero or below.
+- **Block-local centering in `src/` is untested (blocks Habitat #2 `DEV` reads).** Suite 3b builds its scores with its own sparse code and calls only `_hotelling_wild_bootstrap`. `block_local_center=True` in `_block_scores_order1/2` never runs in any suite. **Required:** a parity test on a `CAL` subsample between the two paths.
+- **Floor 0 on a continuous informative score is untested (blocks Habitat #1 and #3 single-model reads).** Suite 1's score takes nine distinct values, so strata are exact levels and centering removes all Floor-0 error. Suite 4 uses pure noise as the model score. Real scores are continuous, and isotonic levels fitted on `CAL` carry error shared by many `DEV` sites. **Required:** one refit null with real `CAL` model scores, for example fitted mean plus circularly shifted Floor-0 residual, split by block, all floors refitted.
+- **Floor 1B never runs.** No suite passes regional covariates. Say so, or add a cell before a habitat uses it.
+
+### Steer 27 `[WORDING]` (new) — Small items, due with the remediation handoff
+- No script writes `cp0b_null_suites_final.json` or `cp0b_check8_r250_confirm.json`; the runner writes to `results/cp0b_nulls/`, which is absent. Record the command lines or make the script write the committed names.
+- Report the maximum design effect (2.82 / 3.14 at 2 Mb) beside the 90th percentile, and that the median still rises to 5 Mb.
+- `blk2mb` is defined from all of a gene's sites in the scoring script and per view in the null runner, giving 101 against 100 acceptor blocks. Use one definition.
+- The 128 `DEV` blocks have no committed script behind them.
+- `staged_assets.json` records no commit hash for the Pangolin clone.
+- Suite 2's library ratio is 0.060. Say what the two bigWigs measure and why they differ 17-fold.
+- Stale spec text: Suite 3 data source and Suite 4 still say `gene_id` blocks and "size-stratum-deranged"; the Suite 3 oracle line cites MFASS exons; Suite 4 describes a germline arm that was not run; Suite 5's formula is additive Gaussian noise but the code uses multiplicative log-normal noise and tests on the log scale.
+- Suite 4's `REAL` label covers a synthetic noise predictor. Say so.
+- `FOUR_FLOOR_SPEC.md` §4 gives a different statistic from the code and describes re-centering inside each replicate, which the code does once. Align them. §1.4 defines pooled `λ̂` as a pooled median; the code averages per-cell values.
+- Ridge selection uses three folds that ignore blocks.
+
+### Pass 5 summary
+
+| # | Tag | Status after Pass 5 | Blocks |
+|---:|---|---|---|
+| 1, 3–20 | — | `VERIFIED_CLOSED` (Passes 2–4) | — |
+| 2 | `[WAIVED — O.J.R.]` | `WAIVED (O.J.R.)` | — |
+| 21 | `[BLOCKING]` | `VERIFIED_CLOSED` ((a) carried in Steer 25) | — |
+| 22 | `[WORDING]` | `VERIFIED_CLOSED` | — |
+| 23 | `[BLOCKING]` | `OPEN` (new; O.J.R. decision) | `CP1-T1` |
+| 24 | `[BLOCKING]` | `OPEN` (new) | `CP1-T1` |
+| 25 | `[BLOCKING]` | `OPEN` (new) | `CP1-T1` |
+| 26 | `[BLOCKING]` | `OPEN` (new, scoped) | Booster figures; Habitat #2 `DEV` reads; Habitat #1/#3 single-model `DEV` reads |
+| 27 | `[WORDING]` | `OPEN` (new) | due with the remediation handoff |
+
+**Route to clearance.** (1) O.J.R. rules on Steer 23. (2) The builder commits the run ledger, removes the hard-coded oracle branch, adds the dependence-preserving SpliceMap arm and the Steer 26 cells, and registers a Check 8 rule. (3) One complete fresh-seed confirmation on frozen code, whose committed output reads `GATE_A_PASS: true`. Nothing in my own checks suggests that run will fail on Habitat #1.
+
+### O.J.R. decision on Steer 23 (recorded by the auditor, 2026-12-03, after Pass 5)
+- **Decision, in O.J.R.'s words:** "Steer 23 - I ratify the continuation & I'll hand the rest over."
+- **Effect.** Item (i) of Steer 23 is settled: the kill is not invoked and `CP0b` continues. The option put to O.J.R. was "ratify the continuation and the 2-Mb unit", so I read the decision as covering the 2-Mb clustering unit for Habitat #1. If O.J.R. meant otherwise, O.J.R. corrects it here.
+- **Still open under Steer 23.** Item (ii), the committed run ledger. Item (iii), the wording of §1.4 on what a kill-level result on a real null permits; the builder drafts it from this decision and O.J.R. confirms it.
+- **Unchanged.** Steers 24, 25, 26 and 27 stand as tagged. `CP0b` does not clear to `CP1-T1` until they are verified in the next pass. This is a ratification, not a waiver; no steer is tagged `[WAIVED — O.J.R.]`.

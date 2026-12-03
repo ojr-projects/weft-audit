@@ -2,23 +2,66 @@
   "encode_procap_rep2": [
     {
       "file": "data/raw/procap/ENCFF580QEK.bigWig",
-      "status": "downloaded",
+      "status": "cached",
       "size_bytes": 17002019,
-      "elapsed_s": 625.55,
       "sha256": "4544b065374ccc7aa3ae63d7988706b91af4abddef71a3b87bcfd83a70fc9008"
     },
     {
       "file": "data/raw/procap/ENCFF328OOU.bigWig",
-      "status": "downloaded",
+      "status": "cached",
       "size_bytes": 16835156,
-      "elapsed_s": 735.63,
       "sha256": "46f09bd297b4cf985506cd73dff02217f50e058eb3adad750cbc43ab1073b144"
     }
   ],
+  "encode_procap_bigwig_headers": {
+    "rep1_plus": {
+      "file": "ENCFF994CSC.bigWig",
+      "nBasesCovered": 817286,
+      "sumData": 1129287.0,
+      "minVal": 1.0,
+      "maxVal": 8321.0
+    },
+    "rep1_minus": {
+      "file": "ENCFF253HUA.bigWig",
+      "nBasesCovered": 795891,
+      "sumData": -1084640.0,
+      "minVal": -8355.0,
+      "maxVal": -1.0
+    },
+    "rep2_plus": {
+      "file": "ENCFF580QEK.bigWig",
+      "nBasesCovered": 2542393,
+      "sumData": 8475913.0,
+      "minVal": 1.0,
+      "maxVal": 11386.0
+    },
+    "rep2_minus": {
+      "file": "ENCFF328OOU.bigWig",
+      "nBasesCovered": 2515628,
+      "sumData": -8420858.0,
+      "minVal": -16831.0,
+      "maxVal": -1.0
+    },
+    "genome_wide_abs_sum_ratio_rep1_over_rep2": 0.13103
+  },
   "pangolin": {
-    "status": "cloned",
+    "status": "cached",
+    "git_commit": "5cf94b8db938c658391b4305cd7ce33297d44ff7",
     "n_weights": 64,
-    "total_bytes": 184399504,
-    "elapsed_s": 612.08
+    "total_bytes": 184399504
+  },
+  "habitat1_unified_blk2mb_counts": {
+    "CAL": {
+      "n_genes": 501,
+      "n_blk2mb_all": 101,
+      "n_blk2mb_5ss": 101,
+      "n_blk2mb_3ss": 101
+    },
+    "DEV": {
+      "n_genes": 502,
+      "n_blk2mb_all": 128,
+      "n_blk2mb_5ss": 127,
+      "n_blk2mb_3ss": 127
+    }
   }
 }
