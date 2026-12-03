@@ -173,8 +173,8 @@ def helical_10bp_ratio(pos_T: np.ndarray) -> dict:
 
 
 def audit_single_model(name, p_cal, p_dev, y_cal, y_dev, S_cal, S_dev, sb_cal, sb_dev, c26_dev, c31_dev, amp_dev, seed_tag):
-    m = SequentialFloorModel(family="gaussian", include_floor1b=False)
-    m.fit(p_cal, S_cal, y_cal, blocks=sb_cal)
+    m = SequentialFloorModel(family="gaussian", enable_floor0=True, enable_floor1a=True, enable_floor1b=False, enable_floor2=True)
+    m.fit(p_cal, y_cal, S_cal, blocks_cal=sb_cal)
     fl_cal = m.predict_floors(p_cal, S_cal)
     fl_dev = m.predict_floors(p_dev, S_dev)
     strata_dev = make_quantile_strata(fl_dev["eta0"], n_bins=8)

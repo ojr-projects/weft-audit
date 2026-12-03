@@ -107,8 +107,8 @@ def audit_harpe_model(
     seed_tag: str,
 ) -> dict:
     # Fit Sequential 4-Floor model (Floors 0 -> 1A -> 2) STRICTLY on CAL with block-grouped ridge CV
-    m = SequentialFloorModel(family="gaussian", include_floor1b=False)
-    m.fit(p_cal, S_cal, y_cal, blocks=sb_cal)
+    m = SequentialFloorModel(family="gaussian", enable_floor0=True, enable_floor1a=True, enable_floor1b=False, enable_floor2=True)
+    m.fit(p_cal, y_cal, S_cal, blocks_cal=sb_cal)
     fl_cal = m.predict_floors(p_cal, S_cal)
     fl_dev = m.predict_floors(p_dev, S_dev)
     strata_dev = make_quantile_strata(fl_dev["eta0"], n_bins=10)
@@ -316,8 +316,8 @@ def audit_procap_secondary(seed_tag: str) -> dict:
     _, b_cal = np.unique(d["cal_mb"][k_cal], return_inverse=True)
     _, b_dev = np.unique(d["dev_mb"][k_dev], return_inverse=True)
 
-    m_pf = SequentialFloorModel(family="gaussian", include_floor1b=False).fit(pf_cal, X_cal, y_cal, blocks=b_cal)
-    m_pcn = SequentialFloorModel(family="gaussian", include_floor1b=False).fit(pcn_cal, X_cal, y_cal, blocks=b_cal)
+    m_pf = SequentialFloorModel(family="gaussian", enable_floor0=True, enable_floor1a=True, enable_floor1b=False, enable_floor2=True).fit(pf_cal, y_cal, X_cal, blocks_cal=b_cal)
+    m_pcn = SequentialFloorModel(family="gaussian", enable_floor0=True, enable_floor1a=True, enable_floor1b=False, enable_floor2=True).fit(pcn_cal, y_cal, X_cal, blocks_cal=b_cal)
     fl_pf_c, fl_pf_d = m_pf.predict_floors(pf_cal, X_cal), m_pf.predict_floors(pf_dev, X_dev)
     fl_pcn_c, fl_pcn_d = m_pcn.predict_floors(pcn_cal, X_cal), m_pcn.predict_floors(pcn_dev, X_dev)
 
