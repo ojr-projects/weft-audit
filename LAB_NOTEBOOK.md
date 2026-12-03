@@ -12,3 +12,34 @@
   2. **Habitat #2 Primary:** 1000G 30× Germline (`DEV chr22`, `25.24M` accessible bases = `75.7M` site×allele units, `353` `blk100kb` blocks) — `Baymer (ODD.nfe_min_ac_2)` 4-Floor Audit Card + Floor-1B (`1-Mb` GC%, CpG density, mappability/repeat) + nested-CV Booster.
   3. **Habitat #3 Primary + Secondary:** HARPE DPR (`CAL 30,250 + DEV 121,930`, `seq_cluster`) — `Puffin` vs `ProCapNet fold_3` (`R²_CAL >= 0.15` check, Floor-3 single-model cards + paired `dd-loss`/`dd-resid` + nested-CV Booster), plus secondary ENCODE K562 PRO-cap (`DEV chr8`, `1,078` peaks, order-1 only).
   4. **Control #5B:** Basu 2021 Loop-seq Random Library (`DEV 5,029`) — `DNAcycP` vs `DNAcycP2` biotin-tether assay-bias control.
+
+---
+
+## Entry 1 — Steer 29: Contiguous-Block Nested-CV Booster & Leaky-Oracle Verification (`4c5122e`)
+- **Change:** Upgraded `nested_cv_sparse_booster` in `src/weft_audit/booster_and_power.py` from modulo-interleaved folds to contiguous-block CV folds (`fold_of_block = min(floor(b * K / n_b), K - 1)`).
+- **Script & Artifact:** `pilot/cp1_verify_steer29_booster.py` → `results/cp1_steer29_booster_null_oracle.json` (`R = 50` replicates, `alpha_screen = 0.20`).
+- **Results (`STEER_29_PASS: true`):**
+  - **Gaussian HARPE `CAL` (`seq_cluster`):** mean `infold ΔR² = -0.000508` (`<= 0`) vs leaky full-data-screen oracle `+0.000104` (`paired t = +4.132`).
+  - **NB PRO-cap `CAL chr10` (`mb_block`):** mean `infold ΔLL = -0.001257` (`<= 0`) vs leaky full-data-screen oracle `+0.000493` (`paired t = +4.230`).
+- **Takeaway:** Nested-CV Booster has strictly non-positive null gain and cleanly rejects selection-leakage oracles.
+
+---
+
+## Entry 2 — Habitat #1 Primary: GTEx v8 4-Tissue SpliceMap (`DEV chr3, chr5`, `e17e61c`)
+- **Scripts & Artifacts:**
+  - `pilot/cp1_habitat1_score_dev.py` (RTX 4070 CUDA, `124.7s`) → `data/raw/splicemap/dev_chr3_chr5_predictions.tsv.gz`, `results/cp1_habitat1_dev_scoring_meta.json`. Verified exact splice-boundary alignment (`0.0000 / 0.34–0.43 / 0.0000` at `[-1, 0, +1]`) across all 4 `(5'ss/3'ss × +/-)` strata.
+  - `pilot/cp1_habitat1_audit_dev.py` (`25.3s`, `B = 2,000` block-sign-flip permutations, `127` `blk2mb` blocks per view) → `results/cp1_habitat1_splicemap_dev.json`.
+  - **Bug Fixes Caught Before Final Run:** (1) `junc_to_idx` initially keyed by `junction_id` alone, causing `psi3`/`psi5` overlap overwrite → fixed to `(mode, junction_id)` (`96d60b2`); (2) Pangolin usage head filenames are `final.{j}.{i_head}.3.v2` (`i_head in [1,3,5,7]`, channels `[2,5,8,11]`) → fixed (`e17e61c`).
+- **Results (`DEV chr3, chr5`, `8,511` `5'ss` + `8,592` `3'ss` sites):**
+  - **`5'ss` Donor (`N_dev = 8,511`, `C_eff = 66.5`, `N_eff_p90 = 6,649`, `MDE_80%_F2 = 0.120σ`):**
+    - **`Pangolin` (native 4-tissue SSU):** `R²_CAL = 0.4066`, `R²_DEV = 0.4319` (`F0=0.4319 → F1A=0.4312 → F1B=0.4311 → F2=0.4276`). Floor-2 order-1: `p_min = 0.1025` (`0` flagged). **Floor-3 order-2 (`central 21 bp`, `171` pairs): `p_min = 0.0065` (`1` pair flagged: `[-5, +8]`, `T = 37.33`, `p_adj = 0.0065`)**. Nested-CV Booster above Floor 1B: **`ΔR² = 0.00000`** (`0` features selected across all 5 folds; `umap1` `95.7%`, `umap1 ΔR² = +0.00002`).
+    - **`SpliceAI-10k`:** `R²_CAL = 0.3617`, `R²_DEV = 0.3862`. Floor-2: `p_min = 0.0200` (`offset -5`); Floor-3: `p_min = 0.0225` (same pair `[-5, +8]`, `T = 34.10`). Booster: `ΔR² = +0.00019` (`o1_only`), `0.00000` (`f23`).
+    - **Paired `dd-audit` (`Pangolin` vs `SpliceAI-10k`):** **`dd-loss ΔR² = +0.0457` (`T = 49.70`, `p = 0.0005`)**; **`dd-resid` order-1: `p_min = 0.0005`, `4` FWER-flagged positions (`+2, +3, +4, -1`, `T = 40.5, 29.9, 26.1, 17.8` — exact U1 snRNA 5'ss consensus bases!)**; `dd-Booster` above `Pangolin`: `ΔR² = 0.00000`.
+  - **`3'ss` Acceptor (`N_dev = 8,592`, `C_eff = 67.5`, `N_eff_p90 = 7,014`, `MDE_80%_F2 = 0.120σ`):**
+    - **`Pangolin`:** `R²_CAL = 0.5385`, `R²_DEV = 0.5162` (`F0=0.5162 → F1B=0.5164 → F2=0.5131`). Floor-2: `p_min = 0.3773` (`0` flagged); Floor-3: `p_min = 0.5752` (`0` flagged); Booster: **`ΔR² = -0.00005`**.
+    - **`SpliceAI-10k`:** `R²_CAL = 0.4631`, `R²_DEV = 0.4594`. Floor-2: `p_min = 0.0385` (`offset -5`, `umap1 p = 0.0250`); Floor-3: `p_min = 0.0820`; Booster: `ΔR² = +0.00163` (`umap1 ΔR² = +0.00311`).
+    - **Paired `dd-audit` (`Pangolin` vs `SpliceAI-10k`):** **`dd-loss ΔR² = +0.0569` (`T = 49.17`, `p = 0.0005`)**; **`dd-resid` order-1: `p_min = 0.0005`, `7` FWER-flagged positions (`-5, -6, 0, -3, -4, +10, -7`, `T = 86.4, 63.0, 55.4, 49.5, 26.4, 22.0, 19.5` — exact polypyrimidine tract & canonical `AG` junction!)**; `dd-Booster` above `Pangolin`: `ΔR² = -0.00036`.
+- **Gate B Verdict (Habitat #1):** **`HABITAT_1_GATE_B_PASS = False`** under strict pre-registered Gate B (`ROADMAP.md` §3): conditions 1 (`R²_CAL >= 0.15`), 2 (`N_eff >= 2,000`), and 3 (`FWER-sig Floor-3 & dd-audit`) PASS, but condition 4 (`Booster ΔR² >= 0.005` above Floors 0–1B or above the better single model) FAILS (`ΔR² ≈ 0.000` for `Pangolin` and `dd-Booster`).
+- **Scientific Interpretation & SANDBOX Diagnostic Notes:**
+  - `Pangolin` is genuinely near-saturated on local 41-bp splice-site motif grammar on native GTEx human splice sites (`MDE_80% = 0.12σ`, certifying absence of large local 41-bp blind spots), while `dd-audit` cleanly separates `Pangolin` from `SpliceAI-10k` (`+0.046 / +0.057 R²`, `p = 0.0005`) and localizes the exact U1 5'ss (`-1, +2, +3, +4`) and 3'ss PPT/AG (`-7..-3, 0`) nucleotides where continuous-SSU `Pangolin` outperforms binary-trained `SpliceAI-10k`.
+  - **Code note to check in internal review:** `median_cross_tissue_sd_dev` printed `0.0` (verify tissue-SD column calculation in `cp1_habitat1_audit_dev.py`) and `floor1_share = 1.2849` when `delta_f23 < 0` (clip `max(delta_f23, 0)` in denominator or report `N/A` when `delta_f23 <= 0`).

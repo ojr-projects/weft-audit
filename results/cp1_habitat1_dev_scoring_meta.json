@@ -1,0 +1,60 @@
+{
+  "purpose": "CP1-T1 Habitat #1 GTEx v8 SpliceMap DEV (chr3, chr5) GPU model scoring",
+  "declared_dev_chr3_chr5_only": true,
+  "declared_val_dev_and_vault_untouched": true,
+  "n_dev_sites": 17103,
+  "n_5ss": 8511,
+  "n_3ss": 8592,
+  "boundary_verification": {
+    "5ss_plus": {
+      "pangolin_m1_0_p1": [
+        0.0,
+        0.3479,
+        0.0009
+      ],
+      "spliceai_m1_0_p1": [
+        0.0,
+        0.4182,
+        0.0
+      ]
+    },
+    "5ss_minus": {
+      "pangolin_m1_0_p1": [
+        0.0,
+        0.3411,
+        0.0003
+      ],
+      "spliceai_m1_0_p1": [
+        0.0,
+        0.4094,
+        0.0
+      ]
+    },
+    "3ss_plus": {
+      "pangolin_m1_0_p1": [
+        0.0005,
+        0.3562,
+        0.0
+      ],
+      "spliceai_m1_0_p1": [
+        0.0,
+        0.4344,
+        0.0
+      ]
+    },
+    "3ss_minus": {
+      "pangolin_m1_0_p1": [
+        0.0004,
+        0.3366,
+        0.0
+      ],
+      "spliceai_m1_0_p1": [
+        0.0,
+        0.4081,
+        0.0
+      ]
+    }
+  },
+  "out_pred_gz": "/home/oliver/code/weft-audit/data/raw/splicemap/dev_chr3_chr5_predictions.tsv.gz",
+  "elapsed_s": 145.58
+}
