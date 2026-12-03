@@ -32,7 +32,7 @@ Every `weft-audit` Audit Card fits Floors 0–2 strictly on a disjoint `CAL` spl
   - **Habitat #6 — RNA Structure & Translation:** `RNAfold` vs `RibonanzaNet`/`RiNALMo` (Ribonanza DMS/2A3) & `choros` vs `iXnos` vs `Riboformer` (Ribo-seq; splits locked in `CP0a-T2`).
 
 ## Governance & Specifications
-- **Live Audit & Debt Status:** [`AUDIT_STATE.md`](AUDIT_STATE.md) *(Currently `RED — HALT & REQUEST AUDIT`: `CP0b` complete — Stage-1 Python auditor + 7+1 hostile null suites passed + Steer 21(b) Habitat #1 `CAL` score DEFF cleared; awaiting Claude Fable Pass 5)*
+- **Live Audit & Debt Status:** [`AUDIT_STATE.md`](AUDIT_STATE.md) *(Currently `RED — HALT & REQUEST AUDIT`: `CP0b` Pass-5 remediation complete — single-command frozen fresh-seed confirmation reads `GATE_A_PASS: true` across 23/23 null cells, 6/6 multi-habitat Check 8 arms, & 2/2 Steer 26 checks; awaiting Claude Fable Pass 6)*
 - **Master Roadmap, Prediction Registry & Kill Gates:** [`ROADMAP.md`](ROADMAP.md)
 - **Authoritative Splits:** [`splits/SPLIT_PROTOCOL.md`](splits/SPLIT_PROTOCOL.md)
 - **Model Provenance, Source Ledger & Estimand Sheets:** [`docs/PROVENANCE_AND_ESTIMANDS.md`](docs/PROVENANCE_AND_ESTIMANDS.md) · [`docs/PROVENANCE_SOURCE_LEDGER.md`](docs/PROVENANCE_SOURCE_LEDGER.md)
