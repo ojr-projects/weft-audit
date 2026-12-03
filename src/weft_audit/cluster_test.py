@@ -88,8 +88,20 @@ def _hotelling_wild_bootstrap(G: np.ndarray, B: int, rng: np.random.Generator, s
     }
 
 
-def _block_scores_order1(X_int: np.ndarray, u: np.ndarray, w: np.ndarray, blocks: np.ndarray, strata: np.ndarray, block_local_center: bool = False):
-    """Build (L, C, 3) per-block score tensor for Floor-2 order-1 scan."""
+def _block_scores_order1(
+    X_int: np.ndarray,
+    u: np.ndarray,
+    w: np.ndarray,
+    blocks: np.ndarray,
+    strata: np.ndarray,
+    block_local_center: bool = False,
+    project_floor1a: bool = True,
+):
+    """Build (L, C, 3) per-block score tensor for Floor-2 order-1 scan.
+    When project_floor1a=True (default when block_local_center=False), projects each position's
+    within-stratum centered basis orthogonal to Floor-1A's 12-df window composition cubic via
+    weighted QR so Floor-2 is strictly invariant to CAL Floor-1A refit error (mirroring Floor 3!).
+    """
     N, L = X_int.shape
     b_id, C = _compress_ids(blocks)
     if block_local_center:
@@ -102,10 +114,22 @@ def _block_scores_order1(X_int: np.ndarray, u: np.ndarray, w: np.ndarray, blocks
         u_c = _weighted_stratum_center_residuals(u, w, strata)
         center_key = strata
 
+    Q_1a = None
+    sqrt_w = None
+    if project_floor1a and (not block_local_center) and L >= 4:
+        from .glm_floors import composition_basis_12df
+        C12, _ = composition_basis_12df(X_int)
+        C12_c = _weighted_stratum_center_features(C12, w, center_key)
+        sqrt_w = np.sqrt(np.maximum(w, 1e-12))
+        Q_1a, _ = np.linalg.qr(C12_c * sqrt_w[:, None], mode="reduced")
+
     G = np.zeros((L, C, 3), dtype=np.float64)
     for k in range(L):
         Phi = np.column_stack([(X_int[:, k] == b).astype(np.float64) for b in range(3)])
         Phi_c = _weighted_stratum_center_features(Phi, w, center_key)
+        if Q_1a is not None:
+            Phi_w = Phi_c * sqrt_w[:, None]
+            Phi_c = (Phi_w - Q_1a @ (Q_1a.T @ Phi_w)) / sqrt_w[:, None]
         for d in range(3):
             G[k, :, d] = np.bincount(b_id, weights=Phi_c[:, d] * u_c, minlength=C)
     return G
@@ -120,11 +144,12 @@ def cluster_wild_bootstrap_order1(
     B: int = 500,
     seed: int = 0,
     block_local_center: bool = False,
+    project_floor1a: bool = True,
 ):
     """Floor-2 order-1 (L positions, 3 df/pos) cluster-sandwich Rademacher wild bootstrap."""
     if strata is None:
         strata = np.zeros(len(u), dtype=np.int32)
-    G = _block_scores_order1(X_int, u, w, blocks, strata, block_local_center=block_local_center)
+    G = _block_scores_order1(X_int, u, w, blocks, strata, block_local_center=block_local_center, project_floor1a=project_floor1a)
     rng = np.random.default_rng(seed)
     return _hotelling_wild_bootstrap(G, B=B, rng=rng)
 

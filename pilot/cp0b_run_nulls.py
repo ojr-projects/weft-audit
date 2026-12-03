@@ -1360,11 +1360,15 @@ def _eval_check8_arm(hab, mode, R8, seed_tag, X_use, y_base, blocks, shift_mode,
 
     # Compute exact orthogonalized target indicator variance (and block DEFF!)
     if mode == "order1":
-        ind_o = ind_target - ind_target.mean()
         if blc:
             # Subtract block-local mean of indicator
             bm = np.bincount(inv_b, weights=ind_target, minlength=C) / np.maximum(np.bincount(inv_b, minlength=C), 1)
             ind_o = ind_target - bm[inv_b]
+        else:
+            # Project orthogonal to [1, C_12df] matching _block_scores_order1(project_floor1a=True)!
+            Z_1a = np.column_stack([np.ones(N), composition_basis_12df(X_use)[0]])
+            Q_1a, _ = np.linalg.qr(Z_1a, mode="reduced")
+            ind_o = ind_target - Q_1a @ (Q_1a.T @ ind_target)
     else:
         Z_nuis = np.column_stack([np.ones(N), order1_design(X_use), composition_basis_12df(X_use)[0]])
         if blc:
