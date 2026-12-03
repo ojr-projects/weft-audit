@@ -139,12 +139,13 @@ def main():
     seqs_dev = load_hg38_dev_chroms()
     print("Loading Pangolin (12 models: 4 tissues x 3 reps) + SpliceAI-10k (5 models) on GPU...", flush=True)
     pg_models = []
-    for t_idx in (0, 2, 4, 6):  # heart, liver, brain, testis usage heads
-        for rep in (1, 2, 3):
+    for t_idx, i_head in enumerate([1, 3, 5, 7]):  # heart, liver, brain, testis usage heads
+        ch = [2, 5, 8, 11][t_idx]
+        for j in (1, 2, 3):
             m = Pangolin(PG_L, PG_W, PG_AR).to(device).eval()
-            state = torch.load(PANGOLIN_MODELS_DIR / f"final.{t_idx}.{rep}.3", map_location=device)
+            state = torch.load(PANGOLIN_MODELS_DIR / f"final.{j}.{i_head}.3.v2", map_location=device, weights_only=True)
             m.load_state_dict(state)
-            pg_models.append((t_idx, m))
+            pg_models.append((ch, m))
     sa_models = [KerasSpliceAITorch(SPLICEAI_DIR / f"spliceai{i}.h5").to(device).eval() for i in range(1, 6)]
 
     # 5. Score all DEV chunks with (-1, 0, +1) boundary verification
@@ -170,9 +171,9 @@ def main():
             X_t = torch.from_numpy(X_np).to(device)
 
             pg_sum = torch.zeros((len(batch), 5000), device=device)
-            for t_idx, m in pg_models:
+            for ch, m in pg_models:
                 out = m(X_t)
-                pg_sum += out[:, t_idx + 1, :]
+                pg_sum += out[:, ch, :]
             pg_mean = (pg_sum / len(pg_models)).cpu().numpy()
 
             sa_acc_sum = torch.zeros((len(batch), 5000), device=device)
