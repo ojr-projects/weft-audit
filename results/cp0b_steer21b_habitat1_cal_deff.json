@@ -1,0 +1,132 @@
+{
+  "purpose": "CP0b Steer 21(b) Habitat #1 CAL-only post-Floor-0 gene-clustered score DEFF & restated N_eff + Suite 7a CAL predictions",
+  "declared_cal_chr1_only": true,
+  "declared_dev_outcomes_not_read": true,
+  "declared_vault_outcomes_not_read": true,
+  "verified_boundary_offset_idx": {
+    "5ss_donor": 0,
+    "3ss_acceptor": 0
+  },
+  "elapsed_s": 155.27,
+  "views": {
+    "5ss_donor": {
+      "n_cal_sites": 8750,
+      "pangolin_r2_cal_floor0": 0.40664,
+      "spliceai_r2_cal_floor0": 0.36171,
+      "clears_r2_cal_0_15": true,
+      "rho_obs_pangolin_vs_spliceai_cal": 0.9442,
+      "post_floor0_2mb_score_deff_pangolin": {
+        "n_features_evaluated": 117,
+        "n_blocks_cal": 101,
+        "score_deff_median": 1.1905,
+        "score_deff_p90": 1.7453,
+        "score_deff_max": 2.8187
+      },
+      "post_floor0_2mb_score_deff_spliceai": {
+        "n_features_evaluated": 117,
+        "n_blocks_cal": 101,
+        "score_deff_median": 1.2203,
+        "score_deff_p90": 1.7503,
+        "score_deff_max": 2.9675
+      },
+      "post_floor0_gene_score_deff_pangolin": {
+        "n_features_evaluated": 117,
+        "n_blocks_cal": 485,
+        "score_deff_median": 1.1014,
+        "score_deff_p90": 1.3635,
+        "score_deff_max": 1.9035
+      },
+      "post_floor0_gene_score_deff_spliceai": {
+        "n_features_evaluated": 117,
+        "n_blocks_cal": 485,
+        "score_deff_median": 1.1013,
+        "score_deff_p90": 1.3734,
+        "score_deff_max": 1.8701
+      },
+      "restated_dev_power_steer21b_blk2mb": {
+        "n_dev_sites": 8511,
+        "n_eff_dev_pangolin_p90": 4876.5,
+        "n_eff_dev_pangolin_median": 7149.1,
+        "n_eff_dev_spliceai_p90": 4862.6,
+        "clears_n_eff_2000_p90": true,
+        "mde_80_restated_pangolin_p90": {
+          "floor2_order1_L41": {
+            "mde_80_std": 0.1311,
+            "mde_80_cell_delta_r2": 0.0043
+          },
+          "floor3_order2_L41_820pairs": {
+            "mde_80_std": 0.3481,
+            "mde_80_cell_delta_r2": 0.00757
+          }
+        }
+      },
+      "restated_dev_power_steer21b_gene_ref": {
+        "n_dev_sites": 8511,
+        "n_eff_dev_pangolin_p90": 6242.0,
+        "n_eff_dev_pangolin_median": 7727.4,
+        "n_eff_dev_spliceai_p90": 6197.0,
+        "clears_n_eff_2000_p90": true
+      }
+    },
+    "3ss_acceptor": {
+      "n_cal_sites": 9288,
+      "pangolin_r2_cal_floor0": 0.53847,
+      "spliceai_r2_cal_floor0": 0.46305,
+      "clears_r2_cal_0_15": true,
+      "rho_obs_pangolin_vs_spliceai_cal": 0.9321,
+      "post_floor0_2mb_score_deff_pangolin": {
+        "n_features_evaluated": 117,
+        "n_blocks_cal": 101,
+        "score_deff_median": 1.1701,
+        "score_deff_p90": 1.85,
+        "score_deff_max": 3.1399
+      },
+      "post_floor0_2mb_score_deff_spliceai": {
+        "n_features_evaluated": 117,
+        "n_blocks_cal": 101,
+        "score_deff_median": 1.1417,
+        "score_deff_p90": 1.8504,
+        "score_deff_max": 2.7119
+      },
+      "post_floor0_gene_score_deff_pangolin": {
+        "n_features_evaluated": 117,
+        "n_blocks_cal": 492,
+        "score_deff_median": 1.0631,
+        "score_deff_p90": 1.3055,
+        "score_deff_max": 1.6968
+      },
+      "post_floor0_gene_score_deff_spliceai": {
+        "n_features_evaluated": 117,
+        "n_blocks_cal": 492,
+        "score_deff_median": 1.0404,
+        "score_deff_p90": 1.2619,
+        "score_deff_max": 1.7642
+      },
+      "restated_dev_power_steer21b_blk2mb": {
+        "n_dev_sites": 8592,
+        "n_eff_dev_pangolin_p90": 4644.3,
+        "n_eff_dev_pangolin_median": 7343.0,
+        "n_eff_dev_spliceai_p90": 4643.3,
+        "clears_n_eff_2000_p90": true,
+        "mde_80_restated_pangolin_p90": {
+          "floor2_order1_L41": {
+            "mde_80_std": 0.1344,
+            "mde_80_cell_delta_r2": 0.00451
+          },
+          "floor3_order2_L41_820pairs": {
+            "mde_80_std": 0.3567,
+            "mde_80_cell_delta_r2": 0.00795
+          }
+        }
+      },
+      "restated_dev_power_steer21b_gene_ref": {
+        "n_dev_sites": 8592,
+        "n_eff_dev_pangolin_p90": 6581.4,
+        "n_eff_dev_pangolin_median": 8082.0,
+        "n_eff_dev_spliceai_p90": 6808.8,
+        "clears_n_eff_2000_p90": true
+      }
+    }
+  },
+  "cal_predictions_gz": "/home/oliver/code/weft-audit/data/raw/splicemap/cal_chr1_predictions.tsv.gz"
+}

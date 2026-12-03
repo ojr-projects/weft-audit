@@ -1,0 +1,52 @@
+{
+  "seed_tag": "weft-audit-cp0b-confirm-v6-check8-r250",
+  "R": 200,
+  "cells": [],
+  "check8": {
+    "R": 250,
+    "residual_source": "real HARPE CAL centered residuals (N=10,000)",
+    "modes": {
+      "order1": {
+        "analytical_mde": {
+          "df": 3,
+          "n_cells": 21,
+          "crit_95": 15.4094,
+          "ncp_80": 20.7228,
+          "mde_80_beta": 0.10352
+        },
+        "empirical_power": {
+          "0.0": 0.06,
+          "0.5": 0.152,
+          "1.0": 0.788,
+          "2.0": 1.0
+        },
+        "pass": true
+      },
+      "order2": {
+        "analytical_mde": {
+          "df": 9,
+          "n_cells": 66,
+          "crit_95": 32.2173,
+          "ncp_80": 34.6254,
+          "mde_80_beta": 0.32423
+        },
+        "empirical_power": {
+          "0.0": 0.048,
+          "0.5": 0.096,
+          "1.0": 0.732,
+          "2.0": 1.0
+        },
+        "pass": true
+      }
+    },
+    "overall_pass": true,
+    "elapsed_s": 29.59
+  },
+  "expanded_cells_r500": [],
+  "gate_a_summary": {
+    "REAL": null,
+    "SEMI-SYNTHETIC": null,
+    "check8_pass": true,
+    "GATE_A_PASS": true
+  }
+}

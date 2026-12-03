@@ -49,7 +49,7 @@ Let $y_i$ be the observed outcome for site $i$ with canonical GLM link $g(\mu_i)
 *(Updated at `CP0a` addressing Fable Pass 2 Steer 6(g): locks ONE primary test procedure — no selecting among procedures on nulls — and resolves unequal block sizes cleanly.)*
 
 - **Within-Stratum Heteroscedasticity & Unequal-Block-Size Guard:**
-  Weighted GLM score residuals can exhibit sequence-dependent residual variance $\operatorname{Var}(u_i \mid x_i) \ne w_i$ (`weft-epidemiology` FWER `0.538`), and genomic clusters (`gene_id`, `100-kb genomic blocks`, `seq_cluster`) have **unequal block sizes $m_c$**, making naive block swapping ill-defined. Therefore, our **single pre-registered primary test procedure** is the **cluster-sandwich studentized Rademacher wild cluster score bootstrap**:
+  Weighted GLM score residuals can exhibit sequence-dependent residual variance $\operatorname{Var}(u_i \mid x_i) \ne w_i$ (`weft-epidemiology` FWER `0.538`), and genomic clusters (`2-Mb genomic blocks` `blk2mb`, `100-kb genomic blocks` `blk100kb`, `seq_cluster`) have **unequal block sizes $m_c$**, making naive block swapping ill-defined. Therefore, our **single pre-registered primary test procedure** is the **cluster-sandwich studentized Rademacher wild cluster score bootstrap**:
   1. Partition sites into joint strata $s \in \{1,\dots,S\}$ defined by `(model_quantile_bin × variant_or_context_class)`.
   2. Within each stratum, center the residual basis (and for Floor 3, orthogonalize order-2 features against within-stratum weighted order-1 main effects via exact weighted Hoeffding centering).
   3. Aggregate centered weighted score vectors per independent block $c \in \{1,\dots,C\}$:
