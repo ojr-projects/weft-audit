@@ -81,10 +81,12 @@ def main():
             if chrom in ("chr7", "chr9") or chrom not in DEV_CHROMS:
                 continue
             idx = len(sites)
-            junc_to_idx[row["junction_id"].strip()] = idx
+            stype = row["site_type"].strip()
+            mode_k = "psi3" if stype == "5ss_donor" else "psi5"
+            junc_to_idx[(mode_k, row["junction_id"].strip())] = idx
             sites.append({
                 "site_id": row["site_id"].strip(),
-                "site_type": row["site_type"].strip(),
+                "site_type": stype,
                 "chr": chrom,
                 "site_pos0": int(row["site_pos0"]),
                 "strand": row["strand"].strip(),
@@ -105,11 +107,8 @@ def main():
                     # FIRST STATEMENT: strict VAULT_FINAL & VAL_DEV exclusion guard
                     if chrom in ("chr7", "chr9") or chrom not in DEV_CHROMS:
                         continue
-                    idx = junc_to_idx.get(row["junctions"].strip())
+                    idx = junc_to_idx.get((mode, row["junctions"].strip()))
                     if idx is None or float(row["median_n"]) < 10.0:
-                        continue
-                    expected_mode = "psi3" if sites[idx]["site_type"] == "5ss_donor" else "psi5"
-                    if mode != expected_mode:
                         continue
                     psi_lists[idx].append(float(row["ref_psi"]))
 
