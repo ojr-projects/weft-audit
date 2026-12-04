@@ -748,3 +748,146 @@ Diff `6eb6457..fc963d4` for `docs/NULL_SUITES_SPEC.md`, `docs/FOUR_FLOOR_SPEC.md
 - **Effect.** Item (i) of Steer 28 is settled, and with it the record owed under Steer 23(iii). **`CP0b` clears to `CP1-T1`** on the terms of the Pass 6 ruling: local, `DEV` only, no AWS, no `VAL_DEV` or `VAULT_FINAL` access, ending at the audited halt in `HANDOFF_CP1_T1.md`, with `src/weft_audit/cluster_test.py` frozen at `4ea8151`.
 - **Still open.** Steer 28(ii): the builder rewrites §1.3 and §1.4 to the rule as it now operates, due with the next handoff. Steer 29 `[BLOCKING]`, scoped: no Booster gain figure from `DEV` until the null check has an oracle that fails. Steer 30 `[WORDING]`: due with `HANDOFF_CP1_T1.md`.
 - **Unchanged.** This is a confirmation of an approval, not a waiver; no steer is tagged `[WAIVED — O.J.R.]` by it.
+
+---
+
+## Pass 7 — `AUDIT 1`: `CP1-T1` Tier-1 `DEV` Smoke (2026-12-03)
+
+- **Audited commit:** `0c933a3` (frozen candidate), read at HEAD `e678c60`, which adds only `docs/audit/HANDOFF_CP1_T1.md`. Tracked tree clean before and after. The builder committed my Pass 6 text and the Steer 28 note unchanged in `4c5122e`.
+- **Governance:** read `d3dabd9` (two-speed `SANDBOX` / `CONFIRMATORY`) in `AGENTS.md`, `CLAUDE.md` rule 7 and `docs/META_PLAN.md` §3 before auditing. Notes on it are in Steer 36.
+- **Verdict:**
+  - **The Gate B count is right: 1 of 3 Primary habitats passes, so the registered outcome is `NARROW / PIVOT` with no Tier-2 AWS spend.** Habitats #1 and #2 fail Condition 4 as reported.
+  - **Habitat #3 passes Gate B as registered, and the pass is numerically robust.** I reproduced the committed Booster gain exactly and it survives two alternative baselines I fitted (below). The description of it as "genuine pairwise epistasis discovery" is not supported: the registered Assay-Bias Attribution Guard was not applied to it (Steer 31).
+  - Steers 28(ii) and 29 are closed. Steer 30 is closed with one trivial leftover.
+  - **Recommendation on the options: not B. A narrowed form of A or C, built on Habitat #3, after Steer 31.** Reasoning is under "Recommendation" below. The decision is O.J.R.'s.
+- **Steer 2:** waived by O.J.R.; not re-examined. I drew no inference from v1 results. Two `CP1-T1` scripts read data files stored under the v1 repository (`1000g_30x_chr22.annotated.vcf.gz`, `roulette_chr22.tsv.gz`); I treat that as file location only.
+
+### Execution checks
+
+| Check | Result |
+|---|---|
+| `src/weft_audit/cluster_test.py` and `glm_floors.py` vs `4ea8151` | No diff. |
+| `splits/SHA256SUMS.txt` | 24/24 OK (run inside WSL). `splits/SPLIT_PROTOCOL.md` changed two table rows (DEFF annotations only); manifests untouched. |
+| `VAL_DEV` / `VAULT_FINAL` | No `cp1_*` script names a held-out manifest or held-out chromosome file. Every parser I read has the split guard as its first statement. Held-out manifests for all six habitats are still the `CP0a` files. |
+| AWS, Rust, `GSE296340` | None tracked. The only network use is `pilot/cp1_stage_t1_models.py` (model repositories and one ENCODE tarball). |
+| Commit before run on `DEV` scripts | Holds for every final result file by commit time vs file time (tightest: the ±100-bp diagnostic, committed one second before it started). `results/cp1_steer29_booster_null_oracle.json` was written 18 seconds before its script was committed; it reads `CAL` only. |
+| Gate B aggregator | `pilot/cp1_gate_b_summary.py` reads the three habitat verdicts from their JSON files and counts them; no fixed outcome. Verdict string follows `ROADMAP.md` §3. |
+
+### Verification of Pass 6 steers
+
+| Steer | Tag | Status | Evidence |
+|---|---|---|---|
+| 28(ii) | `[BLOCKING]` | **`VERIFIED_CLOSED`** | `NULL_SUITES_SPEC.md` §1.3 now says at most three repair cycles. §1.4 replaces the kill and the real-null escalation clause with one rule: any kill-level cell means halt, commit the failing run unchanged, O.J.R. decides. |
+| 29 | `[BLOCKING]` scoped | **`VERIFIED_CLOSED`** | Folds are contiguous runs of sorted blocks. `R = 50`. The criterion is now "in-fold mean gain ≤ 0", and the full-data-screen selector on the same replicates fails it (mean +0.000104 and +0.000493; paired t 4.1 and 4.2). The check can fail. Limit: under the null the screen selects about 0.1 features per fold, so the check says little about the regime the real runs are in (100+ features per fold). In-fold selection is unbiased by construction there, and I found no leak in the three places it is used or re-implemented. |
+| 30 | `[WORDING]` | **`VERIFIED_CLOSED`** (one leftover) | Suite 7a note, Floor-2 rank note with the fix deferred to the next test-code change, both Check 8 arm labels, `compute_power_certificate` in `src/`, Suite 1 Bernoulli note, ledger notes on spread, the unscripted figure and commit order, 764 blocks, `R = 50`, Suite 2 depth and Suite 4c window notes are all present. The dead conditional at runner line 804 remains; it is harmless and can go at the next runner change. |
+
+### What I re-ran (read-only, `CAL` and `DEV` only, nothing written to the repo)
+
+Habitat #3, from the committed prediction file `data/raw/harpe/cp1_harpe_cal_dev_preds.npz` and the frozen `src/` code:
+
+| Baseline under the pair Booster (pairs ≤ 4 apart) | Puffin base R² | Pair Booster gain | ProCapNet base R² | Pair Booster gain |
+|---|---:|---:|---:|---:|
+| Committed: Floors 0 + 1A + 2 | 0.2656 | **+0.03425** (matches the JSON) | 0.2539 | **+0.03873** (matches) |
+| Cubic link of the additive score, fitted on `CAL` | 0.2684 | +0.0354 | 0.2574 | +0.0373 |
+| Single-index model (additive score inside a cubic link, fitted on `CAL`) | 0.2752 | +0.0313 | 0.2637 | +0.0357 |
+| Order-1 plus 15 position-independent dinucleotide counts, fitted on `CAL` | 0.2840 | +0.0274 | 0.2703 | +0.0332 |
+| The same inside a cubic link | 0.2890 | +0.0273 | 0.2807 | +0.0327 |
+
+- The gain does not collapse into a link-transformed additive model (the Post-Microbe failure mode). A link adds at most +0.010 to the baseline and leaves the pair gain above +0.031.
+- Fifteen dinucleotide counts that ignore position add +0.018 (Puffin) and +0.016 (ProCapNet) on `DEV`. Floor 1A does not contain them. The pair gain above that baseline is still +0.027, five times the bar.
+- Adjacent pairs carry most of it: +0.025 for adjacent pairs alone against +0.007 for pairs two to four apart (Puffin, above the single-index baseline).
+- The Floor-3 scan above the dinucleotide baseline still flags 83 (Puffin) and 92 (ProCapNet) of 171 pairs. For both models the largest statistic by a factor of four to five is the pair `[+17, +18]` (T ≈ 2,300–2,500), the first two bases of the randomised region; `[+34, +35]`, the last two, is third (Puffin) or fifth (ProCapNet).
+
+Other checks: Gate B arithmetic from the three JSON files; handoff table against the JSON files (discrepancies in Steers 34 and 35).
+
+### Files read in this pass
+- **In full:** `docs/audit/HANDOFF_CP1_T1.md`, `LAB_NOTEBOOK.md`, `AUDIT_STATE.md`, `CLAUDE.md`, `pilot/cp1_gate_b_summary.py`, `pilot/cp1_habitat1_audit_dev.py`, `pilot/cp1_habitat2_germline_dev_v2_muttype.py`, `pilot/cp1_habitat3_audit_dev.py`, `pilot/cp1_verify_steer29_booster.py`, `results/cp1_t1_gate_b_summary.json`, `results/cp1_steer29_booster_null_oracle.json`, `results/cp1_habitat3_scoring_meta.json`, `results/cp1_habitat1_sandbox_extended_diag.json`.
+- **As diff since `fc963d4`:** `AGENTS.md`, `docs/META_PLAN.md` §3, `ROADMAP.md`, `docs/NULL_SUITES_SPEC.md`, `docs/FOUR_FLOOR_SPEC.md`, `docs/audit/CP0B_RUN_LEDGER.md`, `splits/SPLIT_PROTOCOL.md`, `src/weft_audit/booster_and_power.py`, `src/weft_audit/__init__.py`.
+- **In part:** `pilot/cp1_control5b_basu_dev.py` (lines 60–334), `pilot/cp1_habitat2_germline_dev.py` (loaders, guards, lines 440–530), `pilot/cp1_habitat3_score_dev.py` and `pilot/cp1_habitat1_score_dev.py` (loaders and guards), the four habitat and control result JSON files (all summary fields; not every entry of the flagged lists), `ROADMAP.md` §3, `docs/PROVENANCE_AND_ESTIMANDS.md` (Habitat #2, #3 and #5B entries).
+
+### Files NOT read in this pass
+- `pilot/cp1_habitat1_sandbox_extended_diag.py`, `pilot/cp1_habitat3_models.py`, `pilot/cp1_stage_t1_models.py` (searched for network use only), `results/cp1_staged_t1_models.json`, `results/cp1_habitat1_dev_scoring_meta.json`.
+- The model-scoring halves of the two scorers, and the rest of `pilot/cp1_habitat2_germline_dev.py`. I did not check that Pangolin, SpliceAI, Puffin, ProCapNet or DNAcycP were scored with the right heads, windows or strand handling; the builder's internal review says it did.
+- The internal review itself (conversation `487c6fb7`). I saw only its summary in `LAB_NOTEBOOK.md` Entry 6.
+- Raw data, model weights, and every `VAL_DEV` / `VAULT_FINAL` file.
+- Documents unchanged since Pass 6, and `README.md`.
+
+### Inferences (not verified against a primary source)
+- That the HARPE randomised region `+17..+35` lies inside the transcript, so RNA-level effects of its sequence would enter the measured score. From my recollection of the assay design.
+- That an earlier `v2` Habitat #2 run started near 20:58 and was replaced. From the commit message "fix Hab2 v2 import"; only one `v2` result was ever committed.
+- The white-noise probability for the Control #5B spectral peak (Steer 34) is my Fisher-g approximation from the committed power fraction, not a rerun.
+- Chromosome hold-outs of the audited models are as recorded at `CP0a`; not rechecked.
+
+### Steer 31 `[BLOCKING]` (new) — The Habitat #3 signal is not attributed, and the registered guard for attributing it was not applied
+- **What is established.** Both models leave the same pairwise structure in the HARPE outcome: Floor 3 flags 78 and 86 of 171 pairs, the top pair and its statistic are nearly identical for the two models (2,324 and 2,299), and all 18 adjacent pairs are flagged for both. A held-out Booster on pair terms gains at least +0.027 under every baseline I tried. That meets Gate B Conditions 3 and 4 as written.
+- **What is claimed.** "Genuine order-2 pairwise epistasis discovery" (handoff §1), "pure epistasis" (result key names, `LAB_NOTEBOOK.md`, `ROADMAP.md`).
+- **Why the claim does not follow.**
+  - `PROVENANCE_AND_ESTIMANDS.md` registers the guard for exactly this case: a residual present identically in both models is to be cross-checked against the endogenous PRO-cap arm to separate assay bias from promoter grammar. The endogenous arm was run at order 1 only, on 1,078 peaks, and flagged nothing for either model. So the cross-check that exists does not support an endogenous reading, and no order-2 cross-check exists.
+  - About 40% of the structure above order 1 is position-independent dinucleotide composition, which a composition floor one order higher would absorb.
+  - The dominant hit sits at the junction between the fixed backbone and the randomised region, and the other junction is among the top five. That is where a motif spanning the fixed flank, or a library-construction effect, would appear.
+  - A signal in the measured outcome that neither model captures is a statement about the assay and both models together. It does not show interaction between promoter elements.
+- **Smaller points in the same script.** The outcome is the mean of `log2(score + 1)` over two replicates, where the registered target is `log2(RNA/DNA)`. The "dd-Booster above the better single model" pool contains all order-1 and pair features as well as the other model's prediction, so its +0.092 is mostly the single-model Booster again and is not a paired-contrast gain.
+- **Required before Habitat #3 is carried past `AUDIT 1` as a finding, and before any `VAL_DEV` run on it.** (a) Commit the attribution analysis on `DEV`: the dinucleotide-composition baseline, the junction pairs reported separately from interior pairs, and the model-specific part (the paired `dd-resid` order-2 scan already exists) separated from the shared part. (b) State which of these the frozen candidate will count as its Habitat #3 result on `VAL_DEV`, before touching `VAL_DEV`. (c) Replace "epistasis discovery" and "pure epistasis" with wording that matches what is shown, in the handoff, notebook, roadmap and JSON keys. (d) Reconcile the outcome definition with the registered one or record the deviation. The Gate B verdict does not wait on this steer.
+
+### Steer 32 `[BLOCKING]` (new, scoped) — Habitat #2's Floor-2 and Floor-3 tests are new code outside the calibrated engine, with no null run and no parity check
+- **Scope.** Blocks quoting Habitat #2 Floor-2 / Floor-3 hit counts as findings, and any `VAL_DEV` run of them. It does not change the Habitat #2 verdict, which fails on Condition 4 regardless.
+- **Finding.** Both scripts build per-block score tensors by hand in streaming loops and pass them to `_hotelling_wild_bootstrap`. Only the bootstrap is the frozen engine. The Floor-2 construction in `cp1_habitat2_germline_dev.py` is a third implementation of block-local centring, after the `src/` path and the Suite 3b path that Gate A compared. The Floor-3 construction in the `v2` script (centred indicator products, then a Gram projection against the two positions' order-1 scores) was written after the first `DEV` result, replaces a version the internal review found wrong, and has never been run on a null. Gate A calibrated no order-2 test for this habitat.
+- **Two properties of the Floor-3 design that the write-up reads as findings.**
+  - The windows are not strand-folded and the residual is summed over the three alternative alleles. Any signal at a pair then appears again at its mirror pair by construction, because every site is also present in the opposite orientation elsewhere in the genome. The "near-perfect palindromic strand symmetry" is a property of the design.
+  - The pair terms are orthogonal to the two flank positions' main effects, but not to their interaction with the central base. Floor 2 is one pooled order-1 model across all central bases, while the builder's own `v2` Booster rests on effects being mutation-class-specific. A hit at `[-5, -3]` can therefore be a class-specific order-1 effect at `-5`. The list also includes `[-1, +1]`, which is inside the 9-mer, so "strictly at or outside the 9-mer boundary" is wrong as stated.
+- **Required.** A parity check of the streaming Floor-2 scores against `_block_scores_order1(..., block_local_center=True)` on a subsample; a null run of the Floor-3 construction (the Suite 3b shift on `CAL` is enough) with an oracle that fails; and the two design properties stated wherever the hits are described. Condition 2 for this habitat is computed as total Fisher weight with no DEFF adjustment (635,322); it passes by a wide margin either way, but the figure should carry the registered adjustment.
+
+### Steer 33 `[WORDING]` (new) — The Roulette comparison does not establish a ceiling, and it was not calibrated as registered
+- **Registered:** Roulette "calibrated identically on `CAL`". **Run:** Baymer is recalibrated on `CAL` chr16; Roulette is recalibrated by 5-fold isotonic fits on `DEV` chr22 itself, because only its chr22 file is staged. The two sides are not treated alike, and the asymmetry favours Roulette.
+- **What the figure is.** One other model, scored on an outcome it was not trained to predict (1000G `AC = 1..2` presence), gains +0.00124 bits/site over Baymer on common sites. That is a second data point about the scale of gains in this habitat. It bounds nothing: a model can exceed Roulette.
+- **What follows.** "The pre-registered bar sat 1.61× above the state-of-the-art in-sample ceiling" and "captures 56.7% of the Roulette − Baymer gap" should be removed or restated as a comparison with one reference model under unequal calibration. The 56.7% figure also counts the Floor-1 regional gain, which is not the Booster. The Booster's feature list (`KEY_PAIRS`) was drawn from the first `DEV` run's hits, so +0.000557 is a `DEV`-selected figure; it fails the bar, so this only matters if the number is quoted.
+
+### Steer 34 `[WORDING]` (new) — Control #5B is reported as a pass on a criterion the result does not meet
+- **Registered purpose:** scored against raw `C0`, DNAcycP2 must leave a 10-bp periodic residual that DNAcycP absorbs.
+- **Result for that statement.** DNAcycP2's own Floor-2 scan against `C0` flags two positions (0 and 20), and the dominant period of its profile is 3.33 bp, with 12% of power at the 10-bp bin.
+- **What the handoff cites instead.**
+  - The paired `dd-resid` profile, whose largest bin is the 10-bp one at 16.6% of power. With 25 bins, a share that large in the top bin occurs about one time in three under white noise (my approximation). "Exact 10.0 bp" is the label of the fifth bin of a 50-point transform; its neighbours are 12.5 and 8.3 bp. Four of the ten flagged positions (0, 20, 30, 40) are ten apart, which is suggestive; the other six are not.
+  - The raw `C26` arm, whose dominant period is 5.0 bp with 2.4% of power at 10 bp.
+  - A correlation of +0.86 between the residual of `C26` and `C26 − C31`. `C26` is on both sides of that correlation, so it would be large for any model.
+- **Also.** No script computes a control verdict; "PASS" is assigned in prose.
+- **Required.** Report the control as "paired residual scan flags ten positions; periodicity suggestive, not tested", or commit a periodicity test with a null and a stated threshold and report its outcome. Remove the `C26` correlation as evidence.
+
+### Steer 35 `[WORDING]` (new) — Habitat #1: handoff table errors and a negative result described more strongly than measured
+- **Table errors.** The handoff shows Condition 3 as PASS; the result file has `cond3_floor1_share_lt_090: false` in both views (share undefined at 5'ss, 1.0 at 3'ss). "`N_eff = 8,511`" is the site count: the certificate's DEFF is the clipped value 1.0 for one chosen indicator, where Condition 2 calls for the `CAL` DEFF, under which `SPLIT_PROTOCOL.md` restates 4,877 and 4,644. Both clear 2,000. The quoted `MDE = 0.124σ` is the 5'ss order-1 figure at DEFF 1.0; 3'ss is 0.166σ, and both rise by about a third at the registered DEFF.
+- **"Genuinely saturated", "high-powered negative certification".** What was measured: at about 8,500 sites, a Booster that only admits individually FWER-significant features selected none or one, and the `CAL`-fitted Floor 2 lowered `DEV` R² in both views. That shows no single large local term at this sample size. It does not rule out diffuse signal; the Floor-2 statistics run above null (λ̂ 1.26 at 5'ss).
+- **Unmeasured statements.** That Pangolin's advantage "arises from deep 10-kb nonlinear SSU training", and that `dd-resid` positions are where Pangolin "outperforms": `dd-resid` shows the two models' residuals relate differently to those positions, not which is better there. Pangolin's training target is tissue splice-site usage and SpliceAI's is annotation, so part of the +0.046 / +0.057 is target match.
+- **Design note.** Gate B for this habitat passes if either view passes. That is two attempts at the bar and should be stated in the rule, or the rule should name one.
+
+### Steer 36 `[WORDING]` (new) — Handoff completeness, residual labels, and notes on the new governance
+- **Handoff.** `AGENTS.md` §3 and `META_PLAN.md` §3.5 require an oracle-fail proof and a known-weaknesses section. The handoff has neither; it has a decision-options section that argues for an outcome. The file is `HANDOFF_CP1_T1.md` where the new rule names `HANDOFF_AUDIT_<N>.md`.
+- **Secondary PRO-cap.** "Cross-assay double dissociation" is two accuracy differences in opposite directions. ProCapNet was trained on this PRO-cap experiment (other chromosomes) and Puffin was not; the HARPE readout for each model was chosen on HARPE `CAL`. State those next to the figures.
+- **Language.** The handoff, notebook and roadmap use "crushes", "striking", "COMPLETE SUCCESS", "proof" and multiples of the bar. The standing rule against hype adjectives should apply to these files, because O.J.R. decides from them.
+- **Governance observations for O.J.R. (not builder actions unless O.J.R. says so).**
+  - The retired triggers included "any headline claim added or upgraded in `ROADMAP.md`". Nothing replaces it, and this checkpoint added several such claims in the same commits as the results.
+  - `CLAUDE.md` rule 5 still says the vault stays sealed "until `CP3` clears"; `META_PLAN.md` now says until `AUDIT 2`. `ROADMAP.md` §4 still lists the `CP2 → CP3 → CP4` ladder.
+  - Under `SANDBOX`, `DEV` figures are selected figures. `CP1-T1` went from first `DEV` read to freeze in about 70 minutes, with two test constructions and one Booster design changed after `DEV` results were seen. That is permitted now; it means `VAL_DEV` is the first clean reading of anything in this pass, and the candidate should be frozen in writing (which contrasts, which baselines, which bars) before `VAL_DEV` is opened.
+
+### Recommendation on Options A / B / C
+- **Not B.** `ROADMAP.md` §3 fixes the consequence of 1 of 3. Counting Habitat #2 would lower a registered bar after the `DEV` result, on the strength of a comparison that does not show what it is cited for (Steer 33), for a habitat whose Condition 3 rests on uncalibrated tests (Steer 32). If O.J.R. thinks 0.002 bits/site was mis-scaled, the clean route is to register a new bar now and test it on `VAL_DEV`, with Habitat #2 still recorded as a `DEV` fail.
+- **A as written is not a narrowing.** It keeps all three habitats and the control and renames the two failures as roles. The registered outcome is "narrow to a focused domain tool or kill".
+- **My recommendation: narrow to transcription initiation (Option C's first branch), conditional on Steer 31.** Habitat #3 is the one arm with a large, replicated, held-out effect, and what it currently lacks is attribution. If the attribution work shows a model-specific or interior, position-specific component that clears the bar, there is a focused tool to build and a `VAL_DEV` test worth running. If the signal turns out to be junction and composition effects of the plasmid assay, the honest outcome is the kill branch.
+- **Habitats #1 and #2 and Control #5B** can be reported as what they are: two registered failures on Condition 4 and an inconclusive control. They are useful as negative results. They should not be carried as showcase roles.
+- **Unchanged constraints.** No Tier-2 AWS spend, no `VAL_DEV` or `VAULT_FINAL` access, and `cluster_test.py` stays at `4ea8151` until its next change is confirmed on a fresh seed.
+
+### Pass 7 summary
+
+| # | Tag | Status after Pass 7 | Blocks |
+|---:|---|---|---|
+| 1, 3–27 | — | `VERIFIED_CLOSED` (Passes 2–6) | — |
+| 2 | `[WAIVED — O.J.R.]` | `WAIVED (O.J.R.)` | — |
+| 28 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 29 | `[BLOCKING]` | `VERIFIED_CLOSED` | — |
+| 30 | `[WORDING]` | `VERIFIED_CLOSED` (dead conditional left) | — |
+| 31 | `[BLOCKING]` | `OPEN` (new) | Carrying Habitat #3 forward as a finding; any `VAL_DEV` run on it |
+| 32 | `[BLOCKING]` | `OPEN` (new, scoped) | Quoting Habitat #2 Floor-2/3 hits as findings; any `VAL_DEV` run of them |
+| 33 | `[WORDING]` | `OPEN` (new) | due with the next handoff |
+| 34 | `[WORDING]` | `OPEN` (new) | due with the next handoff |
+| 35 | `[WORDING]` | `OPEN` (new) | due with the next handoff |
+| 36 | `[WORDING]` | `OPEN` (new) | due with the next handoff; governance notes are for O.J.R. |
+
+**Ruling.** The strict Gate B verdict is verified: 1 of 3, `NARROW / PIVOT`, Tier-2 AWS stays locked. `AUDIT 1` does not clear the candidate to `AUDIT 2`: Steer 31 must close first, and the scope decision between the options is O.J.R.'s.
