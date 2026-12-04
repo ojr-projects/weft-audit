@@ -7,20 +7,20 @@
 
 ## Current Status
 - **Track:** `weft-audit` (`WEFT-Audit` — Calibrated Sequential 4-Floor Residual Auditor & Audit Card Registry for DNA/RNA Sequence Models)
-- **Governance Mode:** **`CONFIRMATORY — AWAITING AUDIT 1 (`HANDOFF_CP1_T1.md`)`** *(Builder-submitted frozen `CP1-T1` candidate per `AGENTS.md` §3 Mode B. **FORBIDDEN while awaiting/resolving `AUDIT 1`:** touching `VAL_DEV` or `VAULT_FINAL`, or launching ANY paid Tier-2 AWS sweeps!)*
-- **Current Checkpoint:** **`CP1-T1` Complete — HALTED FOR `AUDIT 1` & O.J.R. DECISION** *(Strict pre-registered Tier-1 Gate B verdict: **`1 of 3` Primary Habitats passed** → `NARROW_OR_PIVOT_HALT_AWS_CONSULT_OJR`; see `results/cp1_t1_gate_b_summary.json` and `docs/audit/HANDOFF_CP1_T1.md`.)*
-- **AUDIT_DEBT:** **`RED — CONFIRMATORY HALT (AUDIT 1)`** *(Awaiting Claude Fable `AUDIT 1` verification of `CP1-T1` + Steers 28(ii), 29, 30, and O.J.R. scope decision.)*
-- **Last Audited Commit:** `1c7053d` *(Pass 6, `CP0b` Pass-5 remediation audit, 2026-12-03; read at `fc963d4`; see `docs/audit/AUDIT_LOG.md`)*
-- **Compute Target:** Stage 1 (`CP1-T1`) **100% Local WSL2 (ZERO AWS spend!)**; Tier-2 AWS GPU (`CP0a-T2` / `CP1-T2`) **STRICTLY LOCKED**!
-- **VAULT_FINAL & VAL_DEV Status:** **`SEALED`** *(Completely untouched; 24/24 SHA256 manifests verified `OK`; first-line exclusion guard confirmed in every parser loop by independent review subagent `487c6fb7`.)*
+- **Governance Mode:** **`CLOSED — CLEAN KILL (O.J.R. Decision, 2026-12-04)`** *(See [`KILL_REPORT.md`](KILL_REPORT.md). Track terminated cleanly at `CP1-T1` following Claude Fable Pass 7 `AUDIT 1` and Steer 31 Habitat #3 attribution.)*
+- **Current Checkpoint:** **`CP1-T1` Falsified — CLEAN KILL** *(Strict pre-registered Tier-1 Gate B verdict: **`1 of 3` Primary Habitats passed** → `NARROW_OR_PIVOT_HALT_AWS_CONSULT_OJR`; Steer 31 attribution showed the sole pass [#3 HARPE DPR] is a shared synthetic-plasmid domain-shift + junction residual with zero transfer to endogenous `chr8` PRO-cap [`r = -0.062 / -0.045`]; O.J.R. elected Clean Kill.)*
+- **AUDIT_DEBT:** **`CLOSED (CLEAN KILL)`** *(Pass 7 verified Steers 28(ii), 29, 30 closed; Steer 31 attribution executed at `ed595dc` and motivated the kill; Steers 32–36 wording/scope corrections incorporated into `KILL_REPORT.md` and `ROADMAP.md`.)*
+- **Last Audited Commit:** `0c933a3` *(Pass 7 `AUDIT 1`, read at `e678c60`, 2026-12-03; see `docs/audit/AUDIT_LOG.md`)*
+- **Compute Target:** Stage 1 (`CP1-T1`) **100% Local WSL2 (\$0.00 AWS spend)**; Tier-2 AWS (`CP0a-T2`/`CP1-T2`) and Stage-2 Rust (`CP2+`) **CANCELLED**.
+- **VAULT_FINAL & VAL_DEV Status:** **`PERMANENTLY SEALED (UNTOUCHED)`** *(24/24 SHA256 manifests verified `OK` in Pass 7; zero held-out access occurred at any point in this track.)*
 
-## Two-Speed Governance Trackers (Superseding Mechanical Debt Caps per `AGENTS.md` §3)
+## Two-Speed Governance Trackers (Final Closeout State)
 | Tracker | Current State | Governance Rule |
 |---|---|---|
-| Active Mode | **`CONFIRMATORY — AWAITING AUDIT 1`** | Frozen `CP1-T1` candidate on `DEV` only; `VAL_DEV` & `VAULT_FINAL` physically sealed; zero AWS spend |
-| Frozen Null Engine (`src/weft_audit/cluster_test.py`) | **Frozen at `4ea8151`** (`0` lines diff!) | Unchanged through `CP1-T1` per Pass 6 ruling (rank-9 Floor-2 QR deferred to `CP2`) |
-| External Confirmatory Steers (Pass 6) | **28(i) CLOSED; 28(ii), 29, 30 READY FOR AUDIT 1** | Verified by Claude Fable at `AUDIT 1` (`docs/audit/HANDOFF_CP1_T1.md`) |
-| `CP1-T1` Habitats & Controls Completed (`DEV` only) | **ALL COMPLETE:** #1 SpliceMap, #2 Germline `v1`+`v2`, #3 HARPE + PRO-cap, Control #5B | Programmatically aggregated in `results/cp1_t1_gate_b_summary.json`; logged in `LAB_NOTEBOOK.md` |
+| Active Mode | **`CLOSED — CLEAN KILL`** | `KILL_REPORT.md` committed; `VAL_DEV` & `VAULT_FINAL` permanently sealed; \$0 AWS spend; zero Stage-2 Rust |
+| Frozen Null Engine (`src/weft_audit/cluster_test.py`) | **Frozen at `4ea8151`** (`0` lines diff!) | Preserved as calibrated `CP0b` Gate-A verified Stage-1 reference (`GATE_A_PASS: true`) |
+| External Confirmatory Steers (Pass 7) | **28(ii), 29, 30 `VERIFIED_CLOSED`; 31 Executed (`ed595dc`); 32–36 Reflected in `KILL_REPORT.md`** | No `VAL_DEV`/`VAULT_FINAL` runs or Tier-2 sweeps executed |
+| `CP1-T1` Habitats & Controls Completed (`DEV` only) | **ALL COMPLETE:** #1 SpliceMap (`FAIL`), #2 Germline `v1`+`v2` (`FAIL`), #3 HARPE (`PASS` as written, failed Steer 31 attribution), Control #5B (`inconclusive/suggestive`) | Programmatically recorded in `results/cp1_*.json`; summarized in `KILL_REPORT.md` |
 | Spontaneous Fresh Internal Code/Data Review | **COMPLETED (`487c6fb7`) — ALL P1/P2/P3 FIXED & RE-RUN** | Clean-context review fixed 3 P1 bugs (Hab2) & 4 P2 items (Hab1) before freeze (`5c03fae`, `4a25c28`, `8605b51`) |
 
 ## Checkpoint Progress
@@ -28,12 +28,12 @@
 |---|---|---|---|---|
 | **`Pre-CP0`** | Scope, Splits, Provenance, Estimands, Formal 4-Floor & Null Specs, Gates | `CLEARED TO CP0a (Pass 2 + O.J.R.)` | `d8c32a3` *(Pass 2)* | `docs/audit/HANDOFF_PRE_CP0.md` |
 | **`CP0a`** | Live downloads, 24 SHA256 split manifests, `CAL`-only ACF/ICC & `MDE_80%` + Steers 16–20 + Option 2A | `CLEARED TO CP0b (Pass 4 + O.J.R.)` | `9db2bff` *(Pass 4)* | `docs/audit/HANDOFF_CP0A_R2.md` |
-| **`CP0b`** | Stage-1 Python prototype (`Gaussian`/`Bernoulli`/`NB`), 7+1 hostile null suites, Steer 21(b) `CAL` DEFF, & Steers 23–27 remediation | **`CLEARED TO CP1-T1 (Pass 6 + O.J.R.)`** | `1c7053d` *(Pass 6)* | `docs/audit/HANDOFF_CP0B_R2.md` |
-| **`CP1-T1`** | Tier-1 100%-Local Smoke (`DEV` only: Primary #1, #2, #3 + Secondary PRO-cap + Control #5B) → **Builder-Submitted `AUDIT 1` Before AWS** | **`HALTED — AWAITING AUDIT 1`** | *(frozen HEAD)* | `docs/audit/HANDOFF_CP1_T1.md` |
-| **`CP0a-T2` / `CP1-T2`** | Tier-2 provenance/split lock (before Tier-2 data) + AWS GPU Smoke (#4, #6) | `LOCKED (needs CP1-T1)` | — | — |
-| **`CP2`** | Shared `weft-core` + PyO3 `pip install weft-audit` package, sibling parity (`< 1e-8`), E6 nulls | `LOCKED (needs CP1-T2)` | — | — |
-| **`CP3`** | Full `DEV`/`VAL_DEV` Audit Card Registry, `dd-audit` contrasts & Booster gains | `LOCKED (needs CP2)` | — | — |
-| **`CP4`** | Single-shot `VAULT_FINAL` confirmation + Sense & Equation Audit + Release Trio | `LOCKED (needs CP3)` | — | — |
+| **`CP0b`** | Stage-1 Python prototype (`Gaussian`/`Bernoulli`/`NB`), 7+1 hostile null suites, Steer 21(b) `CAL` DEFF, & Steers 23–27 remediation | `CLEARED TO CP1-T1 (Pass 6 + O.J.R.)` | `1c7053d` *(Pass 6)* | `docs/audit/HANDOFF_CP0B_R2.md` |
+| **`CP1-T1`** | Tier-1 100%-Local Smoke (`DEV` only: Primary #1, #2, #3 + Secondary PRO-cap + Control #5B) + Pass 7 `AUDIT 1` + Steer 31 Attribution | **`FALSIFIED — CLEAN KILL (O.J.R. 2026-12-04)`** | `0c933a3` *(Pass 7)* | `docs/audit/HANDOFF_CP1_T1.md` · `KILL_REPORT.md` |
+| **`CP0a-T2` / `CP1-T2`** | Tier-2 provenance/split lock + AWS GPU Smoke (#4, #6) | `CANCELLED (CLEAN KILL)` | — | — |
+| **`CP2`** | Shared `weft-core` + PyO3 `pip install weft-audit` package | `CANCELLED (CLEAN KILL)` | — | — |
+| **`CP3`** | Full `DEV`/`VAL_DEV` Audit Card Registry | `CANCELLED (CLEAN KILL)` | — | — |
+| **`CP4`** | Single-shot `VAULT_FINAL` confirmation + Release Trio | `CANCELLED (CLEAN KILL)` | — | — |
 
 ## Active & Historical Steer Triage
 *(Claude Fable tags each steer `[BLOCKING]` or `[WORDING]` in `docs/audit/AUDIT_LOG.md`; the tag stands unless O.J.R. overrides it here or marks it `[WAIVED — O.J.R.]`. Full text and evidence for each steer are in the log.)*
@@ -65,6 +65,9 @@
 | 25 | 5 | `[BLOCKING]` | Removed hard-coded oracle branch; circular-shift SpliceMap; unadjusted Suite 7a; Suite 2 both modes; Floor-3 unprojected Suite 4 oracle. | `VERIFIED_CLOSED (Fable)` | `1c7053d` |
 | 26 | 5 | `[BLOCKING]` | In-fold nested-CV Booster + NB `ΔLL`, `1.69e-14` `block_local` parity, Suite 4c continuous `Pangolin` Floor-0 + `1-Mb` GC Floor-1B *(Booster null oracle carried in Steer 29)*. | `VERIFIED_CLOSED (Fable)` | `1c7053d` |
 | 27 | 5 | `[WORDING]` | All 10 wording/metadata items addressed *(residue carried in Steer 30)*. | `VERIFIED_CLOSED (Fable)` | `1c7053d` |
-| 28 | 6 | `[BLOCKING]` | (i) O.J.R. recorded approval of Option A + §1.4 wording (`AUDIT_LOG.md:745–750` — settled!); (ii) Rewrote `NULL_SUITES_SPEC.md` §§1.3–1.4 to the actual operating rule (3 repairs; any kill-level cell halts, commits verbatim, O.J.R. decides) at `e7caf42`. | `IMPLEMENTED — PENDING AUDIT 1` | `e7caf42` |
-| 29 | 6 | `[BLOCKING]` | **(Scoped — blocks Booster gain figures from `DEV`):** Upgraded `nested_cv_sparse_booster` to contiguous-block CV folds; committed & ran `R=50` Booster null check with leaky full-data-screen broken oracle (`results/cp1_steer29_booster_null_oracle.json`, `STEER_29_PASS: true`: Gaussian `-0.00051` vs `+0.00010` `t=+4.13`; NB `-0.00126` vs `+0.00049` `t=+4.23`). | `IMPLEMENTED — PENDING AUDIT 1` | `4c5122e` |
-| 30 | 6 | `[WORDING]` | 12 documentation/cleanup items addressed in `e7caf42` & `AUDIT_STATE.md` (Suite 7a adjusted-primary note; rank-9 Floor-2 QR deferred to `CP2`; Check 8 #2/#3 labels; `compute_power_certificate` in `src/`; Suite 1 Bernoulli `0.06` note; ledger/commit-order notes). | `IMPLEMENTED — PENDING AUDIT 1` | `e7caf42` |
+| 28 | 6 | `[BLOCKING]` | (i) O.J.R. recorded approval of Option A + §1.4 wording (`AUDIT_LOG.md:745–750`); (ii) Rewrote `NULL_SUITES_SPEC.md` §§1.3–1.4 to actual operating rule (`e7caf42`). | `VERIFIED_CLOSED (Fable)` | `e7caf42` |
+| 29 | 6 | `[BLOCKING]` | Contiguous-block CV folds in `nested_cv_sparse_booster` + `R=50` Booster null/oracle check (`results/cp1_steer29_booster_null_oracle.json`, `STEER_29_PASS: true`). | `VERIFIED_CLOSED (Fable)` | `4c5122e` |
+| 30 | 6 | `[WORDING]` | 12 documentation/cleanup items addressed (`e7caf42`, `ac1d9df`, `3455bd4`; harmless dead conditional at `pilot/cp0b_run_nulls.py:804` moot on track kill). | `VERIFIED_CLOSED (Fable)` | `e7caf42` |
+| 31 | 7 | `[BLOCKING]` | Habitat #3 HARPE attribution: dinucleotide+cubic baselines (`B0..B4`), junction vs strictly/deep interior partition, shared vs clean 1-feat `dd-pred`, 1-df endogenous `chr8` PRO-cap cross-check, outcome transform reconciliation. Executed (`ed595dc`), showed shared synthetic-plasmid domain-shift + junction residual with zero endogenous transfer (`r = -0.062 / -0.045`), motivating Clean Kill. | `EXECUTED — CLOSED BY CLEAN KILL` | `ed595dc` |
+| 32 | 7 | `[BLOCKING]` scoped | Habitat #2 streaming Floor-2/3 parity/null check & un-folded mirror-pair disclosure. Scoped to quoting Hab2 Floor-2/3 hits or `VAL_DEV` runs; hits omitted as findings in `KILL_REPORT.md` and `VAL_DEV` cancelled. | `CLOSED BY CLEAN KILL` | — |
+| 33–36 | 7 | `[WORDING]` | `Roulette` non-ceiling wording, Control #5B honest inconclusive reporting, Habitat #1 table/DEFF/wording fixes, hype-adjective purge across closeout docs. Applied in `KILL_REPORT.md`, `ROADMAP.md`, `LAB_NOTEBOOK.md`, `AUDIT_STATE.md`. | `CLOSED BY CLEAN KILL` | — |

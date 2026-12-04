@@ -130,3 +130,17 @@
   - **Habitat #3 (HARPE DPR):** **`PASS`** (ALL 4 strict Gate B conditions cleared by `6.85×–18×`: pure Floor-3 epistasis `+0.03425` / `+0.03874`, `dd-audit` double dissociation vs endogenous PRO-cap).
   - **Control #5B (Basu Loop-seq, non-gating):** **`PASS`** (exact `10.0 bp` helical `dd-resid` biotin-tether attribution).
   - **Strict Pre-Registered Tier-1 Verdict (`1 of 3` Primary Habitats Passed):** **`NARROW_OR_PIVOT_HALT_AWS_CONSULT_OJR`** — **ZERO AWS spend; freezing candidate and submitting `HANDOFF_CP1_T1.md` for `AUDIT 1` + O.J.R. decision!**
+
+---
+
+## Entry 8 — Pass 7 `AUDIT 1`, Steer 31 Attribution (`HARPE DPR` + Endogenous `chr8` PRO-cap), & Clean Kill Closeout (2026-12-04)
+- **Pass 7 (`AUDIT 1`, `ea8804c`):** Claude Fable verified the `1 of 3` Gate B verdict (`NARROW / PIVOT`, Tier-2 AWS locked), verified `cluster_test.py`/`glm_floors.py` unmodified vs `4ea8151`, verified `24/24` SHA256 intact and zero `VAL_DEV`/`VAULT_FINAL` access, closed Steers 28(ii), 29, 30, and opened Steer 31 `[BLOCKING]` (Habitat #3 attribution), Steer 32 `[BLOCKING]` scoped (Habitat #2 streaming Floor-2/3), and Steers 33–36 `[WORDING]`.
+- **Steer 31 Attribution (`9faa036` → `ed595dc`, `pilot/cp1_habitat3_steer31_attribution.py` → `results/cp1_habitat3_steer31_attribution_dev.json`, `CAL → DEV` only):**
+  - Fitted `B0..B4` strictly on `CAL` (`B4` = Order-1 + 15 position-independent dinucleotide counts + single-index cubic link: `R²_DEV = 0.29040` `Puffin`, `0.28220` `ProCapNet`, `0.29174` `Ensemble`).
+  - Above `B4`, all `sep <= 4` pairs (`66` pairs) gain `+0.02681` (`Puffin`) / `+0.03199` (`ProCapNet`) / `+0.02652` (`Ensemble`), decomposing into:
+    - **Junction pairs (`+17` or `+35`, `8` pairs):** `+0.01172 / +0.01096 / +0.01193` (~40% of post-`B4` gain; `[+17,+18]` `T=2,332` immediately after fixed `+16=C`).
+    - **Strictly interior pairs (`+18..+34`, `58` pairs):** `+0.01591 / +0.02121 / +0.01548` (`+0.01765 / +0.02211 / +0.01690` marginally above `B4 + junction`; deep interior `+19..+33` `+0.01322 / +0.01752 / +0.01273`).
+  - **Shared vs model-specific:** Interior pair residual vectors correlate at `r = 0.9588` (`T_obs` `r = 0.9715` interior / `0.9997` junction) between `Puffin` and `ProCapNet`; clean 1-feature `dd-pred` adding `ProCapNet` above `Puffin B4` is `+0.00021 R²` (adding `Puffin` above `ProCapNet B4` is `+0.00095 R²`).
+  - **1-df endogenous cross-check (`ENCODE K562 PRO-cap chr8`, `N=1,078`):** Frozen HARPE `CAL`-fitted interior pair predictor correlates cleanly on HARPE `DEV` (`r = +0.187 / +0.204`) but gives `r = -0.0620` (`Puffin`, `p_one_sided_pos = 0.953`, `ΔR² = -0.00066`) and `r = -0.0449` (`ProCapNet`, `p_one_sided_pos = 0.906`, `ΔR² = -0.00040`) on strand-aligned endogenous `+17..+35` DPR windows on `chr8`.
+  - **Outcome transform reconciliation:** `20.97%` of `DEV` sequences have `score = 0` in ≥1 replicate; all 4 transforms (including zero-pseudocount `log2(RNA/DNA)` on the `96,363` both-positive rows: interior `+0.00832 / +0.01037`, junction `+0.00812 / +0.00704`) show the same decomposition.
+- **Final Track Decision (O.J.R., 2026-12-04):** **CLEAN KILL.** Wrote [`KILL_REPORT.md`](KILL_REPORT.md) and closed track with \$0.00 AWS spend, zero Stage-2 Rust code, and `VAL_DEV`/`VAULT_FINAL` permanently sealed.
